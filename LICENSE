@@ -1,0 +1,47 @@
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+
+Copyright (c) 2026 zeph (knivesphere)
+
+================================================================================
+许可协议摘要 / License Summary (CC BY-NC-SA 4.0)
+================================================================================
+
+本仓库内由原作者 zeph (knivesphere) 创作的全部原创插件源代码、工具脚本、配置文件
+与文档均采用「知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议」
+(Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International,
+CC BY-NC-SA 4.0) 发布。
+
+完整法律文本 / Full Legal Code:
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+【你可以 / You are free to】
+1. 共享 (Share) —— 在任何媒介以任何形式复制、发行本项目（仅限非商业用途）。
+2. 演绎 (Adapt) —— 修改、二次开发、新增 Feature 与构建衍生版本。
+
+【但你必须遵守以下全部条件 / Under the following terms】
+1. 署名 (Attribution, BY) ——
+   必须给出适当的署名（保留原作者 `zeph` / `knivesphere` 署名及本仓库链接），
+   提供指向本许可协议的链接，并标明是否对原始作品作了修改。
+   严禁去除、篡改或隐藏代码、日志、说明书及发布页中的原作者署名。
+
+2. 非商业性使用 (NonCommercial, NC) ——
+   严禁将本项目的源代码、编译产物 (.nro)、配置或衍生版本用于任何商业目的，包括但不限于：
+   - 在闲鱼、淘宝、拼多多、微信群、QQ 付费群、Discord 付费频道等任何渠道售卖或倒卖；
+   - 打包进付费整合包、收费教程、付费网盘、爱发电/Patreon/Ko-fi 等付费墙或打赏解锁内容；
+   - 任何以直接或间接获取经济利益为目的的分发行为。
+
+3. 相同方式共享 (ShareAlike, SA) ——
+   如果你基于本项目进行了修改、二次开发或新增功能（Feature）并对外分发，
+   你必须使用相同的 CC BY-NC-SA 4.0 许可协议开源并分发你的衍生作品。
+
+4. 不得附加额外限制 (No additional restrictions) ——
+   不得适用法律术语或者技术措施从而限制其他人做许可协议允许的事情。
+
+================================================================================
+第三方依赖与游戏素材免责声明 / Third-Party & Game Assets Notice
+================================================================================
+- 本仓库仅包含原创代码、配置与文档，不分发任何 CAPCOM Co., Ltd. 享有版权的
+  原始游戏素材（如 .arc / .tex / .mod / .lmt / .efl 等）。
+- 本项目依赖的上游开源框架与库（如 `mhgu-forge`、`mhgu-sdk`、`MHGURecomp`、
+  `libm` 等）仍各自遵循其原有开源许可协议；详见各子目录 `CREDITS.md` 与文档。
+- 本软件按“现状”(AS IS) 提供，不附带任何明示或暗示的担保。

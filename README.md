@@ -64,8 +64,15 @@ cargo forge build --release
 
 ---
 
-## 署名与许可 (Credits)
+## 署名与开源协议 (License & Credits)
+
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+本仓库全部原创代码与文档采用 **[CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享 4.0 国际）](LICENSE)** 协议发布：
+
+- **允许**：免费使用、学习、二次开发、新增 Feature 与提交 PR；
+- **必须（BY + SA）**：保留原作者署名 **`zeph`（`knivesphere`）**，且公开分发的衍生版本必须采用相同的 **CC BY-NC-SA 4.0** 协议开源；
+- **严禁（NC）**：严禁任何形式的商用、倒卖、收费群/收费整合包/付费墙分发，严禁去署名搬运。
 
 - 传奇赖狩人 (`legend-rasta`) 原创作者：**`zeph`**
-- 爆速斧 (`accel-axe`) 署名与致谢详见 [accel-axe/CREDITS.md](accel-axe/CREDITS.md)
-- 欢迎下游开发者提交 PR 或基于源码开发新 Feature，分发衍生版本时请保留原作者署名。
+- 爆速斧 (`accel-axe`) 上游致谢与声明详见 [accel-axe/CREDITS.md](accel-axe/CREDITS.md)

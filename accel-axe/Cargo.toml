@@ -2,9 +2,9 @@
 name = "accel-axe"
 version = "0.1.0"
 edition = "2024"
-authors = ["knivesphere (Bilibili)"]
+authors = ["zeph", "knivesphere (Bilibili)"]
 description = "Monster Hunter Explore (MHXR) Accel Axe (爆速斧) weapon plugin for MHGU Switch 1.4 / MHGURecomp"
-license = "MIT"
+license = "CC-BY-NC-SA-4.0"
 publish = false
 
 [lib]
