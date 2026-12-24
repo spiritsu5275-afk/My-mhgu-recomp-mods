@@ -76,3 +76,13 @@ cargo forge build --release
 
 - 传奇赖狩人 (`legend-rasta`) 原创作者：**`zeph`**
 - 爆速斧 (`accel-axe`) 上游致谢与声明详见 [accel-axe/CREDITS.md](accel-axe/CREDITS.md)
+
+---
+
+## 致谢 (Acknowledgements)
+
+本仓库中的模组建立在以下上游开源项目的基础设施之上，谨向相关开发者致谢：
+
+- **[super-wzk/mhgu-mods](https://github.com/super-wzk/mhgu-mods)** (`super-wzk`)：提供 `0-mhgu-sdk` 共享运行时、`mhgu::HunterPartyV1` 派对接口（支持传奇赖狩人与自机独立共用扩展武器）、`mhgu-sdk` / `mhxr-sdk` 以及 `mhgu-resource` / `mhf-resource` 工具库。
+- **[forge-rs](https://github.com/Fexty12573/forge-rs)** (`Fexty12573`)：提供 `mhgu-forge` 与 `cargo-forge` Switch 1.4 `.nro` 插件开发与构建工具链。
+- **[MHGURecomp](https://github.com/morerokk/MHGURecomp)** (`morerokk` 及社区开发者)：提供 *Monster Hunter Generations Ultimate* PC 重编译运行环境。
