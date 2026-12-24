@@ -1,0 +1,85 @@
+{
+  "weapon": 18,
+  "archive": "arc\\xr\\accel_axe",
+  "equipments": [
+    {
+      "id": 4609,
+      "rarity": 1,
+      "name": "试作型爆速斧（旧版）",
+      "details": "旧版测试武器（已停产，武器商与铁匠铺不可获取）。可直接拆珠出售以清理旧存档装备箱。",
+      "model": "weapon\\xr\\accel_axe\\acaxe001",
+      "price": 100,
+      "levels": [
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 1 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 1 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 3 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 3 }
+      ]
+    },
+    {
+      "id": 4610,
+      "rarity": 4,
+      "name": "豪火爆速斧（旧版）",
+      "details": "旧版测试武器（已停产，武器商与铁匠铺不可获取）。可直接拆珠出售以清理旧存档装备箱。",
+      "model": "weapon\\xr\\accel_axe\\acaxe002",
+      "price": 100,
+      "levels": [
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 1 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 }
+      ]
+    },
+    {
+      "id": 4611,
+      "rarity": 6,
+      "name": "迅雷爆速斧（旧版）",
+      "details": "旧版测试武器（已停产，武器商与铁匠铺不可获取）。可直接拆珠出售以清理旧存档装备箱。",
+      "model": "weapon\\xr\\accel_axe\\acaxe003",
+      "price": 100,
+      "levels": [
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 3 }
+      ]
+    },
+    {
+      "id": 4865,
+      "rarity": 7,
+      "name": "霸玉･冰牙爆速斧（旧版）",
+      "details": "旧版测试武器（已停产，武器商与铁匠铺不可获取）。可直接拆珠出售以清理旧存档装备箱。",
+      "model": "weapon\\xr\\accel_axe\\acaxe007",
+      "price": 100,
+      "levels": [
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 2 }
+      ]
+    },
+    {
+      "id": 4866,
+      "rarity": 10,
+      "name": "霸玉･极炎爆速斧（旧版）",
+      "details": "旧版测试武器（已停产，武器商与铁匠铺不可获取）。可直接拆珠出售以清理旧存档装备箱。",
+      "model": "weapon\\xr\\accel_axe\\acaxe006",
+      "price": 100,
+      "levels": [
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 3 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 3 }
+      ]
+    },
+    {
+      "id": 4867,
+      "rarity": 10,
+      "name": "霸玉･天翔爆速斧（旧版）",
+      "details": "旧版测试武器（已停产，武器商与铁匠铺不可获取）。可直接拆珠出售以清理旧存档装备箱。",
+      "model": "weapon\\xr\\accel_axe\\acaxe005",
+      "price": 100,
+      "levels": [
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 3 },
+        { "attack": 1, "sharpness_type": 146, "sharpness_level": 0, "slots": 3 }
+      ]
+    }
+  ]
+}

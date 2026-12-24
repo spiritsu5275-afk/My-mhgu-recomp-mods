@@ -1,0 +1,290 @@
+{
+  "equipments": [
+    {
+      "archive": "arc\\weapon\\w13\\095",
+      "details": {
+        "chS": "尼禄所携的烬灭刃操虫棍。炽烈爆破与迅捷空战交织，斩碎一切邪魔。",
+        "chT": "尼祿所攜的燼滅刃操蟲棍。熾烈爆破與迅捷空戰交織，斬碎一切邪魔。",
+        "eng": "Hellblade Glavenus Insect Glaive wielded by Nero, blazing with Blast power."
+      },
+      "element": 9,
+      "element2": 1,
+      "final_details": {
+        "chS": "尼禄所携的烬灭刃操虫棍。炽烈爆破与迅捷空战交织，斩碎一切邪魔。",
+        "chT": "尼祿所攜的燼滅刃操蟲棍。熾烈爆破與迅捷空戰交織，斬碎一切邪魔。",
+        "eng": "Hellblade Glavenus Insect Glaive wielded by Nero, blazing with Blast power."
+      },
+      "final_name": {
+        "chS": "烬灭旋棍",
+        "chT": "燼滅旋棍",
+        "eng": "Ashen Helldait"
+      },
+      "id": 252,
+      "levels": [
+        {
+          "affinity": 5,
+          "attack": 110,
+          "defense": 0,
+          "element_value": 20,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            180,
+            450,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 4,
+          "sharpness_type": 0,
+          "slots": 1
+        },
+        {
+          "affinity": 5,
+          "attack": 140,
+          "defense": 0,
+          "element_value": 22,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            180,
+            450,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 4,
+          "sharpness_type": 0,
+          "slots": 1
+        },
+        {
+          "affinity": 5,
+          "attack": 170,
+          "defense": 0,
+          "element_value": 25,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 5,
+          "attack": 200,
+          "defense": 0,
+          "element_value": 27,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 5,
+          "attack": 230,
+          "defense": 0,
+          "element_value": 29,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 260,
+          "defense": 0,
+          "element_value": 32,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 290,
+          "defense": 0,
+          "element_value": 34,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 320,
+          "defense": 0,
+          "element_value": 37,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 15,
+          "attack": 345,
+          "defense": 0,
+          "element_value": 39,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 15,
+          "attack": 370,
+          "defense": 0,
+          "element_value": 41,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 20,
+          "attack": 395,
+          "defense": 0,
+          "element_value": 44,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 20,
+          "attack": 420,
+          "defense": 0,
+          "element_value": 46,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        }
+      ],
+      "limit_details": {
+        "chS": "尼禄所携的烬灭刃操虫棍。炽烈爆破与迅捷空战交织，斩碎一切邪魔。",
+        "chT": "尼祿所攜的燼滅刃操蟲棍。熾烈爆破與迅捷空戰交織，斬碎一切邪魔。",
+        "eng": "Hellblade Glavenus Insect Glaive wielded by Nero, blazing with Blast power."
+      },
+      "limit_level": 0,
+      "limit_name": {
+        "chS": "烬灭旋棍",
+        "chT": "燼滅旋棍",
+        "eng": "Ashen Helldait"
+      },
+      "model": "weapon\\w13\\rod095\\rod095",
+      "model_id": 30017,
+      "name": {
+        "chS": "烬灭旋棍",
+        "chT": "燼滅旋棍",
+        "eng": "Ashen Helldait"
+      },
+      "price": 45000,
+      "price_change_level": 0,
+      "pwl": {
+        "carry_type": 0,
+        "disp_type": 3,
+        "gmk_mot_no": 4,
+        "sub_param": [
+          2,
+          5,
+          0,
+          0
+        ]
+      },
+      "rarity": 10,
+      "sort_id": 30017,
+      "sound_material": 1,
+      "sound_request": 6
+    }
+  ]
+}

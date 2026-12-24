@@ -1,0 +1,291 @@
+{
+  "equipments": [
+    {
+      "archive": "arc\\rasta\\utsushi\\w14",
+      "details": {
+        "chS": "倪泰教官所携的雷狼龙盾斧。寄宿着雷霆之威，剑斧合一斩断一切。",
+        "chT": "倪泰教官所攜的雷狼龍盾斧。寄宿著雷霆之威，劍斧合一斬斷一切。",
+        "eng": "Zinogre Charge Blade wielded by Master Utsushi, pulsing with thunder."
+      },
+      "element": 3,
+      "element2": 0,
+      "final_details": {
+        "chS": "倪泰教官所携的雷狼龙盾斧。寄宿着雷霆之威，剑斧合一斩断一切。",
+        "chT": "倪泰教官所攜的雷狼龍盾斧。寄宿著雷霆之威，劍斧合一斬斷一切。",
+        "eng": "Zinogre Charge Blade wielded by Master Utsushi, pulsing with thunder."
+      },
+      "final_name": {
+        "chS": "真・王牙盾斧【轰天】",
+        "chT": "真・王牙盾斧【轟天】",
+        "eng": "Oppressor's Thunderclap"
+      },
+      "id": 252,
+      "levels": [
+        {
+          "affinity": 5,
+          "attack": 110,
+          "defense": 0,
+          "element_value": 20,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            180,
+            450,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 4,
+          "sharpness_type": 0,
+          "slots": 1
+        },
+        {
+          "affinity": 5,
+          "attack": 140,
+          "defense": 0,
+          "element_value": 22,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            180,
+            450,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 4,
+          "sharpness_type": 0,
+          "slots": 1
+        },
+        {
+          "affinity": 5,
+          "attack": 170,
+          "defense": 0,
+          "element_value": 25,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 5,
+          "attack": 200,
+          "defense": 0,
+          "element_value": 27,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 5,
+          "attack": 230,
+          "defense": 0,
+          "element_value": 29,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 260,
+          "defense": 0,
+          "element_value": 32,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 290,
+          "defense": 0,
+          "element_value": 34,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 320,
+          "defense": 0,
+          "element_value": 37,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 15,
+          "attack": 345,
+          "defense": 0,
+          "element_value": 39,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 15,
+          "attack": 370,
+          "defense": 0,
+          "element_value": 41,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 20,
+          "attack": 395,
+          "defense": 0,
+          "element_value": 44,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 20,
+          "attack": 420,
+          "defense": 0,
+          "element_value": 46,
+          "element_value2": 0,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        }
+      ],
+      "limit_details": {
+        "chS": "倪泰教官所携的雷狼龙盾斧。寄宿着雷霆之威，剑斧合一斩断一切。",
+        "chT": "倪泰教官所攜的雷狼龍盾斧。寄宿著雷霆之威，劍斧合一斬斷一切。",
+        "eng": "Zinogre Charge Blade wielded by Master Utsushi, pulsing with thunder."
+      },
+      "limit_level": 0,
+      "limit_name": {
+        "chS": "真・王牙盾斧【轰天】",
+        "chT": "真・王牙盾斧【轟天】",
+        "eng": "Oppressor's Thunderclap"
+      },
+      "model": "rasta\\utsushi\\w14\\main",
+      "model_id": 30016,
+      "name": {
+        "chS": "真・王牙盾斧【轰天】",
+        "chT": "真・王牙盾斧【轟天】",
+        "eng": "Oppressor's Thunderclap"
+      },
+      "offhand_model": "rasta\\utsushi\\w14\\sub",
+      "price": 45000,
+      "price_change_level": 0,
+      "pwl": {
+        "carry_type": 0,
+        "disp_type": 0,
+        "gmk_mot_no": 1,
+        "sub_param": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "rarity": 10,
+      "sort_id": 30016,
+      "sound_material": 1,
+      "sound_request": 18
+    }
+  ]
+}

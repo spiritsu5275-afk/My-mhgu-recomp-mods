@@ -1,0 +1,25 @@
+[package]
+name = "accel-axe"
+version = "0.1.0"
+edition = "2024"
+authors = ["knivesphere (Bilibili)"]
+description = "Monster Hunter Explore (MHXR) Accel Axe (爆速斧) weapon plugin for MHGU Switch 1.4 / MHGURecomp"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[features]
+english = []
+class19 = []
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(accel_axe_en)', 'cfg(accel_axe_c19)'] }
+
+[dependencies]
+libm = "0.2"
+mhgu-forge = "1.5.0"
+mhgu-sdk = { path = "../../crates/mhgu-sdk" }
+mhxr-sdk = { path = "../../crates/mhxr-sdk" }

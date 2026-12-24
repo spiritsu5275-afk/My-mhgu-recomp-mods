@@ -1,0 +1,292 @@
+{
+  "equipments": [
+    {
+      "archive": "arc\\rasta\\keith\\w09",
+      "details": {
+        "chS": "传奇赖狩人基斯的招牌武器。",
+        "chT": "傳奇賴狩人基斯的招牌武器。",
+        "eng": "Signature MHF-Z weapon wielded by Legend Rasta Keith."
+      },
+      "element": 1,
+      "element2": 0,
+      "final_details": {
+        "chS": "传奇赖狩人基斯的招牌武器。",
+        "chT": "傳奇賴狩人基斯的招牌武器。",
+        "eng": "Signature MHF-Z weapon wielded by Legend Rasta Keith."
+      },
+      "final_name": {
+        "chS": "基斯铳枪",
+        "chT": "基斯铳枪",
+        "eng": "Keith's Gunlance"
+      },
+      "id": 252,
+      "levels": [
+        {
+          "affinity": 0,
+          "attack": 110,
+          "defense": 0,
+          "element_value": 18,
+          "element_value2": 1,
+          "sharpness": [
+            40,
+            80,
+            180,
+            450,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 4,
+          "sharpness_type": 0,
+          "slots": 1
+        },
+        {
+          "affinity": 0,
+          "attack": 140,
+          "defense": 0,
+          "element_value": 20,
+          "element_value2": 1,
+          "sharpness": [
+            40,
+            80,
+            180,
+            450,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 4,
+          "sharpness_type": 0,
+          "slots": 1
+        },
+        {
+          "affinity": 0,
+          "attack": 170,
+          "defense": 0,
+          "element_value": 22,
+          "element_value2": 1,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 0,
+          "attack": 200,
+          "defense": 0,
+          "element_value": 24,
+          "element_value2": 2,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 0,
+          "attack": 230,
+          "defense": 0,
+          "element_value": 26,
+          "element_value2": 2,
+          "sharpness": [
+            40,
+            80,
+            140,
+            240,
+            450,
+            450,
+            450
+          ],
+          "sharpness_level": 6,
+          "sharpness_type": 1,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 260,
+          "defense": 0,
+          "element_value": 28,
+          "element_value2": 2,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 290,
+          "defense": 0,
+          "element_value": 30,
+          "element_value2": 3,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "attack": 320,
+          "defense": 0,
+          "element_value": 32,
+          "element_value2": 3,
+          "sharpness": [
+            40,
+            80,
+            140,
+            210,
+            290,
+            450,
+            450
+          ],
+          "sharpness_level": 8,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 15,
+          "attack": 345,
+          "defense": 0,
+          "element_value": 34,
+          "element_value2": 3,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 15,
+          "attack": 370,
+          "defense": 0,
+          "element_value": 36,
+          "element_value2": 4,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 20,
+          "attack": 395,
+          "defense": 0,
+          "element_value": 39,
+          "element_value2": 4,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        },
+        {
+          "affinity": 20,
+          "attack": 420,
+          "defense": 0,
+          "element_value": 41,
+          "element_value2": 4,
+          "sharpness": [
+            40,
+            80,
+            130,
+            190,
+            260,
+            340,
+            450
+          ],
+          "sharpness_level": 10,
+          "sharpness_type": 8,
+          "slots": 2
+        }
+      ],
+      "limit_details": {
+        "chS": "传奇赖狩人基斯的招牌武器。",
+        "chT": "傳奇賴狩人基斯的招牌武器。",
+        "eng": "Signature MHF-Z weapon wielded by Legend Rasta Keith."
+      },
+      "limit_level": 0,
+      "limit_name": {
+        "chS": "基斯铳枪",
+        "chT": "基斯铳枪",
+        "eng": "Keith's Gunlance"
+      },
+      "model": "rasta\\keith\\w09\\main",
+      "model_id": 30008,
+      "name": {
+        "chS": "基斯铳枪",
+        "chT": "基斯铳枪",
+        "eng": "Keith's Gunlance"
+      },
+      "offhand_model": "weapon\\w09\\gun001\\sld001",
+      "price": 24000,
+      "price_change_level": 0,
+      "pwl": {
+        "carry_type": 0,
+        "disp_type": 0,
+        "gmk_mot_no": 0,
+        "sub_param": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "rarity": 9,
+      "sort_id": 252,
+      "sound_material": 1,
+      "sound_request": 27
+    }
+  ],
+  "weapon": 9
+}

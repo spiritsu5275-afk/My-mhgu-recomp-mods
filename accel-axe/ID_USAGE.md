@@ -1,0 +1,60 @@
+# Accel Axe (`w18` / 爆速斧) — ID Usage Registry
+
+Author: **knivesphere** (Bilibili)  
+Mod Folder: `4-xr-weapons`  
+Target Runtime: `mhgu-sdk` V9 (`MHGU Switch 1.4` / `MHGU Recomp`)
+
+---
+
+## 1. Core Weapon & Style Registration IDs
+
+Defined in `plugins/accel-axe/src/lib.rs`:
+
+| Field | Default Release Value | Hex | Notes |
+|---|---:|---:|---|
+| **Weapon / Equipment Type ID (`WeaponId`)** | `18` (`w18`) | `0x0012` | Custom range starts at `16` (`16` = Magnet Spike, `17` = Tonfa, `18` = Accel Axe) |
+| **Style Key (`WeaponId::style_key`)** | `65554` | `0x10012` | Computed as `0x10000 \| WeaponId` |
+| **Style ID (`STYLE_ID`)** | `18` | `0x0012` | Used for `HunterController`, `Style`, `part_motion`, `hud`, `melee`, `guard`, `physical`, `remote`, `fx`, `world_contact` |
+| **Weapon Icon ID (`ICON_ID`)** | `253` | `0xFD` | Registered path: `GUI\xr_accel_axe\icon` (`romfs/nativeNX/GUI/xr_accel_axe/icon.tex`) |
+| **Weapon Category** | Blademaster (`ranged = false`) | — | `independent = true`, `art_slots = 3` |
+| **Custom Action IDs** | `0..=29` (`30` actions) | — | Registered via `Actions::new(30)` (scoped to `STYLE_ID = 18`) |
+
+> **Optional Build Flag Note (`class19` / `accel_axe_c19`)**:  
+> `lib.rs` includes a non-default compile-time override (`feature = "class19"` / `cfg(accel_axe_c19)`) that shifts `WeaponId = 19`, `STYLE_ID = 19`, and `ICON_ID = 252`. All standard/released builds use **`18` / `18` / `253`**.
+
+---
+
+## 2. Internal Weapon Equipment IDs (`EquipmentId`)
+
+Table path: `romfs/nativeNX/table/equipment/weapon/w18/accel_axe.json`  
+Custom `EquipmentId` range starts at `256` (`0x0100`).
+
+| `EquipmentId` | Hex | Rarity | Model (`arc\xr\accel_axe`) | EN Name | CN Name |
+|---:|---:|---:|---|---|---|
+| `4609` | `0x1201` | 1 | `weapon\xr\accel_axe\acaxe001` | Prototype Accel Axe | 试作型爆速斧 |
+| `4610` | `0x1202` | 4 | `weapon\xr\accel_axe\acaxe002` | Blaze Accel Axe | 豪火爆速斧 |
+| `4611` | `0x1203` | 6 | `weapon\xr\accel_axe\acaxe003` | Volt Accel Axe | 迅雷爆速斧 |
+| `4865` | `0x1301` | 7 | `weapon\xr\accel_axe\acaxe007` | Apex Frostfang Accel Axe | 霸玉･冰牙爆速斧 |
+| `4866` | `0x1302` | 10 | `weapon\xr\accel_axe\acaxe006` | Apex Hellfire Accel Axe | 霸玉･极炎爆速斧 |
+| `4867` | `0x1303` | 10 | `weapon\xr\accel_axe\acaxe005` | Apex Skyrend Accel Axe | 霸玉･天翔爆速斧 |
+
+> **Distribution Note**:
+> - **EN Standalone Bundle**: All 6 IDs are active test weapons (Shop + Smithy forge/upgrade).
+> - **CN Release**: These 6 IDs are retained as retired 1-attack placeholders (no shop/forge/upgrade recipes) purely for old save compatibility; active weapons are supplied by the external XR weapon pack on `w18`.
+
+---
+
+## 3. Archive, Resource, HUD & Audio IDs
+
+| Category | Identifier / Value | Path / Scope |
+|---|---|---|
+| **Archive Path** | `arc\xr\accel_axe` | `romfs/nativeNX/arc/xr/accel_axe.arc` |
+| **Archive Route Namespaces** | `xr_ax`, `accel_axe` | Bound to `arc\xr\accel_axe` via `archive::Route` |
+| **HUD `GaugePlate` ID (Fuel)** | `0x4D48_5852` (`"MHXR"`) | `GUI\xr_ax\gauge` (`5760x1024`, 24x10 cells) |
+| **HUD `GaugePlate` ID (Accel)** | `0x4D48_5853` (`"MHXS"`) | `GUI\xr_ax\gauge_sub` (`2240x1024`, 7x32 cells) |
+| **Sound Bank Group (Weapon SE)** | `10` | `sound\se\pl\xr_ax\weapon` (5 cues: `4096..=4100`) |
+| **Sound Bank Group (Common SE)** | `11` | `sound\se\pl\xr_ax\common` (28 cues: `4096..=4123`) |
+| **VFX Particle Bank (PEL)** | `effect\xr_ax\particles` | 45 routes inside `arc\xr\accel_axe` |
+| **Motion Banks (LMT)** | `player\mot\xr_ax\{0,2,4}` | Plus weapon part LMT `weapon\xr\accel_axe\mot\0` |
+| **Hitbox Shapes (HTS)** | `player\hit\xr_ax\*` | `melee_1..9`, `burst`, `crescent`, `shot`, `rising`, `heavy`, `dive`, `slam` |
+| **Skill Highlight Hooks** | `152`, `266`, `284`, `293` | Native GU skill IDs (Focus & compound skills) |

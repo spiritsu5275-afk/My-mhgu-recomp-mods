@@ -1,0 +1,122 @@
+{
+  "weapon": 16,
+  "archive": "arc\\frontier\\magnet_spike",
+  "equipments": [
+    {
+      "id": 30014,
+      "rarity": 9,
+      "name": {
+        "chS": "格拉汉姆磁斩锤",
+        "chT": "格拉漢姆磁斬錘",
+        "eng": "Graham's Magnet Spike"
+      },
+      "details": {
+        "chS": "传奇赖狩人格拉汉姆的招牌磁斩锤。",
+        "chT": "傳奇賴狩人格拉漢姆的招牌磁斬錘。",
+        "eng": "Signature MHF-Z Magnet Spike wielded by Legend Rasta Graham."
+      },
+      "model": "weapon\\frontier\\magnet_spike\\wk451",
+      "price": 24000,
+      "shop": false,
+      "element": 3,
+      "levels": [
+        {
+          "attack": 110,
+          "affinity": 0,
+          "sharpness_type": 67,
+          "sharpness_level": 4,
+          "element_value": 18,
+          "slots": 1
+        },
+        {
+          "attack": 140,
+          "affinity": 0,
+          "sharpness_type": 67,
+          "sharpness_level": 4,
+          "element_value": 20,
+          "slots": 1
+        },
+        {
+          "attack": 170,
+          "affinity": 0,
+          "sharpness_type": 67,
+          "sharpness_level": 6,
+          "element_value": 22,
+          "slots": 1
+        },
+        {
+          "attack": 200,
+          "affinity": 0,
+          "sharpness_type": 67,
+          "sharpness_level": 6,
+          "element_value": 24,
+          "slots": 1
+        },
+        {
+          "attack": 230,
+          "affinity": 0,
+          "sharpness_type": 68,
+          "sharpness_level": 6,
+          "element_value": 26,
+          "slots": 1
+        },
+        {
+          "attack": 260,
+          "affinity": 10,
+          "sharpness_type": 68,
+          "sharpness_level": 8,
+          "element_value": 28,
+          "slots": 1
+        },
+        {
+          "attack": 290,
+          "affinity": 10,
+          "sharpness_type": 68,
+          "sharpness_level": 8,
+          "element_value": 30,
+          "slots": 1
+        },
+        {
+          "attack": 320,
+          "affinity": 10,
+          "sharpness_type": 68,
+          "sharpness_level": 9,
+          "element_value": 32,
+          "slots": 2
+        },
+        {
+          "attack": 345,
+          "affinity": 15,
+          "sharpness_type": 131,
+          "sharpness_level": 9,
+          "element_value": 34,
+          "slots": 2
+        },
+        {
+          "attack": 370,
+          "affinity": 15,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "element_value": 36,
+          "slots": 2
+        },
+        {
+          "attack": 395,
+          "affinity": 20,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "element_value": 39,
+          "slots": 2
+        },
+        {
+          "attack": 420,
+          "affinity": 20,
+          "sharpness_type": 131,
+          "sharpness_level": 12,
+          "element_value": 41,
+          "slots": 2
+        }
+      ]
+    }
+  ]
+}

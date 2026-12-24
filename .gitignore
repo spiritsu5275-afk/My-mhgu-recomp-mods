@@ -1,0 +1,20 @@
+# Build artifacts & compiled NRO plugins
+**/target/
+**/dist/
+*.nro
+*.elf
+*.pdb
+*.o
+*.a
+
+# Extracted game assets & release archives (upload to GitHub Releases instead)
+*.arc
+*.tex
+*.zip
+*.7z
+
+# Python & OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

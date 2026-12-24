@@ -1,0 +1,412 @@
+{
+  "equipments": [
+    {
+      "archive": "arc\\rasta\\natasha\\w10",
+      "details": {
+        "chS": "传奇赖狩人娜塔莎的招牌武器。",
+        "chT": "傳奇賴狩人娜塔莎的招牌武器。",
+        "eng": "Signature MHF-Z weapon wielded by Legend Rasta Natasha."
+      },
+      "element": 4,
+      "element2": 0,
+      "final_details": {
+        "chS": "传奇赖狩人娜塔莎的招牌武器。",
+        "chT": "傳奇賴狩人娜塔莎的招牌武器。",
+        "eng": "Signature MHF-Z weapon wielded by Legend Rasta Natasha."
+      },
+      "final_name": {
+        "chS": "娜塔莎之弓",
+        "chT": "娜塔莎之弓",
+        "eng": "Natasha's Bow"
+      },
+      "id": 252,
+      "levels": [
+        {
+          "affinity": 0,
+          "arc_shot": 2,
+          "attack": 110,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 15,
+          "slots": 1
+        },
+        {
+          "affinity": 0,
+          "arc_shot": 2,
+          "attack": 140,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 17,
+          "slots": 1
+        },
+        {
+          "affinity": 0,
+          "arc_shot": 2,
+          "attack": 170,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 19,
+          "slots": 1
+        },
+        {
+          "affinity": 0,
+          "arc_shot": 2,
+          "attack": 200,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 21,
+          "slots": 1
+        },
+        {
+          "affinity": 0,
+          "arc_shot": 2,
+          "attack": 230,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 22,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "arc_shot": 2,
+          "attack": 260,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 24,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "arc_shot": 2,
+          "attack": 290,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 26,
+          "slots": 1
+        },
+        {
+          "affinity": 10,
+          "arc_shot": 2,
+          "attack": 320,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 28,
+          "slots": 2
+        },
+        {
+          "affinity": 15,
+          "arc_shot": 2,
+          "attack": 345,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 30,
+          "slots": 2
+        },
+        {
+          "affinity": 15,
+          "arc_shot": 2,
+          "attack": 370,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 31,
+          "slots": 2
+        },
+        {
+          "affinity": 20,
+          "arc_shot": 2,
+          "attack": 395,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 33,
+          "slots": 2
+        },
+        {
+          "affinity": 20,
+          "arc_shot": 2,
+          "attack": 420,
+          "charge_levels": 3,
+          "charge_shots": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "coatings": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "defense": 0,
+          "element_value": 35,
+          "slots": 2
+        }
+      ],
+      "limit_details": {
+        "chS": "传奇赖狩人娜塔莎的招牌武器。",
+        "chT": "傳奇賴狩人娜塔莎的招牌武器。",
+        "eng": "Signature MHF-Z weapon wielded by Legend Rasta Natasha."
+      },
+      "limit_level": 0,
+      "limit_name": {
+        "chS": "娜塔莎之弓",
+        "chT": "娜塔莎之弓",
+        "eng": "Natasha's Bow"
+      },
+      "model": "rasta\\natasha\\w10\\main",
+      "model_id": 30012,
+      "name": {
+        "chS": "娜塔莎之弓",
+        "chT": "娜塔莎之弓",
+        "eng": "Natasha's Bow"
+      },
+      "offhand_model": "weapon\\w10\\bow001\\ya001",
+      "price": 24000,
+      "price_change_level": 0,
+      "pwl": {
+        "carry_type": 0,
+        "disp_type": 0,
+        "gmk_mot_no": 0,
+        "sub_param": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "rarity": 9,
+      "sort_id": 252,
+      "sound_material": 1,
+      "sound_request": 206
+    }
+  ],
+  "weapon": 10
+}

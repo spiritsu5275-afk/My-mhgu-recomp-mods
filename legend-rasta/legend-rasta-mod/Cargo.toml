@@ -1,0 +1,13 @@
+[package]
+name = "legend_rasta"
+version = "0.1.0"
+edition = "2024"
+authors = ["zeph"]
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+mhgu-forge = "1.5.0"

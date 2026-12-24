@@ -1,0 +1,6066 @@
+{
+  "equipments": [
+    {
+      "archive": {
+        "female": "arc\\rasta\\flora\\helm",
+        "male": "arc\\rasta\\flora\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙萝拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙萝拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Flora."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30001,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\flora\\helm",
+        "male": "rasta\\flora\\helm"
+      },
+      "model_id": 30001,
+      "name": {
+        "chS": "芙萝拉・头饰",
+        "chT": "芙萝拉・头饰",
+        "eng": "Flora Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30001
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\flora\\body",
+        "male": "arc\\rasta\\flora\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\flora\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙萝拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙萝拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Flora."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30001,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\flora\\body",
+        "male": "rasta\\flora\\body"
+      },
+      "model_id": 30001,
+      "name": {
+        "chS": "芙萝拉・铠甲",
+        "chT": "芙萝拉・铠甲",
+        "eng": "Flora Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30001
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\flora\\arm",
+        "male": "arc\\rasta\\flora\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙萝拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙萝拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Flora."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30001,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\flora\\arm",
+        "male": "rasta\\flora\\arm"
+      },
+      "model_id": 30001,
+      "name": {
+        "chS": "芙萝拉・腕甲",
+        "chT": "芙萝拉・腕甲",
+        "eng": "Flora Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30001
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\flora\\wst",
+        "male": "arc\\rasta\\flora\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙萝拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙萝拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Flora."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30001,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\flora\\wst",
+        "male": "rasta\\flora\\wst"
+      },
+      "model_id": 30001,
+      "name": {
+        "chS": "芙萝拉・腰甲",
+        "chT": "芙萝拉・腰甲",
+        "eng": "Flora Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30001
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\flora\\leg",
+        "male": "arc\\rasta\\flora\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙萝拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙萝拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Flora."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30001,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\flora\\leg",
+        "male": "rasta\\flora\\leg"
+      },
+      "model_id": 30001,
+      "name": {
+        "chS": "芙萝拉・腿甲",
+        "chT": "芙萝拉・腿甲",
+        "eng": "Flora Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30001
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\edward\\helm",
+        "male": "arc\\rasta\\edward\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人爱德华专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人爱德华專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Edward."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30002,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\edward\\helm",
+        "male": "rasta\\edward\\helm"
+      },
+      "model_id": 30002,
+      "name": {
+        "chS": "爱德华・头饰",
+        "chT": "爱德华・头饰",
+        "eng": "Edward Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30002
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\edward\\body",
+        "male": "arc\\rasta\\edward\\body"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人爱德华专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人爱德华專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Edward."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30002,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\edward\\body",
+        "male": "rasta\\edward\\body"
+      },
+      "model_id": 30002,
+      "name": {
+        "chS": "爱德华・铠甲",
+        "chT": "爱德华・铠甲",
+        "eng": "Edward Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30002
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\edward\\arm",
+        "male": "arc\\rasta\\edward\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人爱德华专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人爱德华專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Edward."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30002,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\edward\\arm",
+        "male": "rasta\\edward\\arm"
+      },
+      "model_id": 30002,
+      "name": {
+        "chS": "爱德华・腕甲",
+        "chT": "爱德华・腕甲",
+        "eng": "Edward Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30002
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\edward\\wst",
+        "male": "arc\\rasta\\edward\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人爱德华专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人爱德华專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Edward."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30002,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\edward\\wst",
+        "male": "rasta\\edward\\wst"
+      },
+      "model_id": 30002,
+      "name": {
+        "chS": "爱德华・腰甲",
+        "chT": "爱德华・腰甲",
+        "eng": "Edward Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30002
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\edward\\leg",
+        "male": "arc\\rasta\\edward\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人爱德华专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人爱德华專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Edward."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30002,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\edward\\leg",
+        "male": "rasta\\edward\\leg"
+      },
+      "model_id": 30002,
+      "name": {
+        "chS": "爱德华・腿甲",
+        "chT": "爱德华・腿甲",
+        "eng": "Edward Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30002
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\frau\\helm",
+        "male": "arc\\rasta\\frau\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙劳专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙劳專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Frau."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30003,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\frau\\helm",
+        "male": "rasta\\frau\\helm"
+      },
+      "model_id": 30003,
+      "name": {
+        "chS": "芙劳・头饰",
+        "chT": "芙劳・头饰",
+        "eng": "Frau Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30003
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\frau\\body",
+        "male": "arc\\rasta\\frau\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\frau\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙劳专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙劳專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Frau."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30003,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\frau\\body",
+        "male": "rasta\\frau\\body"
+      },
+      "model_id": 30003,
+      "name": {
+        "chS": "芙劳・铠甲",
+        "chT": "芙劳・铠甲",
+        "eng": "Frau Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30003
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\frau\\arm",
+        "male": "arc\\rasta\\frau\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙劳专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙劳專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Frau."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30003,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\frau\\arm",
+        "male": "rasta\\frau\\arm"
+      },
+      "model_id": 30003,
+      "name": {
+        "chS": "芙劳・腕甲",
+        "chT": "芙劳・腕甲",
+        "eng": "Frau Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30003
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\frau\\wst",
+        "male": "arc\\rasta\\frau\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙劳专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙劳專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Frau."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30003,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\frau\\wst",
+        "male": "rasta\\frau\\wst"
+      },
+      "model_id": 30003,
+      "name": {
+        "chS": "芙劳・腰甲",
+        "chT": "芙劳・腰甲",
+        "eng": "Frau Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30003
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\frau\\leg",
+        "male": "arc\\rasta\\frau\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人芙劳专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人芙劳專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Frau."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30003,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\frau\\leg",
+        "male": "rasta\\frau\\leg"
+      },
+      "model_id": 30003,
+      "name": {
+        "chS": "芙劳・腿甲",
+        "chT": "芙劳・腿甲",
+        "eng": "Frau Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30003
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\reira\\helm",
+        "male": "arc\\rasta\\reira\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蕾拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蕾拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Reira."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30004,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\reira\\helm",
+        "male": "rasta\\reira\\helm"
+      },
+      "model_id": 30004,
+      "name": {
+        "chS": "蕾拉・头饰",
+        "chT": "蕾拉・头饰",
+        "eng": "Reira Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30004
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\reira\\body",
+        "male": "arc\\rasta\\reira\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\reira\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蕾拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蕾拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Reira."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30004,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\reira\\body",
+        "male": "rasta\\reira\\body"
+      },
+      "model_id": 30004,
+      "name": {
+        "chS": "蕾拉・铠甲",
+        "chT": "蕾拉・铠甲",
+        "eng": "Reira Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30004
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\reira\\arm",
+        "male": "arc\\rasta\\reira\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蕾拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蕾拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Reira."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30004,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\reira\\arm",
+        "male": "rasta\\reira\\arm"
+      },
+      "model_id": 30004,
+      "name": {
+        "chS": "蕾拉・腕甲",
+        "chT": "蕾拉・腕甲",
+        "eng": "Reira Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30004
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\reira\\wst",
+        "male": "arc\\rasta\\reira\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蕾拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蕾拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Reira."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30004,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\reira\\wst",
+        "male": "rasta\\reira\\wst"
+      },
+      "model_id": 30004,
+      "name": {
+        "chS": "蕾拉・腰甲",
+        "chT": "蕾拉・腰甲",
+        "eng": "Reira Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30004
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\reira\\leg",
+        "male": "arc\\rasta\\reira\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蕾拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蕾拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Reira."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30004,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\reira\\leg",
+        "male": "rasta\\reira\\leg"
+      },
+      "model_id": 30004,
+      "name": {
+        "chS": "蕾拉・腿甲",
+        "chT": "蕾拉・腿甲",
+        "eng": "Reira Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30004
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\gineru\\helm",
+        "male": "arc\\rasta\\gineru\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人吉内鲁专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人吉内鲁專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Gineru."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30005,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\gineru\\helm",
+        "male": "rasta\\gineru\\helm"
+      },
+      "model_id": 30005,
+      "name": {
+        "chS": "吉内鲁・头饰",
+        "chT": "吉内鲁・头饰",
+        "eng": "Gineru Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30005
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\gineru\\body",
+        "male": "arc\\rasta\\gineru\\body"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人吉内鲁专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人吉内鲁專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Gineru."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30005,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\gineru\\body",
+        "male": "rasta\\gineru\\body"
+      },
+      "model_id": 30005,
+      "name": {
+        "chS": "吉内鲁・铠甲",
+        "chT": "吉内鲁・铠甲",
+        "eng": "Gineru Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30005
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\gineru\\arm",
+        "male": "arc\\rasta\\gineru\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人吉内鲁专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人吉内鲁專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Gineru."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30005,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\gineru\\arm",
+        "male": "rasta\\gineru\\arm"
+      },
+      "model_id": 30005,
+      "name": {
+        "chS": "吉内鲁・腕甲",
+        "chT": "吉内鲁・腕甲",
+        "eng": "Gineru Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30005
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\gineru\\wst",
+        "male": "arc\\rasta\\gineru\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人吉内鲁专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人吉内鲁專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Gineru."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30005,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\gineru\\wst",
+        "male": "rasta\\gineru\\wst"
+      },
+      "model_id": 30005,
+      "name": {
+        "chS": "吉内鲁・腰甲",
+        "chT": "吉内鲁・腰甲",
+        "eng": "Gineru Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30005
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\gineru\\leg",
+        "male": "arc\\rasta\\gineru\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人吉内鲁专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人吉内鲁專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Gineru."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30005,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\gineru\\leg",
+        "male": "rasta\\gineru\\leg"
+      },
+      "model_id": 30005,
+      "name": {
+        "chS": "吉内鲁・腿甲",
+        "chT": "吉内鲁・腿甲",
+        "eng": "Gineru Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30005
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chilka\\helm",
+        "male": "arc\\rasta\\chilka\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人奇尔卡专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人奇尔卡專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chilka."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30006,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chilka\\helm",
+        "male": "rasta\\chilka\\helm"
+      },
+      "model_id": 30006,
+      "name": {
+        "chS": "奇尔卡・头饰",
+        "chT": "奇尔卡・头饰",
+        "eng": "Chilka Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30006
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chilka\\body",
+        "male": "arc\\rasta\\chilka\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\chilka\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人奇尔卡专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人奇尔卡專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chilka."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30006,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chilka\\body",
+        "male": "rasta\\chilka\\body"
+      },
+      "model_id": 30006,
+      "name": {
+        "chS": "奇尔卡・铠甲",
+        "chT": "奇尔卡・铠甲",
+        "eng": "Chilka Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30006
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chilka\\arm",
+        "male": "arc\\rasta\\chilka\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人奇尔卡专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人奇尔卡專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chilka."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30006,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chilka\\arm",
+        "male": "rasta\\chilka\\arm"
+      },
+      "model_id": 30006,
+      "name": {
+        "chS": "奇尔卡・腕甲",
+        "chT": "奇尔卡・腕甲",
+        "eng": "Chilka Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30006
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chilka\\wst",
+        "male": "arc\\rasta\\chilka\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人奇尔卡专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人奇尔卡專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chilka."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30006,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chilka\\wst",
+        "male": "rasta\\chilka\\wst"
+      },
+      "model_id": 30006,
+      "name": {
+        "chS": "奇尔卡・腰甲",
+        "chT": "奇尔卡・腰甲",
+        "eng": "Chilka Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30006
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chilka\\leg",
+        "male": "arc\\rasta\\chilka\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人奇尔卡专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人奇尔卡專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chilka."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30006,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chilka\\leg",
+        "male": "rasta\\chilka\\leg"
+      },
+      "model_id": 30006,
+      "name": {
+        "chS": "奇尔卡・腿甲",
+        "chT": "奇尔卡・腿甲",
+        "eng": "Chilka Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30006
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taizo\\helm",
+        "male": "arc\\rasta\\taizo\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人泰藏专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人泰藏專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Taizo."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30007,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\taizo\\helm",
+        "male": "rasta\\taizo\\helm"
+      },
+      "model_id": 30007,
+      "name": {
+        "chS": "泰藏・头饰",
+        "chT": "泰藏・头饰",
+        "eng": "Taizo Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30007
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taizo\\body",
+        "male": "arc\\rasta\\taizo\\body"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人泰藏专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人泰藏專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Taizo."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30007,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\taizo\\body",
+        "male": "rasta\\taizo\\body"
+      },
+      "model_id": 30007,
+      "name": {
+        "chS": "泰藏・铠甲",
+        "chT": "泰藏・铠甲",
+        "eng": "Taizo Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30007
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taizo\\arm",
+        "male": "arc\\rasta\\taizo\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人泰藏专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人泰藏專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Taizo."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30007,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\taizo\\arm",
+        "male": "rasta\\taizo\\arm"
+      },
+      "model_id": 30007,
+      "name": {
+        "chS": "泰藏・腕甲",
+        "chT": "泰藏・腕甲",
+        "eng": "Taizo Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30007
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taizo\\wst",
+        "male": "arc\\rasta\\taizo\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人泰藏专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人泰藏專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Taizo."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30007,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\taizo\\wst",
+        "male": "rasta\\taizo\\wst"
+      },
+      "model_id": 30007,
+      "name": {
+        "chS": "泰藏・腰甲",
+        "chT": "泰藏・腰甲",
+        "eng": "Taizo Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30007
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taizo\\leg",
+        "male": "arc\\rasta\\taizo\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人泰藏专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人泰藏專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Taizo."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30007,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\taizo\\leg",
+        "male": "rasta\\taizo\\leg"
+      },
+      "model_id": 30007,
+      "name": {
+        "chS": "泰藏・腿甲",
+        "chT": "泰藏・腿甲",
+        "eng": "Taizo Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30007
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\keith\\helm",
+        "male": "arc\\rasta\\keith\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人基斯专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人基斯專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Keith."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30008,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\keith\\helm",
+        "male": "rasta\\keith\\helm"
+      },
+      "model_id": 30008,
+      "name": {
+        "chS": "基斯・头饰",
+        "chT": "基斯・头饰",
+        "eng": "Keith Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30008
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\keith\\body",
+        "male": "arc\\rasta\\keith\\body"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人基斯专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人基斯專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Keith."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30008,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\keith\\body",
+        "male": "rasta\\keith\\body"
+      },
+      "model_id": 30008,
+      "name": {
+        "chS": "基斯・铠甲",
+        "chT": "基斯・铠甲",
+        "eng": "Keith Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30008
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\keith\\arm",
+        "male": "arc\\rasta\\keith\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人基斯专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人基斯專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Keith."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30008,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\keith\\arm",
+        "male": "rasta\\keith\\arm"
+      },
+      "model_id": 30008,
+      "name": {
+        "chS": "基斯・腕甲",
+        "chT": "基斯・腕甲",
+        "eng": "Keith Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30008
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\keith\\wst",
+        "male": "arc\\rasta\\keith\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人基斯专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人基斯專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Keith."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30008,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\keith\\wst",
+        "male": "rasta\\keith\\wst"
+      },
+      "model_id": 30008,
+      "name": {
+        "chS": "基斯・腰甲",
+        "chT": "基斯・腰甲",
+        "eng": "Keith Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30008
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\keith\\leg",
+        "male": "arc\\rasta\\keith\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人基斯专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人基斯專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Keith."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30008,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\keith\\leg",
+        "male": "rasta\\keith\\leg"
+      },
+      "model_id": 30008,
+      "name": {
+        "chS": "基斯・腿甲",
+        "chT": "基斯・腿甲",
+        "eng": "Keith Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30008
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chloe\\helm",
+        "male": "arc\\rasta\\chloe\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人克洛艾专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人克洛艾專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chloe."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30009,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chloe\\helm",
+        "male": "rasta\\chloe\\helm"
+      },
+      "model_id": 30009,
+      "name": {
+        "chS": "克洛艾・头饰",
+        "chT": "克洛艾・头饰",
+        "eng": "Chloe Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30009
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chloe\\body",
+        "male": "arc\\rasta\\chloe\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\chloe\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人克洛艾专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人克洛艾專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chloe."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30009,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chloe\\body",
+        "male": "rasta\\chloe\\body"
+      },
+      "model_id": 30009,
+      "name": {
+        "chS": "克洛艾・铠甲",
+        "chT": "克洛艾・铠甲",
+        "eng": "Chloe Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30009
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chloe\\arm",
+        "male": "arc\\rasta\\chloe\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人克洛艾专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人克洛艾專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chloe."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30009,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chloe\\arm",
+        "male": "rasta\\chloe\\arm"
+      },
+      "model_id": 30009,
+      "name": {
+        "chS": "克洛艾・腕甲",
+        "chT": "克洛艾・腕甲",
+        "eng": "Chloe Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30009
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chloe\\wst",
+        "male": "arc\\rasta\\chloe\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人克洛艾专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人克洛艾專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chloe."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30009,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chloe\\wst",
+        "male": "rasta\\chloe\\wst"
+      },
+      "model_id": 30009,
+      "name": {
+        "chS": "克洛艾・腰甲",
+        "chT": "克洛艾・腰甲",
+        "eng": "Chloe Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30009
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\chloe\\leg",
+        "male": "arc\\rasta\\chloe\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人克洛艾专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人克洛艾專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Chloe."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30009,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\chloe\\leg",
+        "male": "rasta\\chloe\\leg"
+      },
+      "model_id": 30009,
+      "name": {
+        "chS": "克洛艾・腿甲",
+        "chT": "克洛艾・腿甲",
+        "eng": "Chloe Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30009
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\tiala\\helm",
+        "male": "arc\\rasta\\tiala\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蒂亚拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蒂亚拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Tiala."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30010,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\tiala\\helm",
+        "male": "rasta\\tiala\\helm"
+      },
+      "model_id": 30010,
+      "name": {
+        "chS": "蒂亚拉・头饰",
+        "chT": "蒂亚拉・头饰",
+        "eng": "Tiala Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30010
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\tiala\\body",
+        "male": "arc\\rasta\\tiala\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\tiala\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蒂亚拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蒂亚拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Tiala."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30010,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\tiala\\body",
+        "male": "rasta\\tiala\\body"
+      },
+      "model_id": 30010,
+      "name": {
+        "chS": "蒂亚拉・铠甲",
+        "chT": "蒂亚拉・铠甲",
+        "eng": "Tiala Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30010
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\tiala\\arm",
+        "male": "arc\\rasta\\tiala\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蒂亚拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蒂亚拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Tiala."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30010,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\tiala\\arm",
+        "male": "rasta\\tiala\\arm"
+      },
+      "model_id": 30010,
+      "name": {
+        "chS": "蒂亚拉・腕甲",
+        "chT": "蒂亚拉・腕甲",
+        "eng": "Tiala Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30010
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\tiala\\wst",
+        "male": "arc\\rasta\\tiala\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蒂亚拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蒂亚拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Tiala."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30010,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\tiala\\wst",
+        "male": "rasta\\tiala\\wst"
+      },
+      "model_id": 30010,
+      "name": {
+        "chS": "蒂亚拉・腰甲",
+        "chT": "蒂亚拉・腰甲",
+        "eng": "Tiala Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30010
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\tiala\\leg",
+        "male": "arc\\rasta\\tiala\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人蒂亚拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人蒂亚拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Tiala."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30010,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\tiala\\leg",
+        "male": "rasta\\tiala\\leg"
+      },
+      "model_id": 30010,
+      "name": {
+        "chS": "蒂亚拉・腿甲",
+        "chT": "蒂亚拉・腿甲",
+        "eng": "Tiala Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30010
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\yuwel\\helm",
+        "male": "arc\\rasta\\yuwel\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人尤维尔专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人尤维尔專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Yuwel."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30011,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\yuwel\\helm",
+        "male": "rasta\\yuwel\\helm"
+      },
+      "model_id": 30011,
+      "name": {
+        "chS": "尤维尔・头饰",
+        "chT": "尤维尔・头饰",
+        "eng": "Yuwel Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30011
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\yuwel\\body",
+        "male": "arc\\rasta\\yuwel\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\yuwel\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人尤维尔专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人尤维尔專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Yuwel."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30011,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\yuwel\\body",
+        "male": "rasta\\yuwel\\body"
+      },
+      "model_id": 30011,
+      "name": {
+        "chS": "尤维尔・铠甲",
+        "chT": "尤维尔・铠甲",
+        "eng": "Yuwel Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30011
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\yuwel\\arm",
+        "male": "arc\\rasta\\yuwel\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人尤维尔专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人尤维尔專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Yuwel."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30011,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\yuwel\\arm",
+        "male": "rasta\\yuwel\\arm"
+      },
+      "model_id": 30011,
+      "name": {
+        "chS": "尤维尔・腕甲",
+        "chT": "尤维尔・腕甲",
+        "eng": "Yuwel Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30011
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\yuwel\\wst",
+        "male": "arc\\rasta\\yuwel\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人尤维尔专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人尤维尔專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Yuwel."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30011,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\yuwel\\wst",
+        "male": "rasta\\yuwel\\wst"
+      },
+      "model_id": 30011,
+      "name": {
+        "chS": "尤维尔・腰甲",
+        "chT": "尤维尔・腰甲",
+        "eng": "Yuwel Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30011
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\yuwel\\leg",
+        "male": "arc\\rasta\\yuwel\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人尤维尔专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人尤维尔專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Yuwel."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30011,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\yuwel\\leg",
+        "male": "rasta\\yuwel\\leg"
+      },
+      "model_id": 30011,
+      "name": {
+        "chS": "尤维尔・腿甲",
+        "chT": "尤维尔・腿甲",
+        "eng": "Yuwel Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30011
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\natasha\\helm",
+        "male": "arc\\rasta\\natasha\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人娜塔莎专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人娜塔莎專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Natasha."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30012,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\natasha\\helm",
+        "male": "rasta\\natasha\\helm"
+      },
+      "model_id": 30012,
+      "name": {
+        "chS": "娜塔莎・头饰",
+        "chT": "娜塔莎・头饰",
+        "eng": "Natasha Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30012
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\natasha\\body",
+        "male": "arc\\rasta\\natasha\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\natasha\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人娜塔莎专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人娜塔莎專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Natasha."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30012,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\natasha\\body",
+        "male": "rasta\\natasha\\body"
+      },
+      "model_id": 30012,
+      "name": {
+        "chS": "娜塔莎・铠甲",
+        "chT": "娜塔莎・铠甲",
+        "eng": "Natasha Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30012
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\natasha\\arm",
+        "male": "arc\\rasta\\natasha\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人娜塔莎专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人娜塔莎專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Natasha."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30012,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\natasha\\arm",
+        "male": "rasta\\natasha\\arm"
+      },
+      "model_id": 30012,
+      "name": {
+        "chS": "娜塔莎・腕甲",
+        "chT": "娜塔莎・腕甲",
+        "eng": "Natasha Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30012
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\natasha\\wst",
+        "male": "arc\\rasta\\natasha\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人娜塔莎专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人娜塔莎專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Natasha."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30012,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\natasha\\wst",
+        "male": "rasta\\natasha\\wst"
+      },
+      "model_id": 30012,
+      "name": {
+        "chS": "娜塔莎・腰甲",
+        "chT": "娜塔莎・腰甲",
+        "eng": "Natasha Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30012
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\natasha\\leg",
+        "male": "arc\\rasta\\natasha\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人娜塔莎专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人娜塔莎專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Natasha."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30012,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\natasha\\leg",
+        "male": "rasta\\natasha\\leg"
+      },
+      "model_id": 30012,
+      "name": {
+        "chS": "娜塔莎・腿甲",
+        "chT": "娜塔莎・腿甲",
+        "eng": "Natasha Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30012
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\leila\\helm",
+        "male": "arc\\rasta\\leila\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人莱拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人莱拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Leila."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30013,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\leila\\helm",
+        "male": "rasta\\leila\\helm"
+      },
+      "model_id": 30013,
+      "name": {
+        "chS": "莱拉・头饰",
+        "chT": "莱拉・头饰",
+        "eng": "Leila Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30013
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\leila\\body",
+        "male": "arc\\rasta\\leila\\body"
+      },
+      "blade_wearable": true,
+      "chain": {
+        "female": "rasta\\leila\\body"
+      },
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人莱拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人莱拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Leila."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30013,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\leila\\body",
+        "male": "rasta\\leila\\body"
+      },
+      "model_id": 30013,
+      "name": {
+        "chS": "莱拉・铠甲",
+        "chT": "莱拉・铠甲",
+        "eng": "Leila Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30013
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\leila\\arm",
+        "male": "arc\\rasta\\leila\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人莱拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人莱拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Leila."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30013,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\leila\\arm",
+        "male": "rasta\\leila\\arm"
+      },
+      "model_id": 30013,
+      "name": {
+        "chS": "莱拉・腕甲",
+        "chT": "莱拉・腕甲",
+        "eng": "Leila Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30013
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\leila\\wst",
+        "male": "arc\\rasta\\leila\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人莱拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人莱拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Leila."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30013,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\leila\\wst",
+        "male": "rasta\\leila\\wst"
+      },
+      "model_id": 30013,
+      "name": {
+        "chS": "莱拉・腰甲",
+        "chT": "莱拉・腰甲",
+        "eng": "Leila Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30013
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\leila\\leg",
+        "male": "arc\\rasta\\leila\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人莱拉专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人莱拉專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Leila."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30013,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\leila\\leg",
+        "male": "rasta\\leila\\leg"
+      },
+      "model_id": 30013,
+      "name": {
+        "chS": "莱拉・腿甲",
+        "chT": "莱拉・腿甲",
+        "eng": "Leila Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30013
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\graham\\helm",
+        "male": "arc\\rasta\\graham\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人格拉汉姆专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人格拉汉姆專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Graham."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30014,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\graham\\helm",
+        "male": "rasta\\graham\\helm"
+      },
+      "model_id": 30014,
+      "name": {
+        "chS": "格拉汉姆・头饰",
+        "chT": "格拉汉姆・头饰",
+        "eng": "Graham Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30014
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\graham\\body",
+        "male": "arc\\rasta\\graham\\body"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人格拉汉姆专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人格拉汉姆專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Graham."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30014,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\graham\\body",
+        "male": "rasta\\graham\\body"
+      },
+      "model_id": 30014,
+      "name": {
+        "chS": "格拉汉姆・铠甲",
+        "chT": "格拉汉姆・铠甲",
+        "eng": "Graham Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30014
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\graham\\arm",
+        "male": "arc\\rasta\\graham\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人格拉汉姆专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人格拉汉姆專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Graham."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30014,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\graham\\arm",
+        "male": "rasta\\graham\\arm"
+      },
+      "model_id": 30014,
+      "name": {
+        "chS": "格拉汉姆・腕甲",
+        "chT": "格拉汉姆・腕甲",
+        "eng": "Graham Vambraces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30014
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\graham\\wst",
+        "male": "arc\\rasta\\graham\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人格拉汉姆专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人格拉汉姆專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Graham."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30014,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\graham\\wst",
+        "male": "rasta\\graham\\wst"
+      },
+      "model_id": 30014,
+      "name": {
+        "chS": "格拉汉姆・腰甲",
+        "chT": "格拉汉姆・腰甲",
+        "eng": "Graham Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30014
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\graham\\leg",
+        "male": "arc\\rasta\\graham\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "来自梅杰波尔坦的传奇赖狩人格拉汉姆专属装备。",
+        "chT": "來自梅傑波爾坦的傳奇賴狩人格拉汉姆專屬裝備。",
+        "eng": "Signature MHF-Z Legend Rasta armor worn by Graham."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30014,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\graham\\leg",
+        "male": "rasta\\graham\\leg"
+      },
+      "model_id": 30014,
+      "name": {
+        "chS": "格拉汉姆・腿甲",
+        "chT": "格拉汉姆・腿甲",
+        "eng": "Graham Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 9,
+      "resistances": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30014
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taunie\\specops_f",
+        "male": "arc\\rasta\\taunie\\specops_m"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "爆速斧赖狩人李翔专属的特务影袭头盔。",
+        "chT": "爆速斧賴狩人李翔專屬的特務影襲頭盔。",
+        "eng": "Signature Shadow Ops Helm worn by Accel Axe hunter Taunie Li."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30015,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "player\\mhxr\\mhxr_specops\\f_helm_50110",
+        "male": "player\\mhxr\\mhxr_specops\\m_helm_50110"
+      },
+      "model_id": 30015,
+      "name": {
+        "chS": "李翔・特务影袭头盔",
+        "chT": "李翔・特務影襲頭盔",
+        "eng": "Taunie Li Shadow Ops Helm"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30015
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taunie\\specops_f",
+        "male": "arc\\rasta\\taunie\\specops_m"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "爆速斧赖狩人李翔专属的特务影袭铠甲。",
+        "chT": "爆速斧賴狩人李翔專屬的特務影襲鎧甲。",
+        "eng": "Signature Shadow Ops Mail worn by Accel Axe hunter Taunie Li."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30015,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "player\\mhxr\\mhxr_specops\\f_body_50110",
+        "male": "player\\mhxr\\mhxr_specops\\m_body_50110"
+      },
+      "model_id": 30015,
+      "name": {
+        "chS": "李翔・特务影袭铠甲",
+        "chT": "李翔・特務影襲鎧甲",
+        "eng": "Taunie Li Shadow Ops Mail"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30015
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taunie\\specops_f",
+        "male": "arc\\rasta\\taunie\\specops_m"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "爆速斧赖狩人李翔专属的特务影袭腕甲。",
+        "chT": "爆速斧賴狩人李翔專屬的特務影襲腕甲。",
+        "eng": "Signature Shadow Ops Braces worn by Accel Axe hunter Taunie Li."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30015,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "player\\mhxr\\mhxr_specops\\f_arm_50110",
+        "male": "player\\mhxr\\mhxr_specops\\m_arm_50110"
+      },
+      "model_id": 30015,
+      "name": {
+        "chS": "李翔・特务影袭腕甲",
+        "chT": "李翔・特務影襲腕甲",
+        "eng": "Taunie Li Shadow Ops Braces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30015
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taunie\\specops_f",
+        "male": "arc\\rasta\\taunie\\specops_m"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "爆速斧赖狩人李翔专属的特务影袭腰甲。",
+        "chT": "爆速斧賴狩人李翔專屬的特務影襲腰甲。",
+        "eng": "Signature Shadow Ops Faulds worn by Accel Axe hunter Taunie Li."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30015,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "player\\mhxr\\mhxr_specops\\f_wst_50110",
+        "male": "player\\mhxr\\mhxr_specops\\m_wst_50110"
+      },
+      "model_id": 30015,
+      "name": {
+        "chS": "李翔・特务影袭腰甲",
+        "chT": "李翔・特務影襲腰甲",
+        "eng": "Taunie Li Shadow Ops Faulds"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30015
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\taunie\\specops_f",
+        "male": "arc\\rasta\\taunie\\specops_m"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "爆速斧赖狩人李翔专属的特务影袭护腿。",
+        "chT": "爆速斧賴狩人李翔專屬的特務影襲護腿。",
+        "eng": "Signature Shadow Ops Greaves worn by Accel Axe hunter Taunie Li."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30015,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "player\\mhxr\\mhxr_specops\\f_leg_50110",
+        "male": "player\\mhxr\\mhxr_specops\\m_leg_50110"
+      },
+      "model_id": 30015,
+      "name": {
+        "chS": "李翔・特务影袭护腿",
+        "chT": "李翔・特務影襲護腿",
+        "eng": "Taunie Li Shadow Ops Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30015
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\utsushi\\helm",
+        "male": "arc\\rasta\\utsushi\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "炎火村教官倪泰（盟友规格）专属装束。",
+        "chT": "炎火村教官倪泰（盟友規格）專屬裝束。",
+        "eng": "Signature Kamura Master Utsushi Follower armor."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30016,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\utsushi\\helm",
+        "male": "rasta\\utsushi\\helm"
+      },
+      "model_id": 30016,
+      "name": {
+        "chS": "倪泰・面具头饰",
+        "chT": "倪泰・面具頭飾",
+        "eng": "Utsushi Mask & Hair"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        0,
+        0,
+        4,
+        -2,
+        0
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30016
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\utsushi\\body",
+        "male": "arc\\rasta\\utsushi\\body"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "炎火村教官倪泰（盟友规格）专属装束。",
+        "chT": "炎火村教官倪泰（盟友規格）專屬裝束。",
+        "eng": "Signature Kamura Master Utsushi Follower armor."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30016,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\utsushi\\body",
+        "male": "rasta\\utsushi\\body"
+      },
+      "model_id": 30016,
+      "name": {
+        "chS": "倪泰・教官装束",
+        "chT": "倪泰・教官裝束",
+        "eng": "Utsushi Chest"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        0,
+        0,
+        4,
+        -2,
+        0
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30016
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\utsushi\\arm",
+        "male": "arc\\rasta\\utsushi\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "炎火村教官倪泰（盟友规格）专属装束。",
+        "chT": "炎火村教官倪泰（盟友規格）專屬裝束。",
+        "eng": "Signature Kamura Master Utsushi Follower armor."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30016,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\utsushi\\arm",
+        "male": "rasta\\utsushi\\arm"
+      },
+      "model_id": 30016,
+      "name": {
+        "chS": "倪泰・雷狼护臂",
+        "chT": "倪泰・雷狼護臂",
+        "eng": "Utsushi Braces"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        0,
+        0,
+        4,
+        -2,
+        0
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30016
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\utsushi\\wst",
+        "male": "arc\\rasta\\utsushi\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "炎火村教官倪泰（盟友规格）专属装束。",
+        "chT": "炎火村教官倪泰（盟友規格）專屬裝束。",
+        "eng": "Signature Kamura Master Utsushi Follower armor."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30016,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\utsushi\\wst",
+        "male": "rasta\\utsushi\\wst"
+      },
+      "model_id": 30016,
+      "name": {
+        "chS": "倪泰・面具腰带",
+        "chT": "倪泰・面具腰帶",
+        "eng": "Utsushi Tassets"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        0,
+        0,
+        4,
+        -2,
+        0
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30016
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\utsushi\\leg",
+        "male": "arc\\rasta\\utsushi\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "炎火村教官倪泰（盟友规格）专属装束。",
+        "chT": "炎火村教官倪泰（盟友規格）專屬裝束。",
+        "eng": "Signature Kamura Master Utsushi Follower armor."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30016,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\utsushi\\leg",
+        "male": "rasta\\utsushi\\leg"
+      },
+      "model_id": 30016,
+      "name": {
+        "chS": "倪泰・忍具足",
+        "chT": "倪泰・忍具足",
+        "eng": "Utsushi Greaves"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        0,
+        0,
+        4,
+        -2,
+        0
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30016
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\nero\\helm",
+        "male": "arc\\rasta\\nero\\helm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "魔剑教团青年骑士尼禄（原版标准外观）专属装束。",
+        "chT": "魔劍教團青年騎士尼祿（原版標準外觀）專屬裝束。",
+        "eng": "Signature Order of the Sword attire of Nero with the Devil Bringer."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30017,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\nero\\helm",
+        "male": "rasta\\nero\\helm"
+      },
+      "model_id": 30017,
+      "name": {
+        "chS": "尼禄・银发面容",
+        "chT": "尼祿・銀髮面容",
+        "eng": "Nero Face & Hair"
+      },
+      "part": 0,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30017
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\nero\\body",
+        "male": "arc\\rasta\\nero\\body"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "魔剑教团青年骑士尼禄（原版标准外观）专属装束。",
+        "chT": "魔劍教團青年騎士尼祿（原版標準外觀）專屬裝束。",
+        "eng": "Signature Order of the Sword attire of Nero with the Devil Bringer."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30017,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\nero\\body",
+        "male": "rasta\\nero\\body"
+      },
+      "model_id": 30017,
+      "name": {
+        "chS": "尼禄・魔剑教团风衣",
+        "chT": "尼祿・魔劍教團風衣",
+        "eng": "Nero Order Coat"
+      },
+      "part": 1,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30017
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\nero\\arm",
+        "male": "arc\\rasta\\nero\\arm"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "魔剑教团青年骑士尼禄（原版标准外观）专属装束。",
+        "chT": "魔劍教團青年騎士尼祿（原版標準外觀）專屬裝束。",
+        "eng": "Signature Order of the Sword attire of Nero with the Devil Bringer."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30017,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\nero\\arm",
+        "male": "rasta\\nero\\arm"
+      },
+      "model_id": 30017,
+      "name": {
+        "chS": "尼禄・恶魔右腕",
+        "chT": "尼祿・惡魔右腕",
+        "eng": "Nero Devil Bringer"
+      },
+      "part": 2,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30017
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\nero\\wst",
+        "male": "arc\\rasta\\nero\\wst"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "魔剑教团青年骑士尼禄（原版标准外观）专属装束。",
+        "chT": "魔劍教團青年騎士尼祿（原版標準外觀）專屬裝束。",
+        "eng": "Signature Order of the Sword attire of Nero with the Devil Bringer."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30017,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\nero\\wst",
+        "male": "rasta\\nero\\wst"
+      },
+      "model_id": 30017,
+      "name": {
+        "chS": "尼禄・风衣下摆",
+        "chT": "尼祿・風衣下擺",
+        "eng": "Nero Coat Skirt"
+      },
+      "part": 3,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30017
+    },
+    {
+      "archive": {
+        "female": "arc\\rasta\\nero\\leg",
+        "male": "arc\\rasta\\nero\\leg"
+      },
+      "blade_wearable": true,
+      "details": {
+        "chS": "魔剑教团青年骑士尼禄（原版标准外观）专属装束。",
+        "chT": "魔劍教團青年騎士尼祿（原版標準外觀）專屬裝束。",
+        "eng": "Signature Order of the Sword attire of Nero with the Devil Bringer."
+      },
+      "female_wearable": true,
+      "gunner_wearable": true,
+      "id": 30017,
+      "levels": [
+        {
+          "defense": 40
+        },
+        {
+          "defense": 52
+        },
+        {
+          "defense": 66
+        },
+        {
+          "defense": 80
+        },
+        {
+          "defense": 96
+        },
+        {
+          "defense": 112
+        },
+        {
+          "defense": 128
+        },
+        {
+          "defense": 144
+        },
+        {
+          "defense": 156
+        },
+        {
+          "defense": 168
+        }
+      ],
+      "male_wearable": true,
+      "model": {
+        "female": "rasta\\nero\\leg",
+        "male": "rasta\\nero\\leg"
+      },
+      "model_id": 30017,
+      "name": {
+        "chS": "尼禄・作战长靴",
+        "chT": "尼祿・作戰長靴",
+        "eng": "Nero Combat Boots"
+      },
+      "part": 4,
+      "price": 15000,
+      "rarity": 10,
+      "resistances": [
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "skills": [],
+      "slots": 2,
+      "sort_id": 30017
+    }
+  ]
+}

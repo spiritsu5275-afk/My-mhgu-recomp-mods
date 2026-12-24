@@ -1,0 +1,101 @@
+{
+  "weapon": 18,
+  "archive": "arc\\xr\\accel_axe",
+  "equipments": [
+    {
+      "id": 4609,
+      "rarity": 1,
+      "name": "试作型爆速斧",
+      "details": "搭载喷射推进机构的新型重斧。铁匠铺仅需1个回复药即可打造。",
+      "model": "weapon\\xr\\accel_axe\\acaxe001",
+      "price": 100,
+      "shop": true,
+      "forge_recipe": { "materials": [[9, 1]] },
+      "levels": [
+        { "attack": 110, "sharpness_type": 12, "sharpness_level": 0, "slots": 1, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 140, "sharpness_type": 17, "sharpness_level": 5, "slots": 1, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 180, "sharpness_type": 13, "sharpness_level": 7, "slots": 2, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 220, "sharpness_type": 16, "sharpness_level": 9, "slots": 2, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 260, "sharpness_type": 18, "sharpness_level": 9, "slots": 2, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 300, "sharpness_type": 14, "sharpness_level": 10, "slots": 3, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 330, "sharpness_type": 129, "sharpness_level": 10, "slots": 3 }
+      ]
+    },
+    {
+      "id": 4610,
+      "rarity": 4,
+      "element": 1,
+      "name": "豪火爆速斧",
+      "details": "强化了高温燃烧室的火属性爆速斧，每次喷射都会卷起灼热气浪。",
+      "model": "weapon\\xr\\accel_axe\\acaxe002",
+      "price": 100,
+      "shop": true,
+      "forge_recipe": { "materials": [[9, 1]] },
+      "levels": [
+        { "attack": 170, "element_value": 24, "sharpness_type": 13, "sharpness_level": 7, "slots": 1, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 230, "element_value": 32, "sharpness_type": 18, "sharpness_level": 9, "slots": 2, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 310, "element_value": 42, "sharpness_type": 129, "sharpness_level": 10, "slots": 2 }
+      ]
+    },
+    {
+      "id": 4611,
+      "rarity": 6,
+      "element": 3,
+      "name": "迅雷爆速斧",
+      "details": "在推进回路中导入雷光能量的爆速斧，以疾风迅雷般的突进斩断猎物。",
+      "model": "weapon\\xr\\accel_axe\\acaxe003",
+      "price": 100,
+      "shop": true,
+      "forge_recipe": { "materials": [[9, 1]] },
+      "levels": [
+        { "attack": 200, "affinity": 10, "element_value": 28, "sharpness_type": 16, "sharpness_level": 9, "slots": 2, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 270, "affinity": 15, "element_value": 36, "sharpness_type": 14, "sharpness_level": 10, "slots": 2, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 320, "affinity": 15, "element_value": 45, "sharpness_type": 129, "sharpness_level": 10, "slots": 3 }
+      ]
+    },
+    {
+      "id": 4865,
+      "rarity": 7,
+      "element": 5,
+      "name": "霸玉･冰牙爆速斧",
+      "details": "采用极寒冷却喷嘴的霸玉爆速斧。铁匠铺仅需1个回复药即可打造。",
+      "model": "weapon\\xr\\accel_axe\\acaxe007",
+      "price": 100,
+      "shop": true,
+      "forge_recipe": { "materials": [[9, 1]] },
+      "levels": [
+        { "attack": 220, "affinity": 20, "element_value": 30, "sharpness_type": 18, "sharpness_level": 9, "slots": 2, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 310, "affinity": 25, "element_value": 42, "sharpness_type": 131, "sharpness_level": 10, "slots": 2 }
+      ]
+    },
+    {
+      "id": 4866,
+      "rarity": 10,
+      "element": 1,
+      "name": "霸玉･极炎爆速斧",
+      "details": "解放了霸玉推进核心的终极火属性爆速斧，炽烈爆破与高速回旋焚尽强敌。",
+      "model": "weapon\\xr\\accel_axe\\acaxe006",
+      "price": 100,
+      "shop": true,
+      "forge_recipe": { "materials": [[9, 1]] },
+      "levels": [
+        { "attack": 300, "affinity": 10, "element_value": 40, "sharpness_type": 131, "sharpness_level": 10, "slots": 3, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 340, "affinity": 15, "element_value": 48, "sharpness_type": 131, "sharpness_level": 12, "slots": 3 }
+      ]
+    },
+    {
+      "id": 4867,
+      "rarity": 10,
+      "name": "霸玉･天翔爆速斧",
+      "details": "追求极致轻量化与物理输出的霸玉爆速斧，喷射滞空与俯冲斩击所向披靡。",
+      "model": "weapon\\xr\\accel_axe\\acaxe005",
+      "price": 100,
+      "shop": true,
+      "forge_recipe": { "materials": [[9, 1]] },
+      "levels": [
+        { "attack": 320, "affinity": 20, "sharpness_type": 131, "sharpness_level": 10, "slots": 3, "upgrade_recipe": { "materials": [[9, 1]] } },
+        { "attack": 350, "affinity": 25, "sharpness_type": 131, "sharpness_level": 12, "slots": 3 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "weapon": 17,
+  "archive": "arc\\frontier\\tonfa",
+  "equipments": [
+    {
+      "id": 30013,
+      "rarity": 9,
+      "name": {
+        "chS": "莱拉穿龙棍",
+        "chT": "萊拉穿龍棍",
+        "eng": "Leila's Tonfas"
+      },
+      "details": {
+        "chS": "传奇赖狩人莱拉的招牌穿龙棍。",
+        "chT": "傳奇賴狩人萊拉的招牌穿龍棍。",
+        "eng": "Signature MHF-Z Tonfas wielded by Legend Rasta Leila."
+      },
+      "model": "weapon\\frontier\\tonfa\\wk233_frost",
+      "offhand_model": "weapon\\frontier\\tonfa\\wk233_frost_off",
+      "price": 24000,
+      "shop": false,
+      "element": 5,
+      "levels": [
+        {
+          "attack": 110,
+          "affinity": 0,
+          "sharpness_type": 67,
+          "sharpness_level": 4,
+          "element_value": 16,
+          "slots": 1
+        },
+        {
+          "attack": 140,
+          "affinity": 0,
+          "sharpness_type": 67,
+          "sharpness_level": 4,
+          "element_value": 18,
+          "slots": 1
+        },
+        {
+          "attack": 170,
+          "affinity": 0,
+          "sharpness_type": 67,
+          "sharpness_level": 6,
+          "element_value": 19,
+          "slots": 1
+        },
+        {
+          "attack": 200,
+          "affinity": 0,
+          "sharpness_type": 67,
+          "sharpness_level": 6,
+          "element_value": 20,
+          "slots": 1
+        },
+        {
+          "attack": 230,
+          "affinity": 0,
+          "sharpness_type": 68,
+          "sharpness_level": 6,
+          "element_value": 22,
+          "slots": 1
+        },
+        {
+          "attack": 260,
+          "affinity": 10,
+          "sharpness_type": 68,
+          "sharpness_level": 8,
+          "element_value": 24,
+          "slots": 1
+        },
+        {
+          "attack": 290,
+          "affinity": 10,
+          "sharpness_type": 68,
+          "sharpness_level": 8,
+          "element_value": 26,
+          "slots": 1
+        },
+        {
+          "attack": 320,
+          "affinity": 10,
+          "sharpness_type": 68,
+          "sharpness_level": 9,
+          "element_value": 28,
+          "slots": 2
+        },
+        {
+          "attack": 345,
+          "affinity": 15,
+          "sharpness_type": 131,
+          "sharpness_level": 9,
+          "element_value": 30,
+          "slots": 2
+        },
+        {
+          "attack": 370,
+          "affinity": 15,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "element_value": 32,
+          "slots": 2
+        },
+        {
+          "attack": 395,
+          "affinity": 20,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "element_value": 34,
+          "slots": 2
+        },
+        {
+          "attack": 420,
+          "affinity": 20,
+          "sharpness_type": 131,
+          "sharpness_level": 12,
+          "element_value": 36,
+          "slots": 2
+        }
+      ]
+    }
+  ]
+}
