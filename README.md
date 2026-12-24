@@ -1,17 +1,33 @@
 # My-mhgu-recomp-mods
 
-**Author / 原创作者**: `zeph`
+**Author / 原创作者**: `zeph` (`knivesphere`)
 
-MHGU-Recomp（《怪物猎人 XX / GU》PC 重编译版）开源模组源码仓库，包含以下两套核心插件与开发文档：
+MHGU-Recomp（《怪物猎人 XX / GU》PC 重编译版）开源模组源码仓库，包含以下 **6 套**核心插件与开发文档：
 
 1. **[legend-rasta/](legend-rasta/)** — **传奇赖狩人 (`z-legend-rasta` v1.2)**  
-   为 MHGU-Recomp 单人任务加入类似《怪物猎人：边境 Z》(MHF-Z) 的 AI 协助猎人系统，内置 17 位可选同伴（14 位官方传奇赖狩人 + 李翔爆速斧 + 倪泰盾斧 + 尼禄操虫棍），支持原生道具箱二级选人菜单、等待玩家先开怪、仇恨开关、无猫车倒地恢复、生命粉尘支援，以及通过 `0-mhgu-sdk` (`mhgu::HunterPartyV1`) 驱动扩展武器（穿龙棍 / 磁斩锤 / 爆速斧）。
-   - 下游开发者指南：[legend-rasta/DEVELOPER_GUIDE.md](legend-rasta/DEVELOPER_GUIDE.md)
+   为 MHGU-Recomp 单人任务加入《怪物猎人：边境 Z》(MHF-Z) 风格的 AI 协助猎人系统，内置 17 位可选同伴（14 位官方传奇赖狩人 + 李翔爆速斧 + 倪泰盾斧 + 尼禄操虫棍），支持原生道具箱二级选人菜单、等待玩家先开怪、仇恨开关、无猫车倒地恢复、生命粉尘支援，以及通过 `0-mhgu-sdk` (`mhgu::HunterPartyV1`) 驱动扩展武器。
+   - 下游开发指南：[legend-rasta/DEVELOPER_GUIDE.md](legend-rasta/DEVELOPER_GUIDE.md)
    - 玩家使用说明书：[legend-rasta/使用说明书.txt](legend-rasta/使用说明书.txt) / [legend-rasta/README_EN.txt](legend-rasta/README_EN.txt)
 
 2. **[accel-axe/](accel-axe/)** — **爆速斧 (`accel-axe` v1.1)**  
-   将《怪物猎人：探险》(MHXR) 独占武器「爆速斧 (Accel Axe)」移植至 MHGU-Recomp，包含完整能量条、喷射冲刺、爆发斩、动作值与特效系统，并在 v1.1 中新增对 `0-mhgu-sdk` `HunterPartyV1` 协议的支持（可与传奇赖狩人李翔同时独立运行爆速斧）。
-   - 武器说明与开发文档：[accel-axe/README.md](accel-axe/README.md) / [accel-axe/docs/使用与操作指南.md](accel-axe/docs/使用与操作指南.md) / [accel-axe/docs/爆速斧动作值与能量循环表.md](accel-axe/docs/爆速斧动作值与能量循环表.md)
+   将《怪物猎人：探险》(MHXR) 独占武器「爆速斧 (Accel Axe)」移植至 MHGU-Recomp，包含完整能量条、喷射冲刺、爆发斩、动作值与特效系统，支持 `0-mhgu-sdk` `HunterPartyV1` 协议。
+   - 武器与开发文档：[accel-axe/README.md](accel-axe/README.md) / [accel-axe/docs/使用与操作指南.md](accel-axe/docs/使用与操作指南.md) / [accel-axe/docs/爆速斧动作值与能量循环表.md](accel-axe/docs/爆速斧动作值与能量循环表.md)
+
+3. **[cyan-sharpness/](cyan-sharpness/)** — **边境空斩 / 青斩 (`cyan_sharpness` + `smithy_cyan_fix`)**  
+   实现来自 MHF-ZZ 的第 8 阶斩味——**空斩（Tier 7，物理 1.50x / 属性 1.35x / 真心眼不弹刀免双倍耗斩 / `#86F4F4` 冰青色 HUD 与装备详情条）**，并附带铁匠铺界面空斩显示修复插件 `smithy-cyan-fix-mod` 与斩味表补丁脚本。
+   - 开发与合并指南：[cyan-sharpness/cyan-sharpness-mod/DEVELOPER_GUIDE.md](cyan-sharpness/cyan-sharpness-mod/DEVELOPER_GUIDE.md) · [smithy-cyan-fix-mod/FIX_GUIDE.md](cyan-sharpness/smithy-cyan-fix-mod/FIX_GUIDE.md)
+
+4. **[canghui/](canghui/)** — **边境苍辉 (`canghui` + `canghui-aura-builder`)**  
+   实现 MHF-G / MHF-ZZ 的**苍辉印记（蒼輝 / リーチUP）**全套机制（内含完整 6 档武器长度引擎、仅占 6 个纯整数 Hook，可直接替代 `weapon_reach.nro`）以及苍蓝刀光气场离线构建工具。
+   - 开发指南与特效说明：[canghui/canghui-mod/DEVELOPER_GUIDE.md](canghui/canghui-mod/DEVELOPER_GUIDE.md) · [canghui-aura-builder/out/README-苍辉原版特效落地说明.md](canghui/canghui-aura-builder/out/README-苍辉原版特效落地说明.md)
+
+5. **[weapon-reach/](weapon-reach/)** — **边境武器长度 (`weapon_reach`)**  
+   独立的 MHF-ZZ **全 6 档武器长度机制（极短/短/中/长/极长/特殊）**四维度实现插件，与 `0-mhgu-sdk`、`cyan_sharpness`、`composite_element` 零 Hook 冲突。
+   - 开发与合并手册：[weapon-reach/weapon-reach-mod/DEVELOPER_GUIDE.md](weapon-reach/weapon-reach-mod/DEVELOPER_GUIDE.md)
+
+6. **[composite-element/](composite-element/)** — **边境复合属性 (`composite_element`)**  
+   实现 MHF-ZZ **复合属性系统**（如奏属性、炎、雷极、光、黑焰、炽冻等双/三属性合并结算），与 `0-mhgu-sdk`、空斩、武器长度插件零 Hook 冲突。
+   - 开发与合并手册：[composite-element/composite-element-mod/DEVELOPER_GUIDE.md](composite-element/composite-element-mod/DEVELOPER_GUIDE.md)
 
 ---
 
@@ -19,20 +35,20 @@ MHGU-Recomp（《怪物猎人 XX / GU》PC 重编译版）开源模组源码仓�
 
 ```text
 My-mhgu-recomp-mods/
-├── legend-rasta/
-│   ├── DEVELOPER_GUIDE.md      # 传奇赖狩人下游开发指南
-│   ├── 使用说明书.txt
-│   ├── README_EN.txt
-│   ├── legend-rasta-mod/       # NRO 插件核心 Rust 源码（可独立 cargo forge 编译）
-│   ├── rasta-asset-port/       # 模型/贴图资产转换工具源码
-│   └── mod-configs/            # legend_rasta.ini 与 0-mhgu-sdk JSON 装备表
-└── accel-axe/
-    ├── README.md
-    ├── CREDITS.md
-    ├── ID_USAGE.md
-    ├── src/                    # 爆速斧 v1.1 插件 Rust 源码（含 party.rs）
-    ├── docs/                   # 实现文档、动作值表与使用指南
-    └── tests/                  # 自动化校验脚本
+├── LICENSE                         # CC BY-NC-SA 4.0 许可协议
+├── README.md
+├── legend-rasta/                   # 传奇赖狩人 v1.2（插件源码 + 资产导入工具 + 配置/JSON）
+├── accel-axe/                      # 爆速斧 v1.1（插件源码 + 动作值/指南 + 测试脚本）
+├── cyan-sharpness/
+│   ├── cyan-sharpness-mod/         # 空斩（青斩 Tier 7）主插件 + patch_kireaji.py
+│   └── smithy-cyan-fix-mod/        # 铁匠铺空斩条显示修复插件
+├── canghui/
+│   ├── canghui-mod/                # 苍辉印记 + 内置 6 档长度引擎 + SDK 接入示例
+│   └── canghui-aura-builder/       # 苍辉原版苍蓝气场特效离线构建工具
+├── weapon-reach/
+│   └── weapon-reach-mod/           # 独立 6 档武器长度引擎插件
+└── composite-element/
+    └── composite-element-mod/      # 边境复合属性结算插件
 ```
 
 ---
@@ -41,26 +57,19 @@ My-mhgu-recomp-mods/
 
 前置工具：Rust `nightly` 工具链（含 `rust-src` 组件）与 `cargo-forge`。
 
-### 1. 编译传奇赖狩人 (`legend_rasta.nro`)
-```powershell
-cd legend-rasta/legend-rasta-mod
-cargo forge build --release
-```
-> 中/英文版通过 `src/lib.rs` 顶部的 `pub const LANG_EN: bool` 切换。
-
-### 2. 编译爆速斧 (`accel_axe.nro`)
-`accel-axe/Cargo.toml` 依赖上游 [super-wzk/mhgu-mods](https://github.com/super-wzk/mhgu-mods) 中的 `mhgu-sdk` 与 `mhxr-sdk` crate（默认路径 `../../crates/mhgu-sdk`）。将 `accel-axe/` 放入 `mhgu-mods/plugins/accel-axe/`（或在 `Cargo.toml` 中修改为本地路径）后执行：
-```powershell
-cd accel-axe
-cargo forge build --release
-```
+- **独立插件（零外部本地 crate 依赖）**：`legend-rasta-mod`、`cyan-sharpness-mod`、`smithy-cyan-fix-mod`、`canghui-mod`、`weapon-reach-mod`、`composite-element-mod` 均只需进入各自目录执行：
+  ```powershell
+  cargo forge build --release
+  ```
+- **爆速斧 (`accel-axe`)**：`Cargo.toml` 依赖上游 [super-wzk/mhgu-mods](https://github.com/super-wzk/mhgu-mods) 中的 `mhgu-sdk` 与 `mhxr-sdk` crate（默认路径 `../../crates/mhgu-sdk`），配置路径后同样运行 `cargo forge build --release`。
+- **注意**：`canghui.nro` 已内置完整 6 档武器长度引擎，**请勿同时加载 `canghui.nro` 与 `weapon_reach.nro`**。
 
 ---
 
 ## 成品包与二进制资产
 
-本仓库仅存放纯净源码、JSON 配置与文档（不包含提取自游戏客户端的 `.arc` / `.tex` 模型贴图及编译产物）。  
-开箱即用的玩家成品包（`z-legend-rasta-1.2.zip`、`MHGU-Recomp-爆速斧-1.1.zip`）请在 **Releases** 页面下载。
+本仓库仅存放纯净源码、JSON 配置与开发文档（不包含提取自游戏客户端的 `.arc` / `.tex` 模型贴图及编译产物 `.nro`）。  
+开箱即用的玩家成品包请在 **Releases** 页面下载。
 
 ---
 
@@ -73,9 +82,6 @@ cargo forge build --release
 - **允许**：免费使用、学习、二次开发、新增 Feature 与提交 PR；
 - **必须（BY + SA）**：保留原作者署名 **`zeph`（`knivesphere`）**，且公开分发的衍生版本必须采用相同的 **CC BY-NC-SA 4.0** 协议开源；
 - **严禁（NC）**：严禁任何形式的商用、倒卖、收费群/收费整合包/付费墙分发，严禁去署名搬运。
-
-- 传奇赖狩人 (`legend-rasta`) 原创作者：**`zeph`**
-- 爆速斧 (`accel-axe`) 上游致谢与声明详见 [accel-axe/CREDITS.md](accel-axe/CREDITS.md)
 
 ---
 

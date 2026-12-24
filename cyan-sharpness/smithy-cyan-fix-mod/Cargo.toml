@@ -1,0 +1,14 @@
+[package]
+name = "smithy_cyan_fix"
+version = "0.1.0"
+edition = "2024"
+authors = ["zeph"]
+license = "CC-BY-NC-SA-4.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+mhgu-forge = "1.5.0"

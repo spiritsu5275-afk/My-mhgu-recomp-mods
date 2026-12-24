@@ -1,0 +1,14 @@
+[package]
+name = "canghui_aura_builder"
+version = "0.1.0"
+edition = "2024"
+authors = ["zeph"]
+license = "CC-BY-NC-SA-4.0"
+publish = false
+
+[dependencies]
+anyhow = "1"
+glam = "0.33"
+mhfz2mhgu = { path = "D:/MHXR/gu-accel-axe/mhgu-mods/tools/mhfz2mhgu" }
+mhf-resource = { path = "D:/MHXR/gu-accel-axe/mhgu-mods/tools/mhfz2mhgu/crates/mhf-resource" }
+mhgu-resource = { path = "D:/MHXR/gu-accel-axe/mhgu-mods/crates/mhgu-resource" }

@@ -1,0 +1,64 @@
+{
+  "weapon": 7,
+  "equipments": [
+    {
+      "id": 206,
+      "model_id": 206,
+      "sound_request": 101,
+      "rarity": 11,
+      "price": 100,
+      "price_change_level": 0,
+      "element": 2,
+      "sort_id": 206,
+      "shop": true,
+      "archive": "arc\\frontier\\ls_wk325",
+      "model": "weapon\\frontier\\ls\\wk325",
+      "offhand_model": "weapon\\frontier\\ls\\wk325_saya",
+      "name": "真寶刀・天叢雲劍",
+      "details": "刀身流转着紫色波状灵光的宝刀（苍辉示例清单）。",
+      "forge_recipe": {
+        "level": 1,
+        "materials": [
+          [
+            9,
+            1
+          ]
+        ]
+      },
+      "levels": [
+        {
+          "attack": 304,
+          "defense": 0,
+          "affinity": 25,
+          "slots": 3,
+          "element_value": 150,
+          "sharpness_type": 153,
+          "sharpness_level": 8
+        }
+      ],
+      "effects": [
+        {
+          "template": "cyan:wk325_form",
+          "params": {}
+        },
+        {
+          "template": "mhgu:particle",
+          "params": {
+            "pel": "effect\\frontier\\canghui_aura",
+            "eff_id": 0,
+            "anchor": "part_joint",
+            "joint": 0,
+            "offset": [0.0, 0.0, 175.0],
+            "joint_pose": true,
+            "loop_while_active": true,
+            "interval_frames": 12.0,
+            "stop_on_exit": true,
+            "states": [1],
+            "part_slot": 0,
+            "roles": [0, 1, 2]
+          }
+        }
+      ]
+    }
+  ]
+}
