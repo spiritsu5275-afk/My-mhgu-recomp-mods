@@ -55,6 +55,9 @@ pub struct TargetInfo {
     pub pos: [f32; 3],
     pub dist_sq: f32,
     pub dist: f32,
+    pub hp: i32,
+    pub max_hp: i32,
+    pub capture_target: bool,
 }
 
 #[derive(Copy, Clone)]
@@ -236,6 +239,10 @@ pub struct RastaSlotBrain {
     pub loadout: RastaLoadout,
     /// True when spawned & input-driven via `0-mhgu-sdk`'s `mhgu::HunterPartyV1` (`Role::Simulated`).
     pub sdk_simulated: bool,
+    /// True when running an SDK extended weapon/style controller (Tonfa `w17`, Magnet Spike `w16`,
+    /// Accel Axe `w18`, or custom INI `ext_style_id`) — never acquires `PL_FLAGS |= 1` outside
+    /// `0x2e5810` native sheathed locomotion.
+    pub sdk_ext_controller: bool,
     pub state: AiState,
     pub pad: VirtualPad,
     pub prev_held: u32,
@@ -265,6 +272,10 @@ pub struct RastaSlotBrain {
     pub airborne_frames: f32,
     pub vert_sep_frames: f32,
     pub blocked_edge_hits: u8,
+    pub rescue_cooldown: f32,
+    pub cliff_action_frames: f32,
+    pub stuck_timer: f32,
+    pub stuck_anchor: [f32; 3],
     pub tick_counter: u32,
 
     // Natural out-of-combat random roaming state
@@ -281,6 +292,7 @@ impl RastaSlotBrain {
             slot,
             loadout: RastaLoadout::empty(),
             sdk_simulated: false,
+            sdk_ext_controller: false,
             state: AiState::IdleFollow,
             pad: VirtualPad::neutral(),
             prev_held: 0,
@@ -306,6 +318,10 @@ impl RastaSlotBrain {
             airborne_frames: 0.0,
             vert_sep_frames: 0.0,
             blocked_edge_hits: 0,
+            rescue_cooldown: 0.0,
+            cliff_action_frames: 0.0,
+            stuck_timer: 0.0,
+            stuck_anchor: [0.0; 3],
             tick_counter: 0,
             rng_state: 0x1357_9BDFu32.wrapping_add(slot.wrapping_mul(0x9E37_79B9)),
             wander_anchor: [0.0, 0.0],
@@ -314,10 +330,17 @@ impl RastaSlotBrain {
         }
     }
 
-    pub fn bind(&mut self, actor: u32, loadout: RastaLoadout, sdk_simulated: bool) {
+    pub fn bind(
+        &mut self,
+        actor: u32,
+        loadout: RastaLoadout,
+        sdk_simulated: bool,
+        sdk_ext_controller: bool,
+    ) {
         self.actor = actor;
         self.loadout = loadout;
         self.sdk_simulated = sdk_simulated;
+        self.sdk_ext_controller = sdk_ext_controller;
         self.state = AiState::IdleFollow;
         self.pad = VirtualPad::neutral();
         self.prev_held = 0;
@@ -343,6 +366,10 @@ impl RastaSlotBrain {
         self.airborne_frames = 0.0;
         self.vert_sep_frames = 0.0;
         self.blocked_edge_hits = 0;
+        self.rescue_cooldown = 0.0;
+        self.cliff_action_frames = 0.0;
+        self.stuck_timer = 0.0;
+        self.stuck_anchor = [0.0; 3];
         self.tick_counter = 0;
         self.rng_state = (0x9E37_79B9u32.wrapping_mul(self.slot + 1) ^ actor) | 1;
         self.wander_anchor = [0.0, 0.0];
@@ -366,6 +393,7 @@ impl RastaSlotBrain {
     pub fn clear(&mut self) {
         self.actor = 0;
         self.sdk_simulated = false;
+        self.sdk_ext_controller = false;
         self.state = AiState::IdleFollow;
         self.pad = VirtualPad::neutral();
         self.prev_held = 0;
@@ -377,6 +405,10 @@ impl RastaSlotBrain {
         self.airborne_frames = 0.0;
         self.vert_sep_frames = 0.0;
         self.blocked_edge_hits = 0;
+        self.rescue_cooldown = 0.0;
+        self.cliff_action_frames = 0.0;
+        self.stuck_timer = 0.0;
+        self.stuck_anchor = [0.0; 3];
     }
 
     pub fn enter_recover_down(&mut self, cfg: &GlobalConfig) {
@@ -422,6 +454,17 @@ impl RastaSlotBrain {
         if self.self_heal_cooldown > 0.0 {
             self.self_heal_cooldown -= dt;
         }
+        if self.rescue_cooldown > 0.0 {
+            self.rescue_cooldown = (self.rescue_cooldown - dt).max(0.0);
+        }
+
+        // Read live Switch control bindings so sprinting, guard, Spirit/Demon/Hammer charge,
+        // and Bow Type 1 vs Type 2 work identically across all player Control Types!
+        let r_btn = unsafe { get_primary_r_btn(base) };
+        let bow_ctrl = unsafe { get_bow_control_type(base) };
+        let host_uses_magnet_spike =
+            self.sdk_ext_controller && self.loadout.role == RastaRole::Magnet
+                && unsafe { crate::party::actor_ext_weapon_kind(base, local_actor) == 16 };
 
         // Maintain weapon sharpness for melee weapons so Legend Rastas never bounce indefinitely.
         let is_ranged = matches!(self.loadout.weapon_type, 4 | 6 | 10);
@@ -469,12 +512,22 @@ impl RastaSlotBrain {
             self.airborne_frames = 0.0;
             self.vert_sep_frames = 0.0;
             self.blocked_edge_hits = 0;
+            self.cliff_action_frames = 0.0;
+            self.stuck_timer = 0.0;
             self.commit_pad(0, 0, 0);
             if self.area_diff_timer >= cfg.area_follow_delay_frames {
                 unsafe {
-                    place_near_local(base, actor, local_actor, self.slot, true, self.sdk_simulated)
+                    place_near_local(
+                        base,
+                        actor,
+                        local_actor,
+                        self.slot,
+                        true,
+                        self.sdk_ext_controller,
+                    )
                 };
                 self.area_diff_timer = 0.0;
+                self.rescue_cooldown = 60.0;
                 self.state = AiState::IdleFollow;
                 self.state_timer = 0.0;
                 self.combo_step = 0;
@@ -485,9 +538,8 @@ impl RastaSlotBrain {
             self.area_diff_timer = 0.0;
         }
 
-        // 2b. Universal Out-of-Bounds, NaN, Blocked-Zone-Exit, Distance Leash & Cliff Recovery
-        //     Watchdog (protects both native Rastas and high-mobility SDK weapons like Accel Axe,
-        //     Tonfa, and Magnet Spike from ever vanishing off-arena or getting trapped in mid-air).
+        // 2b. Universal Out-of-Bounds, NaN, Blocked-Zone-Exit, Cliff-Freeze & Anti-Flicker
+        //     Watchdog (protects Volcanic Hollow / Ingle Isle cliff exits & prevents rapid pop-in/out).
         let cur_x = unsafe { read_f32(actor + PL_POS_X) };
         let cur_y = unsafe { read_f32(actor + PL_POS_Y) };
         let cur_z = unsafe { read_f32(actor + PL_POS_Z) };
@@ -503,8 +555,15 @@ impl RastaSlotBrain {
         } else {
             0.0
         };
-        let is_in_air = airborne_flag || above_floor > 40.0 || above_floor < -60.0;
+        // Require real vertical displacement off the cached floor (`above_floor.abs() > 45.0`)
+        // for `airborne_flag` (`0x2749 & 0x40`), because grounded Hunting Horn swings/recitals
+        // set bit `0x40` while standing flat on the ground (`above_floor == 0`).
+        let is_in_air = above_floor > 120.0
+            || above_floor < -140.0
+            || (airborne_flag && above_floor.abs() > 45.0);
         let hit_blocked_drop = crate::take_blocked_transition(self.slot);
+        let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
+        let act_slt = unsafe { read_u16(actor + PL_ACTION_SLOT) };
 
         let player_dist = if !pos_invalid && lx.is_finite() && lz.is_finite() {
             let pdx = lx - cur_x;
@@ -531,59 +590,105 @@ impl RastaSlotBrain {
             self.airborne_frames = 0.0;
         }
 
+        // Detect stuck climb / cliff-jump / jump-zone-exit actions (`group == 1, slot >= 80`,
+        // e.g. Volcanic Hollow ledges) that hang when the Rasta cannot cross an area boundary.
+        if act_grp == 1 && act_slt >= 80 && player_dist > 180.0 {
+            self.cliff_action_frames += dt;
+        } else {
+            self.cliff_action_frames = 0.0;
+        }
+
+        // General stuck-motion watchdog: if trying to move (`stick_strength > 0`) outside an
+        // attack (`act_grp < 3`) and barely moving (< 25 units) for 3.5s, rescue cleanly.
+        if !pos_invalid && self.pad.stick_strength > 0 && act_grp < 3 && player_dist > 220.0 {
+            let sdx = cur_x - self.stuck_anchor[0];
+            let sdy = cur_y - self.stuck_anchor[1];
+            let sdz = cur_z - self.stuck_anchor[2];
+            if sdx * sdx + sdy * sdy + sdz * sdz < 25.0 * 25.0 {
+                self.stuck_timer += dt;
+            } else {
+                self.stuck_anchor = [cur_x, cur_y, cur_z];
+                self.stuck_timer = 0.0;
+            }
+        } else if !pos_invalid {
+            self.stuck_anchor = [cur_x, cur_y, cur_z];
+            self.stuck_timer = 0.0;
+        }
+
         // Allow high-mobility SDK aerial attacks (Accel Axe Jet Jump / Tonfa Air Dance) up to 5s
-        // during active Combat, while rescuing cliff-drop air-locks outside Combat in 2s.
-        let air_limit = if self.state == AiState::Combat && self.sdk_simulated {
+        // during active Combat, while rescuing cliff-drop air-locks outside Combat in 2.5s.
+        let air_limit = if self.state == AiState::Combat && self.sdk_ext_controller {
             150.0
         } else {
-            60.0
+            75.0
         };
 
-        // Universal vertical separation check (even in Combat if separated by > 320 units).
-        let y_limit_dist = if self.state == AiState::Combat { 320.0 } else { 240.0 };
-        let y_limit_frames = if self.state == AiState::Combat { 90.0 } else { 75.0 };
+        // Generous vertical separation thresholds (5s @ >450..520 units) prevent false pop-in/out
+        // teleports on hilly terrain like Ancestral Steppe & Volcanic Hollow.
+        let y_limit_dist = if self.state == AiState::Combat { 520.0 } else { 450.0 };
+        let y_limit_frames = 150.0;
         if y_sep > y_limit_dist {
             self.vert_sep_frames += dt;
         } else {
             self.vert_sep_frames = 0.0;
         }
 
-        // Universal XZ distance leash across ALL states (prevents Accel Axe Jet Jump / Back Avoid /
-        // Dash Slash from stranding Taunie Li far outside the fight or behind a zone exit!).
-        if player_dist > 2200.0 {
-            self.far_leash_timer += dt * 1.75;
-        } else if player_dist > 1500.0 && self.state != AiState::Combat {
+        // Universal XZ distance leash (generous 3400-unit radius during active Combat so fighting
+        // mobile monsters across large arenas like Sanctuary/Arena doesn't yank Rastas mid-combo).
+        if (self.state == AiState::Combat && player_dist > 3400.0)
+            || (self.state != AiState::Combat && player_dist > 2400.0)
+        {
+            self.far_leash_timer += dt * 1.5;
+        } else if player_dist > 1700.0 && self.state != AiState::Combat {
             self.far_leash_timer += dt;
         } else {
             self.far_leash_timer = 0.0;
         }
 
-        let need_edge_rescue = hit_blocked_drop && (is_in_air || player_dist > 650.0 || self.blocked_edge_hits >= 2);
-        let need_air_rescue = pos_invalid
-            || need_edge_rescue
-            || self.airborne_frames >= air_limit
-            || self.vert_sep_frames >= y_limit_frames
-            || self.far_leash_timer >= 105.0;
-        if need_air_rescue {
+        // Blocking `sStage::triggerAreaTransition (0x50491c)` even ONCE during a jump-to-zone-exit
+        // freezes MHGU's transition action permanently -> always rescue immediately on `hit_blocked_drop`!
+        let need_immediate_rescue = pos_invalid || hit_blocked_drop;
+        let need_soft_rescue = self.rescue_cooldown <= 0.0
+            && (self.airborne_frames >= air_limit
+                || self.vert_sep_frames >= y_limit_frames
+                || self.far_leash_timer >= 120.0
+                || self.cliff_action_frames >= 90.0
+                || self.stuck_timer >= 105.0);
+        if need_immediate_rescue || need_soft_rescue {
             forge::log::prelude::error!(
-                "[legend_rasta] rescued slot {} '{}' (nan={} edge={} air={:.0} dist={:.0} y_sep={:.0} sdk_sim={})",
+                "[legend_rasta] rescued slot {} '{}' (nan={} edge={} air={:.0} cliff={:.0} stuck={:.0} dist={:.0} y_sep={:.0} act=({},{}) sdk_sim={})",
                 self.slot,
                 self.loadout.name_str(),
                 pos_invalid,
-                need_edge_rescue,
+                hit_blocked_drop,
                 self.airborne_frames,
+                self.cliff_action_frames,
+                self.stuck_timer,
                 player_dist,
                 y_sep,
+                act_grp,
+                act_slt,
                 self.sdk_simulated
             );
             unsafe {
-                place_near_local(base, actor, local_actor, self.slot, true, self.sdk_simulated)
+                place_near_local(
+                    base,
+                    actor,
+                    local_actor,
+                    self.slot,
+                    true,
+                    self.sdk_ext_controller,
+                )
             };
             self.airborne_frames = 0.0;
             self.vert_sep_frames = 0.0;
             self.far_leash_timer = 0.0;
             self.far_idle_timer = 0.0;
             self.blocked_edge_hits = 0;
+            self.cliff_action_frames = 0.0;
+            self.stuck_timer = 0.0;
+            self.stuck_anchor = [lx, local_y, lz];
+            self.rescue_cooldown = 90.0; // 3s cooldown eliminates flickering / pop-in-out
             self.following_active = false;
             self.wander_active = false;
             self.combo_step = 0;
@@ -649,16 +754,44 @@ impl RastaSlotBrain {
         let Some(target) = target else {
             self.has_target_aim = false;
             self.state = AiState::IdleFollow;
-            self.tick_idle_follow(base, local_actor, my_pos, cam_yaw, dt, None);
+            self.tick_idle_follow(base, local_actor, my_pos, cam_yaw, dt, r_btn, None);
             return 0;
         };
+
+        // Capture Quest protection: when this monster is an active Capture objective (`sQuest`
+        // bit `0x40000`) and its HP drops to <= 26% (capturable threshold), immediately hold fire,
+        // sheathe weapons, and back off so Legend Rastas NEVER accidentally slay a capture target!
+        let hold_for_capture =
+            target.capture_target && target.max_hp > 0 && target.hp * 100 <= target.max_hp * 26;
+        if hold_for_capture {
+            self.has_target_aim = false;
+            self.state = AiState::IdleFollow;
+            self.tick_idle_follow(
+                base,
+                local_actor,
+                my_pos,
+                cam_yaw,
+                dt,
+                r_btn,
+                Some(target.pos),
+            );
+            return 0;
+        }
 
         // Respect player-first engagement: until the human player hits/attacks the monster or
         // takes damage in this zone, stay out of combat and roam naturally behind/around the player.
         if cfg.wait_player_engage && !engagement.is_engaged(target.slot_idx) {
             self.has_target_aim = false;
             self.state = AiState::IdleFollow;
-            self.tick_idle_follow(base, local_actor, my_pos, cam_yaw, dt, Some(target.pos));
+            self.tick_idle_follow(
+                base,
+                local_actor,
+                my_pos,
+                cam_yaw,
+                dt,
+                r_btn,
+                Some(target.pos),
+            );
             return 0;
         }
 
@@ -691,9 +824,17 @@ impl RastaSlotBrain {
         }
 
         match self.state {
-            AiState::Approach => self.tick_approach(actor, my_pos, cam_yaw, target),
-            AiState::Combat => self.tick_combat(actor, my_pos, cam_yaw, target),
-            _ => self.tick_idle_follow(base, local_actor, my_pos, cam_yaw, dt, None),
+            AiState::Approach => self.tick_approach(actor, my_pos, cam_yaw, r_btn, target),
+            AiState::Combat => self.tick_combat(
+                actor,
+                my_pos,
+                cam_yaw,
+                r_btn,
+                bow_ctrl,
+                host_uses_magnet_spike,
+                target,
+            ),
+            _ => self.tick_idle_follow(base, local_actor, my_pos, cam_yaw, dt, r_btn, None),
         }
         0
     }
@@ -766,6 +907,7 @@ impl RastaSlotBrain {
         my_pos: [f32; 3],
         cam_yaw: u16,
         dt: f32,
+        r_btn: u32,
         avoid_monster: Option<[f32; 3]>,
     ) {
         let lx = unsafe { read_f32(local_actor + PL_POS_X) };
@@ -789,7 +931,7 @@ impl RastaSlotBrain {
                         local_actor,
                         self.slot,
                         true,
-                        self.sdk_simulated,
+                        self.sdk_ext_controller,
                     )
                 };
                 self.far_idle_timer = 0.0;
@@ -838,7 +980,7 @@ impl RastaSlotBrain {
             let dz = goal_z - my_pos[2];
             let stick = stick_angle_for_dir(dx, dz, cam_yaw);
             let held = if !drawn && player_dist > 560.0 {
-                BTN_R
+                r_btn
             } else {
                 0
             };
@@ -920,7 +1062,14 @@ impl RastaSlotBrain {
         }
     }
 
-    fn tick_approach(&mut self, actor: u32, my_pos: [f32; 3], cam_yaw: u16, target: TargetInfo) {
+    fn tick_approach(
+        &mut self,
+        actor: u32,
+        my_pos: [f32; 3],
+        cam_yaw: u16,
+        r_btn: u32,
+        target: TargetInfo,
+    ) {
         let drawn = unsafe { (read_u8(actor + PL_WEAPON_DRAWN) & 1) != 0 };
 
         // Slight flanking offset per slot so 3 Rastas surround the monster naturally.
@@ -949,7 +1098,7 @@ impl RastaSlotBrain {
 
         // Sprint when sheathed and chasing.
         if !drawn {
-            let held = if target.dist > 390.0 { BTN_R } else { 0 };
+            let held = if target.dist > 390.0 { r_btn } else { 0 };
             self.commit_pad(held, stick, STICK_FULL);
             return;
         }
@@ -963,7 +1112,16 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn tick_combat(&mut self, actor: u32, my_pos: [f32; 3], cam_yaw: u16, target: TargetInfo) {
+    fn tick_combat(
+        &mut self,
+        actor: u32,
+        my_pos: [f32; 3],
+        cam_yaw: u16,
+        r_btn: u32,
+        bow_ctrl: u8,
+        host_uses_magnet_spike: bool,
+        target: TargetInfo,
+    ) {
         let drawn = unsafe { (read_u8(actor + PL_WEAPON_DRAWN) & 1) != 0 };
         let dx = target.pos[0] - my_pos[0];
         let dz = target.pos[2] - my_pos[2];
@@ -996,14 +1154,18 @@ impl RastaSlotBrain {
         }
 
         // Dedicated extended weapon AI when running via `HunterPartyV1`!
-        if self.sdk_simulated {
+        if self.sdk_ext_controller {
             match self.loadout.role {
                 RastaRole::Tonfa => {
                     self.combat_tonfa_sdk(stick_to_monster, target.dist);
                     return;
                 }
                 RastaRole::Magnet => {
-                    self.combat_magnet_spike_sdk(stick_to_monster, target.dist);
+                    self.combat_magnet_spike_sdk(
+                        stick_to_monster,
+                        target.dist,
+                        host_uses_magnet_spike,
+                    );
                     return;
                 }
                 RastaRole::AccelAxe => {
@@ -1020,29 +1182,29 @@ impl RastaSlotBrain {
             0 => self.combat_greatsword(stick_to_monster),
             // 1 = Sword & Shield (Flora): Fast X-X-X-A-A combos + guard weave
             1 => self.combat_sns(stick_to_monster),
-            // 2 = Hammer (Taizo) & Magnet Spike (Graham): Charge R -> uppercut -> X-X-X golfswing
-            2 => self.combat_hammer(stick_to_monster),
+            // 2 = Hammer (Taizo) & Magnet Spike fallback (Graham): Charge R -> uppercut -> X-X-X golfswing
+            2 => self.combat_hammer(stick_to_monster, r_btn),
             // 3 = Lance (Gineru): Triple poke (X/A) -> hop (B) + brief guard (R)
-            3 => self.combat_lance(stick_to_monster),
+            3 => self.combat_lance(stick_to_monster, r_btn),
             // 4 = Heavy Bowgun (Yuwel) / 6 = Light Bowgun (Tiala): Kite, aim, fire bursts & reload
             4 | 6 => self.combat_bowgun(dx, dz, cam_yaw, target.dist),
             // 7 = Long Sword (Edward): X-X-A gauge build -> R-R-R-R Spirit combo
-            7 => self.combat_longsword(stick_to_monster),
+            7 => self.combat_longsword(stick_to_monster, r_btn),
             // 8 = Switch Axe (Chloe): Morph to Sword (R) -> X-A Sword combos + X+A Discharge
-            8 => self.combat_switch_axe(stick_to_monster),
+            8 => self.combat_switch_axe(stick_to_monster, r_btn),
             // 9 = Gunlance (Keith): Thrust-thrust-shell-slam-Full Burst + guard/reload
-            9 => self.combat_gunlance(stick_to_monster),
-            // 10 = Bow (Natasha): Kite, Charge X -> release -> A Power Shot
-            10 => self.combat_bow(dx, dz, cam_yaw, target.dist),
+            9 => self.combat_gunlance(stick_to_monster, r_btn),
+            // 10 = Bow (Natasha): Kite, Charge (Type 1 X / Type 2 R) -> release -> conditional Power Shot
+            10 => self.combat_bow(actor, dx, dz, cam_yaw, target.dist, r_btn, bow_ctrl),
             // 11 = Aerial Tonfa (Leila, style=2) vs Dual Blades (Frau)
-            11 if self.loadout.style == 2 => self.combat_tonfa_aerial(stick_to_monster, target.dist),
-            11 => self.combat_dual_blades(stick_to_monster, target.dist),
+            11 if self.loadout.style == 2 => self.combat_tonfa_aerial(stick_to_monster, target.dist, r_btn),
+            11 => self.combat_dual_blades(stick_to_monster, target.dist, r_btn),
             // 12 = Hunting Horn (Chilka): X -> A -> X+A notes -> R recital burst
-            12 => self.combat_hunting_horn(stick_to_monster),
+            12 => self.combat_hunting_horn(stick_to_monster, r_btn),
             // 13 = Insect Glaive (Nero): Kinsect Harvest/Recall -> Vault Aerial Slash -> X-X-A Tornado Combos!
-            13 => self.combat_insect_glaive(stick_to_monster, target.dist),
+            13 => self.combat_insect_glaive(stick_to_monster, target.dist, r_btn),
             // 14 = Charge Blade (Master Utsushi): Charged Double Slash -> Phial Load -> Morph Axe -> ED/AED & Red Shield!
-            14 => self.combat_charge_blade(stick_to_monster),
+            14 => self.combat_charge_blade(stick_to_monster, r_btn),
             // Generic melee fallback for custom INI loadouts
             _ => self.combat_generic_melee(stick_to_monster),
         }
@@ -1064,7 +1226,7 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_longsword(&mut self, stick: u16) {
+    fn combat_longsword(&mut self, stick: u16, r_btn: u32) {
         let beat = (self.combo_timer as u32) % 14;
         let mut held = 0u32;
         if beat == 0 {
@@ -1075,18 +1237,18 @@ impl RastaSlotBrain {
                 0 | 1 => BTN_X,
                 2 => BTN_A,
                 3 => BTN_X,
-                4 | 5 | 6 | 7 => BTN_R, // Spirit combo!
+                4 | 5 | 6 | 7 => r_btn, // Spirit combo!
                 _ => BTN_B,
             };
         }
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_dual_blades(&mut self, stick: u16, dist: f32) {
+    fn combat_dual_blades(&mut self, stick: u16, dist: f32, r_btn: u32) {
         // Enter Demon Mode once after drawing.
         if !self.demon_toggled {
             self.demon_toggled = true;
-            self.commit_pad(BTN_R, stick, STICK_FULL);
+            self.commit_pad(r_btn, stick, STICK_FULL);
             return;
         }
         let beat = (self.combo_timer as u32) % 9;
@@ -1134,7 +1296,7 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, strength);
     }
 
-    fn combat_lance(&mut self, stick: u16) {
+    fn combat_lance(&mut self, stick: u16, r_btn: u32) {
         let beat = (self.combo_timer as u32) % 15;
         if beat == 0 {
             self.combo_step = self.combo_step.wrapping_add(1);
@@ -1154,7 +1316,7 @@ impl RastaSlotBrain {
                     0
                 }
             }
-            4 => BTN_R, // Brief shield guard
+            4 => r_btn, // Brief shield guard
             _ => {
                 if beat < 3 {
                     BTN_X
@@ -1166,7 +1328,7 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_hunting_horn(&mut self, stick: u16) {
+    fn combat_hunting_horn(&mut self, stick: u16, r_btn: u32) {
         let beat = (self.combo_timer as u32) % 22;
         if beat == 0 {
             self.combo_step = self.combo_step.wrapping_add(1);
@@ -1177,7 +1339,7 @@ impl RastaSlotBrain {
                 1 => BTN_A,
                 2 => BTN_X | BTN_A,
                 3 => BTN_X,
-                4 => BTN_R, // Recital!
+                4 => r_btn, // Recital!
                 _ => BTN_B,
             }
         } else {
@@ -1186,13 +1348,13 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_hammer(&mut self, stick: u16) {
+    fn combat_hammer(&mut self, stick: u16, r_btn: u32) {
         let phase = (self.combo_timer as u32) % 64;
         if phase == 0 {
             self.combo_step = self.combo_step.wrapping_add(1);
         }
         let held = if phase < 22 {
-            BTN_R // Charge while walking toward monster
+            r_btn // Charge while walking toward monster
         } else if phase < 36 {
             0 // Release charge uppercut/superpound
         } else if phase >= 38 && phase < 41 {
@@ -1207,7 +1369,7 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_switch_axe(&mut self, stick: u16) {
+    fn combat_switch_axe(&mut self, stick: u16, r_btn: u32) {
         // Chloe (w08 Switch Axe): Axe slash -> Morph to Sword (R) -> Sword X-A-X-A + X+A Discharge -> sidestep
         let beat = (self.combo_timer as u32) % 14;
         if beat == 0 {
@@ -1216,7 +1378,7 @@ impl RastaSlotBrain {
         let held = if beat < 3 {
             match self.combo_step % 9 {
                 0 => BTN_X,           // Forward Axe slash
-                1 => BTN_R,           // Morph into Sword Mode!
+                1 => r_btn,           // Morph into Sword Mode!
                 2 | 4 | 6 => BTN_X,   // Sword downward/double slash
                 3 | 5 => BTN_A,       // Sword horizontal/double slash
                 7 => BTN_X | BTN_A,   // Element Discharge thrust!
@@ -1228,7 +1390,7 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_gunlance(&mut self, stick: u16) {
+    fn combat_gunlance(&mut self, stick: u16, r_btn: u32) {
         // Keith (w09 Gunlance): X-X thrust -> A shell -> X slam -> A Full Burst -> R+A quick reload -> B hop
         let beat = (self.combo_timer as u32) % 16;
         if beat == 0 {
@@ -1240,8 +1402,8 @@ impl RastaSlotBrain {
             3 => if beat < 3 { BTN_X | BTN_A } else { 0 },     // Rising slash
             4 => if beat < 3 { BTN_X } else { 0 },             // Overhead Slam
             5 => if beat < 3 { BTN_A } else { 0 },             // Full Burst!
-            6 => if beat < 4 { BTN_R | BTN_A } else { 0 },     // Guard Quick Reload
-            _ => if beat < 3 { BTN_B } else { BTN_R },         // Hop + brief shield guard
+            6 => if beat < 4 { r_btn | BTN_A } else { 0 },     // Guard Quick Reload
+            _ => if beat < 3 { BTN_B } else { r_btn },         // Hop + brief shield guard
         };
         self.commit_pad(held, stick, STICK_FULL);
     }
@@ -1291,7 +1453,16 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick_to_monster, strength);
     }
 
-    fn combat_bow(&mut self, dx: f32, dz: f32, cam_yaw: u16, dist: f32) {
+    fn combat_bow(
+        &mut self,
+        actor: u32,
+        dx: f32,
+        dz: f32,
+        cam_yaw: u16,
+        dist: f32,
+        r_btn: u32,
+        bow_ctrl: u8,
+    ) {
         // Natasha (w10 Bow):
         // 1. Kite back if monster gets too close (< 200).
         if dist < 200.0 && self.evade_cooldown <= 0.0 {
@@ -1304,23 +1475,30 @@ impl RastaSlotBrain {
             return;
         }
 
-        // 2. Charge arrow (hold X ~22 frames while steering toward monster) -> Release -> Power Shot (A)!
+        // 2. Respect MHGU Bow Control Type (`settings + 0x446d`, verified at `0x27cf84`):
+        //    - Type 1 (`bow_ctrl == 0`): Hold `BTN_X` to charge -> Release to fire!
+        //    - Type 2 (`bow_ctrl == 1`): Hold `r_btn` (`R`/`ZR`) to charge -> Release to fire!
+        //    CRITICAL: NEVER tap `BTN_A` from neutral (`act_grp < 3`), because neutral `A` is
+        //    the Bow melee arrow slash! Only allow Power Shot (`BTN_A`) when actively mid-shot
+        //    (`act_grp >= 3`).
+        let charge_btn = if bow_ctrl == 1 { r_btn } else { BTN_X };
         let stick_to_monster = stick_angle_for_dir(dx, dz, cam_yaw);
         let phase = (self.combo_timer as u32) % 42;
         if phase == 0 {
             self.combo_step = self.combo_step.wrapping_add(1);
         }
+        let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
         let (held, strength) = if phase < 4 {
             // Brief turn to face monster before drawing bow
             (0, STICK_FULL)
         } else if phase < 26 {
-            // Hold X to draw to Charge Lv3 while aiming toward monster
-            (BTN_X, STICK_FULL)
+            // Hold charge button to draw to Charge Lv3 while aiming toward monster
+            (charge_btn, STICK_FULL)
         } else if phase < 30 {
-            // Release X -> fire Rapid volley!
+            // Release charge button -> fire Rapid volley!
             (0, 0)
-        } else if phase < 34 {
-            // Tap A -> Guild Power Shot follow-up!
+        } else if phase < 34 && act_grp >= 3 {
+            // Conditional Power Shot follow-up ONLY when mid-bow-shot (never neutral melee!)
             (BTN_A, 0)
         } else {
             (0, STICK_FULL)
@@ -1328,13 +1506,13 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick_to_monster, strength);
     }
 
-    fn combat_tonfa_aerial(&mut self, stick: u16, dist: f32) {
+    fn combat_tonfa_aerial(&mut self, stick: u16, dist: f32, r_btn: u32) {
         // Leila (w11 Aerial Dual Blades carrier with authentic MHF-Z Tonfas):
         // Enter Demon Mode (R), then chain forward Aerial Vaults (B) + mid-air spinning strikes (X)
         // with fast ground Demon flurries!
         if !self.demon_toggled {
             self.demon_toggled = true;
-            self.commit_pad(BTN_R, stick, STICK_FULL);
+            self.commit_pad(r_btn, stick, STICK_FULL);
             return;
         }
         let beat = (self.combo_timer as u32) % 10;
@@ -1380,24 +1558,30 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_magnet_spike_sdk(&mut self, stick: u16, dist: f32) {
+    fn combat_magnet_spike_sdk(
+        &mut self,
+        stick: u16,
+        dist: f32,
+        host_uses_magnet_spike: bool,
+    ) {
         // Real Frontier Magnet Spike (`w16`, `magnet_spike.nro` via `HunterPartyV1`):
-        // Authentic controls: X/A/X+A Slash & Impact combos, R+X Magnet Double Slash/Swing,
-        // R+X+A Magnet Strike / Pin, ZL+A Fire Magnet Gun -> ZL+X Magnet Approach -> X Drop Smash
-        // (using live 3D `Sample.aim`!), and ZR Guard Counter!
+        // Authentic Slash & Impact combos, R+X Magnet Double Slash/Swing, ZR Guard Counter,
+        // and (when host is NOT also wielding Magnet Spike) ZL+A Magnet Gun -> ZL+X Approach.
+        // Intentionally NEVER presses `BTN_R | BTN_X | BTN_A` (Magnetic Bind / Pin), and also
+        // skips `ZL+A`/`ZL+X` when the host is using Magnet Spike so Graham never interferes with
+        // the host's Magnetic Mark or Magnetic Bind.
         let beat = (self.combo_timer as u32) % 15;
         if beat == 0 {
             self.combo_step = self.combo_step.wrapping_add(1);
         }
-        let held = match self.combo_step % 11 {
+        let held = match self.combo_step % 10 {
             0 | 1 => if beat < 3 { BTN_X } else { 0 },                  // Slash / Impact chain
             2 => if beat < 3 { BTN_A } else { 0 },                      // Heavy sweep / smash
             3 => if beat < 4 { BTN_R | BTN_X } else { 0 },              // Magnet Double Slash/Swing!
-            4 => if beat < 4 { BTN_R | BTN_X | BTN_A } else { 0 },      // Magnet Strike / Pin finisher!
-            5 => if beat < 4 { BTN_X | BTN_A } else { 0 },              // Heavy magnetic attack
-            6 => {
-                // Aim & fire Magnet Gun (ZL + A) when mid-range!
-                if dist > 165.0 {
+            4 => if beat < 4 { BTN_X | BTN_A } else { 0 },              // Heavy magnetic attack
+            5 => {
+                // Aim & fire Magnet Gun (ZL + A) only when host is NOT using Magnet Spike!
+                if !host_uses_magnet_spike && dist > 165.0 {
                     if beat >= 3 && beat < 8 { BTN_ZL | BTN_A } else if beat < 10 { BTN_ZL } else { 0 }
                 } else if beat < 3 {
                     BTN_X
@@ -1405,9 +1589,9 @@ impl RastaSlotBrain {
                     0
                 }
             }
-            7 => {
-                // Magnet Approach (ZL + X) toward pinned monster!
-                if dist > 165.0 && beat < 5 {
+            6 => {
+                // Magnet Approach (ZL + X) only when host is NOT using Magnet Spike!
+                if !host_uses_magnet_spike && dist > 165.0 && beat < 5 {
                     BTN_ZL | BTN_X
                 } else if beat < 3 {
                     BTN_A
@@ -1415,8 +1599,8 @@ impl RastaSlotBrain {
                     0
                 }
             }
-            8 => if beat < 4 { BTN_X } else { 0 },                      // Vertical Drop Slash/Smash!
-            9 => if beat < 6 { BTN_ZR } else { 0 },                     // Guard Counter / Perfect Guard!
+            7 => if beat < 4 { BTN_X } else { 0 },                      // Vertical Drop Slash/Smash!
+            8 => if beat < 6 { BTN_ZR } else { 0 },                     // Guard Counter / Perfect Guard!
             _ => if beat < 3 { BTN_B } else { 0 },                      // Reposition evade
         };
         self.commit_pad(held, stick, STICK_FULL);
@@ -1462,7 +1646,7 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_insect_glaive(&mut self, stick: u16, dist: f32) {
+    fn combat_insect_glaive(&mut self, stick: u16, dist: f32, r_btn: u32) {
         // Nero (w13 Insect Glaive, Guild style):
         // Periodic Kinsect Harvest (R+X) -> Recall (R+A) to maintain Red/White/Orange extracts,
         // interspersed with rapid X-X-A infinite glaive combos and signature Pole Vault (R+B)
@@ -1475,15 +1659,15 @@ impl RastaSlotBrain {
         let step = self.combo_step % 12;
         let held = match step {
             // Every other cycle starts with a Kinsect extract harvest & recall!
-            0 if (cycle & 1) == 0 => if beat < 4 { BTN_R | BTN_X } else { 0 }, // Launch Kinsect!
-            1 if (cycle & 1) == 0 => if beat < 4 { BTN_R | BTN_A } else { 0 }, // Recall Kinsect (absorb extract)!
+            0 if (cycle & 1) == 0 => if beat < 4 { r_btn | BTN_X } else { 0 }, // Launch Kinsect!
+            1 if (cycle & 1) == 0 => if beat < 4 { r_btn | BTN_A } else { 0 }, // Recall Kinsect (absorb extract)!
             0 | 1 | 2 => if beat < 3 { BTN_X } else { 0 },                     // Rising / Double Slash
             3 => if beat < 3 { BTN_A } else { 0 },                             // Wide Sweep / Tornado Slash!
             4 | 5 => if beat < 3 { BTN_X } else { 0 },                         // Infinite loop continuation
             6 => if beat < 3 { BTN_A } else { 0 },                             // Heavy Sweeping Finisher
             7 => {
                 if dist < 270.0 && beat < 4 {
-                    BTN_R | BTN_B // Pole Vault leap!
+                    r_btn | BTN_B // Pole Vault leap!
                 } else if beat < 3 {
                     BTN_X
                 } else {
@@ -1498,7 +1682,7 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    fn combat_charge_blade(&mut self, stick: u16) {
+    fn combat_charge_blade(&mut self, stick: u16, r_btn: u32) {
         // Master Utsushi (w14 Charge Blade, Guild style):
         // Sword combo (X -> X -> Hold A Charged Double Slash -> X Roundslash GP)
         // -> Load Phials (R+A) -> Morph to Axe (R+X GP)
@@ -1513,20 +1697,20 @@ impl RastaSlotBrain {
             0 | 1 => if beat < 3 { BTN_X } else { 0 },         // Sword Weak -> Return Slash
             2 => if beat < 11 { BTN_A } else { 0 },            // Hold A: Charged Double Slash (fast phial charge!)
             3 => if beat < 3 { BTN_X } else { 0 },             // Sword Spinning Roundslash (Guard Point!)
-            4 => if beat < 5 { BTN_R | BTN_A } else { 0 },     // Charge Phials!
-            5 => if beat < 4 { BTN_R | BTN_X } else { 0 },     // Morph Slash into Axe Mode (Guard Point!)
+            4 => if beat < 5 { r_btn | BTN_A } else { 0 },     // Charge Phials!
+            5 => if beat < 4 { r_btn | BTN_X } else { 0 },     // Morph Slash into Axe Mode (Guard Point!)
             6 => if beat < 3 { BTN_A } else { 0 },             // Axe Element Discharge I
             7 => if beat < 3 { BTN_A } else { 0 },             // Axe Element Discharge II (double phial burst)
             8 => {
                 if beat < 4 {
                     BTN_X | BTN_A // AED / SAED startup!
                 } else if (cycle & 1) == 0 && (8..12).contains(&beat) {
-                    BTN_R // Even cycles: cancel AED into Elemental Roundslash -> Red Shield Boost!
+                    r_btn // Even cycles: cancel AED into Elemental Roundslash -> Red Shield Boost!
                 } else {
                     0 // Odd cycles: unleash full AED/SAED KO burst!
                 }
             }
-            9 => if beat < 4 { BTN_R } else { 0 },             // Morph back to Sword Mode (Guard Point!)
+            9 => if beat < 4 { r_btn } else { 0 },             // Morph back to Sword Mode (Guard Point!)
             _ => if beat < 3 { BTN_B } else { 0 },             // Sidestep / evade reset
         };
         self.commit_pad(held, stick, STICK_FULL);
@@ -1633,9 +1817,14 @@ unsafe fn find_nearest_monster(base: u32, area: u8, from_pos: [f32; 3]) -> Optio
         if st == 0 {
             continue;
         }
-        if unsafe { read_u8(st + EM_ST_ALIVE) } == 0 || unsafe { read_i32(st + EM_ST_HP) } <= 0 {
+        if unsafe { read_u8(st + EM_ST_ALIVE) } == 0 {
             continue;
         }
+        let hp = unsafe { read_i32(st + EM_ST_HP) };
+        if hp <= 0 {
+            continue;
+        }
+        let max_hp = unsafe { read_i32(st + EM_ST_MAX_HP) };
 
         let px = unsafe { read_f32(st + EM_ST_POS_X) };
         let py = unsafe { read_f32(st + EM_ST_POS_Y) };
@@ -1654,6 +1843,9 @@ unsafe fn find_nearest_monster(base: u32, area: u8, from_pos: [f32; 3]) -> Optio
                 pos: [px, py, pz],
                 dist_sq,
                 dist: sqrtf(dist_sq),
+                hp,
+                max_hp,
+                capture_target: unsafe { is_monster_capture_target(base, em) },
             });
         }
     }

@@ -6,8 +6,8 @@
 //!
 //! Two-level Equipment-Set-style navigation:
 //! - Level 1 (编队总览, 6 rows):
-//!     0..=2 : 1号位 / 2号位 / 3号位 (A -> open scrollable 16-entry roster list; Left/Right -> quick switch)
-//!     3     : 防具：边境外观 / 独立数值 (A or Left/Right -> toggle & auto-save)
+//!     0..=2 : 1号位 / 2号位 / 3号位 (A -> open scrollable roster list; Left/Right -> quick switch)
+//!     3     : 仇恨：允许吸引怪物 / 不吸引怪物 (A or Left/Right -> toggle & auto-save)
 //!     4     : 一键全部休战 (A -> clear all 3 slots & auto-save)
 //!     5     : 返回道具箱 (A or B -> return to Item Box home list)
 //! - Level 2 (选人列表, 9 visible rows scrolling over all 16 choices):
@@ -23,7 +23,7 @@ use crate::config::{self, MAX_RASTA_SLOTS, SlotChoice, SquadSelection};
 use crate::offsets::*;
 
 const HOME_VISIBLE_ROWS: u32 = 9;
-const OVERVIEW_ROWS: u32 = 7;
+const OVERVIEW_ROWS: u32 = 6;
 const SDK_ROW: u32 = 6;
 const VANILLA_ITEM_BOX_PROLOGUE: u32 = 0xe92d_4070;
 
@@ -33,16 +33,6 @@ const SLOT_PREFIXES: [&[u8]; 3] = if crate::LANG_EN {
     [b"1: ", b"2: ", b"3: "]
 } else {
     ["1号位：".as_bytes(), "2号位：".as_bytes(), "3号位：".as_bytes()]
-};
-const TXT_ARMOR_SYNC: &[u8] = if crate::LANG_EN {
-    b"Armor: Sync Look"
-} else {
-    "防具：边境外观(随防御)".as_bytes()
-};
-const TXT_ARMOR_RAW: &[u8] = if crate::LANG_EN {
-    b"Armor: Raw Stats"
-} else {
-    "防具：独立真实防具".as_bytes()
 };
 const TXT_AGGRO_ON: &[u8] = if crate::LANG_EN {
     b"Aggro: Draw Aggro"
@@ -181,10 +171,9 @@ impl RastaSubMenu {
         self.squad.sync_count();
         let saved = unsafe { config::save_squad_selection(base, &self.squad) };
         forge::log::prelude::error!(
-            "[legend_rasta] box menu saved squad (ok={}): count={} clone_armor={} draw_aggro={} slots=[{}, {}, {}]",
+            "[legend_rasta] box menu saved squad (ok={}): count={} draw_aggro={} slots=[{}, {}, {}]",
             saved,
             self.squad.count,
-            self.squad.clone_player_armor,
             self.squad.draw_aggro,
             self.squad.choices[0].key_str(),
             self.squad.choices[1].key_str(),
@@ -213,14 +202,6 @@ impl RastaSubMenu {
                     if c == SlotChoice::Off { 0 } else { 1 }
                 }
                 3 => {
-                    if self.squad.clone_player_armor {
-                        push(TXT_ARMOR_SYNC);
-                    } else {
-                        push(TXT_ARMOR_RAW);
-                    }
-                    1
-                }
-                4 => {
                     if self.squad.draw_aggro {
                         push(TXT_AGGRO_ON);
                     } else {
@@ -228,7 +209,7 @@ impl RastaSubMenu {
                     }
                     1
                 }
-                5 => {
+                4 => {
                     let any_active = self.squad.choices.iter().any(|&c| c != SlotChoice::Off);
                     push(TXT_BENCH_ALL);
                     if any_active { 1 } else { 0 }
@@ -439,11 +420,6 @@ unsafe fn update_rasta_submenu(base: u32, sub: &mut RastaSubMenu, pressed: u32, 
                         unsafe { ui_play_sfx(base, 4) };
                     }
                     3 => {
-                        sub.squad.clone_player_armor = !sub.squad.clone_player_armor;
-                        sub.save_now(base);
-                        unsafe { ui_play_sfx(base, 4) };
-                    }
-                    4 => {
                         sub.squad.draw_aggro = !sub.squad.draw_aggro;
                         sub.save_now(base);
                         unsafe { ui_play_sfx(base, 4) };
@@ -459,11 +435,6 @@ unsafe fn update_rasta_submenu(base: u32, sub: &mut RastaSubMenu, pressed: u32, 
                         unsafe { ui_play_sfx(base, 4) };
                     }
                     3 => {
-                        sub.squad.clone_player_armor = !sub.squad.clone_player_armor;
-                        sub.save_now(base);
-                        unsafe { ui_play_sfx(base, 4) };
-                    }
-                    4 => {
                         sub.squad.draw_aggro = !sub.squad.draw_aggro;
                         sub.save_now(base);
                         unsafe { ui_play_sfx(base, 4) };
@@ -477,16 +448,11 @@ unsafe fn update_rasta_submenu(base: u32, sub: &mut RastaSubMenu, pressed: u32, 
                         unsafe { ui_play_sfx(base, 1) };
                     }
                     3 => {
-                        sub.squad.clone_player_armor = !sub.squad.clone_player_armor;
-                        sub.save_now(base);
-                        unsafe { ui_play_sfx(base, 1) };
-                    }
-                    4 => {
                         sub.squad.draw_aggro = !sub.squad.draw_aggro;
                         sub.save_now(base);
                         unsafe { ui_play_sfx(base, 1) };
                     }
-                    5 => {
+                    4 => {
                         sub.squad.choices = [SlotChoice::Off; MAX_RASTA_SLOTS];
                         sub.save_now(base);
                         unsafe { ui_play_sfx(base, 1) };

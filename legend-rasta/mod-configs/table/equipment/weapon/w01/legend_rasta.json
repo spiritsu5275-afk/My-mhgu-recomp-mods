@@ -19,7 +19,7 @@
         "chT": "芙萝拉之剑",
         "eng": "Flora's Blade"
       },
-      "id": 252,
+      "id": 254,
       "levels": [
         {
           "affinity": 0,
@@ -283,7 +283,7 @@
         ]
       },
       "rarity": 9,
-      "sort_id": 252,
+      "sort_id": 254,
       "sound_material": 0,
       "sound_request": 46
     }

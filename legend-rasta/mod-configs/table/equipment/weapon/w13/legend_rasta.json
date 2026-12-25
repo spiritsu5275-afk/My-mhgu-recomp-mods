@@ -1,4 +1,5 @@
 {
+  "weapon": 13,
   "equipments": [
     {
       "archive": "arc\\weapon\\w13\\095",
@@ -19,7 +20,7 @@
         "chT": "燼滅旋棍",
         "eng": "Ashen Helldait"
       },
-      "id": 252,
+      "id": 254,
       "levels": [
         {
           "affinity": 5,

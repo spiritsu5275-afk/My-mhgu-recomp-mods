@@ -2,6 +2,8 @@
 
 [插件首页](../README.md) · [XR SDK](../../../crates/mhxr-sdk/README.md) · [专项回放](../tests/verify_port.py)
 
+> **SDK 上游参考**：凡涉及 `0-mhgu-sdk` 接口、武器注册、控制器组、联机回放或 `HunterPartyV1` 协议，请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/` 与 `plugins/mhgu-sdk-runtime/docs/`）。
+
 ## 身份与注册
 
 - 源动作与装备目录为 `w15` 和 `acaxe`。本地 Android 导出中，`cPlayerBase::move_MDL_ACAXE` 位于 `0x2200F70`，`getWeaponDispData` 位于 `0x222126C`。握持、换手、背负的挂点与插值见 [motion.rs](../src/motion.rs)。斧身开合由 `wg15` 的 0、1、2、6、7 槽控制。

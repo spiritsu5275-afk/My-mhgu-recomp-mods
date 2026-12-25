@@ -2,6 +2,8 @@
 
 本项目为 **Monster Hunter Generations Ultimate Recomp（MHGU 1.4）** 实现了来自《怪物猎人边境（MHF-ZZ）》的第 8 阶斩味——**空斩（空色斩味，Tier 7）**，采用纯 Forge `.nro` 插件方式运行，不修改游戏本体、不修改 `0-mhgu-sdk`、与原版 14 种武器及自定义武器（穿龙棍、磁斩斧、加速斧等）完全兼容。
 
+> **SDK 上游参考**：凡涉及 `0-mhgu-sdk`（扩展武器装备面板、工房/商店渲染路径、伤害/弹刀接口与运行时钩子），请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/` 与 `plugins/mhgu-sdk-runtime/docs/`）。
+
 ---
 
 ## 一、核心效果与设计规格

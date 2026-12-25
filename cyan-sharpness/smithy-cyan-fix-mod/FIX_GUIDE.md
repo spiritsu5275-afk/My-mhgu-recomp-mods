@@ -1,5 +1,7 @@
 # 工房 / 商店 / 扩展装备箱青斩不显示 — 根因定位与修复说明
 
+> **SDK 上游参考**：凡涉及 `0-mhgu-sdk` 工房/商店/装备箱渲染流程及运行时源码，请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `plugins/mhgu-sdk-runtime/src/weapon/` 与 `plugins/mhgu-sdk-runtime/docs/`）。
+
 ## 一、根因（100% 实锤）
 
 在 `0-mhgu-sdk`（`plugins/mhgu-sdk-runtime/src/weapon/trade/menu.rs:174`、`weapon/menu/grid.rs:521/534`、`weapon/menu.rs:255-301`）中，扩展武器（如穿龙棍 `4355` 翡电之极棍、磁斩锤 `4099` 棘贯斩锤）在**工房生产/强化、武器商店、扩展装备箱**预览时：

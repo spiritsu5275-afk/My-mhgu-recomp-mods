@@ -19,7 +19,7 @@
         "chT": "泰藏大锤",
         "eng": "Taizo's Hammer"
       },
-      "id": 252,
+      "id": 254,
       "levels": [
         {
           "affinity": 0,
@@ -282,7 +282,7 @@
         ]
       },
       "rarity": 9,
-      "sort_id": 252,
+      "sort_id": 254,
       "sound_material": 1,
       "sound_request": 34
     },
@@ -305,7 +305,7 @@
         "chT": "格拉汉姆磁斩锤",
         "eng": "Graham's Magnet Spike"
       },
-      "id": 253,
+      "id": 255,
       "levels": [
         {
           "affinity": 0,
@@ -568,7 +568,7 @@
         ]
       },
       "rarity": 9,
-      "sort_id": 253,
+      "sort_id": 255,
       "sound_material": 1,
       "sound_request": 34
     }

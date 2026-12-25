@@ -4,6 +4,8 @@
 
 本插件与 `0-mhgu-sdk`、`cyan_sharpness.nro` 及 `composite_element.nro` **全部 Hook 地址零重叠**，可直接并排运行，也可按第 6 节合并进你自己的主插件。
 
+> **SDK 上游参考**：凡涉及 `0-mhgu-sdk`（扩展武器装备表、碰撞/伤害服务、部件挂点与运行时钩子），请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/` 与 `plugins/mhgu-sdk-runtime/docs/`）。
+
 ---
 
 ## 1. 开发包目录结构

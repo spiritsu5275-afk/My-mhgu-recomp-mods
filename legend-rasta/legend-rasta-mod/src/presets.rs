@@ -80,10 +80,8 @@ pub struct RastaLoadout {
     pub hair: u8,
     /// Optional exact MHGU hunter body appearance & custom RGBA colors (from save slot).
     pub body_appearance: Option<BodyAppearance>,
-    /// If `Some(true/false)`, overrides global `clone_player_armor` for this slot.
-    pub clone_player_armor: Option<bool>,
     /// Optional `0-mhgu-sdk` extended weapon ID (bound via `mhgu::HunterPartyV1` when available,
-    /// e.g. `30013` for Leila's Tonfa `w17`, `30014` for Graham's Magnet Spike `w16`).
+    /// e.g. `22013` for Leila's Tonfa `w17`, `22014` for Graham's Magnet Spike `w16`).
     /// Falls back automatically to `(weapon_type, weapon_id, style)` if the extended weapon
     /// plugin or `HunterPartyV1` is not installed.
     pub ext_weapon_id: u16,
@@ -111,7 +109,6 @@ impl RastaLoadout {
             face: 0,
             hair: 0,
             body_appearance: None,
-    clone_player_armor: None,
             ext_weapon_id: 0,
             ext_style_id: 0,
         }
@@ -154,7 +151,7 @@ pub const PRESET_FLORA: RastaLoadout = RastaLoadout {
     name: preset_name("芙萝拉".as_bytes(), b"Flora"),
     role: RastaRole::Support,
     weapon_type: 1, // Sword & Shield
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30001,
     body_id: 30001,
@@ -167,7 +164,6 @@ pub const PRESET_FLORA: RastaLoadout = RastaLoadout {
     face: 2,
     hair: 5,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -179,7 +175,7 @@ pub const PRESET_EDWARD: RastaLoadout = RastaLoadout {
     name: preset_name("爱德华".as_bytes(), b"Edward"),
     role: RastaRole::Vanguard,
     weapon_type: 7, // Long Sword
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30002,
     body_id: 30002,
@@ -192,7 +188,6 @@ pub const PRESET_EDWARD: RastaLoadout = RastaLoadout {
     face: 1,
     hair: 3,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -204,7 +199,7 @@ pub const PRESET_FRAU: RastaLoadout = RastaLoadout {
     name: preset_name("芙劳".as_bytes(), b"Frau"),
     role: RastaRole::Rush,
     weapon_type: 11, // Dual Blades
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30003,
     body_id: 30003,
@@ -217,7 +212,6 @@ pub const PRESET_FRAU: RastaLoadout = RastaLoadout {
     face: 3,
     hair: 8,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -229,7 +223,7 @@ pub const PRESET_REIRA: RastaLoadout = RastaLoadout {
     name: preset_name("蕾拉".as_bytes(), b"Reira"),
     role: RastaRole::Heavy,
     weapon_type: 0, // Great Sword
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30004,
     body_id: 30004,
@@ -242,7 +236,6 @@ pub const PRESET_REIRA: RastaLoadout = RastaLoadout {
     face: 4,
     hair: 10,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -254,7 +247,7 @@ pub const PRESET_GINERU: RastaLoadout = RastaLoadout {
     name: preset_name("吉内鲁".as_bytes(), b"Gineru"),
     role: RastaRole::Tank,
     weapon_type: 3, // Lance
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30005,
     body_id: 30005,
@@ -267,7 +260,6 @@ pub const PRESET_GINERU: RastaLoadout = RastaLoadout {
     face: 5,
     hair: 2,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -279,7 +271,7 @@ pub const PRESET_CHILKA: RastaLoadout = RastaLoadout {
     name: preset_name("奇尔卡".as_bytes(), b"Chilka"),
     role: RastaRole::Horn,
     weapon_type: 12, // Hunting Horn
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30006,
     body_id: 30006,
@@ -292,7 +284,6 @@ pub const PRESET_CHILKA: RastaLoadout = RastaLoadout {
     face: 1,
     hair: 12,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -304,7 +295,7 @@ pub const PRESET_TAIZO: RastaLoadout = RastaLoadout {
     name: preset_name("泰藏".as_bytes(), b"Taizo"),
     role: RastaRole::Ko,
     weapon_type: 2, // Hammer
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30007,
     body_id: 30007,
@@ -317,7 +308,6 @@ pub const PRESET_TAIZO: RastaLoadout = RastaLoadout {
     face: 6,
     hair: 1,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -329,7 +319,7 @@ pub const PRESET_KEITH: RastaLoadout = RastaLoadout {
     name: preset_name("基斯".as_bytes(), b"Keith"),
     role: RastaRole::Gunlance,
     weapon_type: 9, // Gunlance
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30008,
     body_id: 30008,
@@ -342,7 +332,6 @@ pub const PRESET_KEITH: RastaLoadout = RastaLoadout {
     face: 1,
     hair: 1,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -354,7 +343,7 @@ pub const PRESET_CHLOE: RastaLoadout = RastaLoadout {
     name: preset_name("克洛艾".as_bytes(), b"Chloe"),
     role: RastaRole::SwitchAxe,
     weapon_type: 8, // Switch Axe
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30009,
     body_id: 30009,
@@ -367,7 +356,6 @@ pub const PRESET_CHLOE: RastaLoadout = RastaLoadout {
     face: 2,
     hair: 4,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -379,7 +367,7 @@ pub const PRESET_TIALA: RastaLoadout = RastaLoadout {
     name: preset_name("蒂亚拉".as_bytes(), b"Tiala"),
     role: RastaRole::Gunner,
     weapon_type: 6, // Light Bowgun
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30010,
     body_id: 30010,
@@ -392,7 +380,6 @@ pub const PRESET_TIALA: RastaLoadout = RastaLoadout {
     face: 3,
     hair: 5,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -404,7 +391,7 @@ pub const PRESET_YUWEL: RastaLoadout = RastaLoadout {
     name: preset_name("尤维尔".as_bytes(), b"Yuwel"),
     role: RastaRole::Gunner,
     weapon_type: 4, // Heavy Bowgun
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30011,
     body_id: 30011,
@@ -417,7 +404,6 @@ pub const PRESET_YUWEL: RastaLoadout = RastaLoadout {
     face: 3,
     hair: 6,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -429,7 +415,7 @@ pub const PRESET_NATASHA: RastaLoadout = RastaLoadout {
     name: preset_name("娜塔莎".as_bytes(), b"Natasha"),
     role: RastaRole::Archer,
     weapon_type: 10, // Bow
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30012,
     body_id: 30012,
@@ -442,7 +428,6 @@ pub const PRESET_NATASHA: RastaLoadout = RastaLoadout {
     face: 2,
     hair: 7,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -454,7 +439,7 @@ pub const PRESET_LEILA: RastaLoadout = RastaLoadout {
     name: preset_name("莱拉".as_bytes(), b"Leila"),
     role: RastaRole::Tonfa,
     weapon_type: 11, // Aerial Dual Blades carrier (paired Tonfa models)
-    weapon_id: 253,
+    weapon_id: 255,
     weapon_level: 8,
     head_id: 30013,
     body_id: 30013,
@@ -467,8 +452,7 @@ pub const PRESET_LEILA: RastaLoadout = RastaLoadout {
     face: 4,
     hair: 8,
     body_appearance: None,
-    clone_player_armor: None,
-    ext_weapon_id: 30013, // w17 Leila's signature Tonfa (via HunterPartyV1 + 1-frontier-weapons)
+    ext_weapon_id: 22013, // w17 Leila's signature Tonfa (via HunterPartyV1 + 1-frontier-weapons)
     ext_style_id: 0,
 };
 
@@ -479,7 +463,7 @@ pub const PRESET_GRAHAM: RastaLoadout = RastaLoadout {
     name: preset_name("格拉汉姆".as_bytes(), b"Graham"),
     role: RastaRole::Magnet,
     weapon_type: 2, // Hammer carrier (authentic Magnet Spike model)
-    weapon_id: 253,
+    weapon_id: 255,
     weapon_level: 8,
     head_id: 30014,
     body_id: 30014,
@@ -492,19 +476,18 @@ pub const PRESET_GRAHAM: RastaLoadout = RastaLoadout {
     face: 5,
     hair: 2,
     body_appearance: None,
-    clone_player_armor: None,
-    ext_weapon_id: 30014, // w16 Graham's signature Magnet Spike (via HunterPartyV1 + 1-frontier-weapons)
+    ext_weapon_id: 22014, // w16 Graham's signature Magnet Spike (via HunterPartyV1 + 1-frontier-weapons)
     ext_style_id: 0,
 };
 
 /// 15. Taunie Li (李翔) — MHXR Accel Axe Companion Hunter (Jet Slashes, Burst Charge & Full Burst)
-/// Exact Save Slot #3 body/face/hair/voice/RGBA colors + Shadow Ops armor (30015) + Expedition Special Accel Axe (w18 30015).
+/// Exact Save Slot #3 body/face/hair/voice/RGBA colors + Shadow Ops armor (30015) + Expedition Special Accel Axe (w18 22015).
 pub const PRESET_TAUNIE_LI: RastaLoadout = RastaLoadout {
     enabled: true,
     name: preset_name("李翔".as_bytes(), b"Taunie Li"),
     role: RastaRole::AccelAxe,
     weapon_type: 8, // Switch Axe native fallback if `4-xr-weapons` is not installed
-    weapon_id: 252,
+    weapon_id: 254,
     weapon_level: 8,
     head_id: 30015,
     body_id: 30015,
@@ -526,8 +509,7 @@ pub const PRESET_TAUNIE_LI: RastaLoadout = RastaLoadout {
         // [skin #e9d6cc, hair #e93c6b, features #bb1536, clothing #8ba150]
         colors: [0xffcc_d6e9, 0xff6b_3ce9, 0xff36_15bb, 0xff50_a18b],
     }),
-    clone_player_armor: None,
-    ext_weapon_id: 30015, // w18 Expedition Special Accel Axe (via HunterPartyV1 + 4-xr-weapons)
+    ext_weapon_id: 22015, // w18 Expedition Special Accel Axe (via HunterPartyV1 + 4-xr-weapons)
     ext_style_id: 0,
 };
 
@@ -538,7 +520,7 @@ pub const PRESET_UTSUSHI: RastaLoadout = RastaLoadout {
     name: preset_name("倪泰".as_bytes(), b"Utsushi"),
     role: RastaRole::ChargeBlade,
     weapon_type: 14, // Charge Blade
-    weapon_id: 252,  // Ported MHRise Zinogre CB (真・王牙盾斧【轰天】 / Oppressor's Thunderclap)
+    weapon_id: 254,  // Ported MHRise Zinogre CB (真・王牙盾斧【轰天】 / Oppressor's Thunderclap)
     weapon_level: 8,
     head_id: 30016,
     body_id: 30016,
@@ -551,7 +533,6 @@ pub const PRESET_UTSUSHI: RastaLoadout = RastaLoadout {
     face: 1,
     hair: 1,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };
@@ -563,7 +544,7 @@ pub const PRESET_NERO: RastaLoadout = RastaLoadout {
     name: preset_name("尼禄".as_bytes(), b"Nero"),
     role: RastaRole::InsectGlaive,
     weapon_type: 13, // Insect Glaive
-    weapon_id: 252,  // Hellblade Glavenus IG (烬灭旋棍 / Ashen Helldait)
+    weapon_id: 254,  // Hellblade Glavenus IG (烬灭旋棍 / Ashen Helldait)
     weapon_level: 8,
     head_id: 30017,
     body_id: 30017,
@@ -576,7 +557,6 @@ pub const PRESET_NERO: RastaLoadout = RastaLoadout {
     face: 1,
     hair: 1,
     body_appearance: None,
-    clone_player_armor: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
 };

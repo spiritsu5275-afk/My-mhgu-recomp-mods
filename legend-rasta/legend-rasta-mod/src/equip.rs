@@ -7,7 +7,7 @@ use crate::offsets::*;
 use crate::party;
 use crate::presets::RastaLoadout;
 
-const MAX_RETAINED_ARCHIVES: usize = 32;
+const MAX_RETAINED_ARCHIVES: usize = 64;
 
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub enum ArchiveStatus {
@@ -138,6 +138,20 @@ impl ArchiveCache {
             ArchiveStatus::Ready => {}
         }
 
+        // 5. Projectile / effect shell archives (`arc\shell\pl\com` & `arc\shell\pl\w{wt:02}`):
+        //    Required by `uPlayerQuest::loadQuestResources (0x29a7e0)` so Bowgun (w04/w06),
+        //    Bow (w10), Gunlance (w09), Insect Glaive (w13), Charge Blade (w14), and Hunting Horn
+        //    (w12) Rastas can spawn real bullets, arrows, shells, and phial/note effects even when
+        //    the human player uses a different weapon class!
+        let s0 = b"arc\\shell\\pl\\com\0".as_ptr();
+        if unsafe { self.request_archive(base, s0) } == ArchiveStatus::Pending {
+            any_pending = true;
+        }
+        let s1 = fmt_shell_weapon_arc(&mut buf, wt);
+        if unsafe { self.request_archive(base, s1) } == ArchiveStatus::Pending {
+            any_pending = true;
+        }
+
         if any_pending {
             ArchiveStatus::Pending
         } else {
@@ -187,12 +201,23 @@ fn fmt_weapon_style_arc(buf: &mut [u8; 40], wt: u8, style: u8) -> *const u8 {
     buf.as_ptr()
 }
 
+fn fmt_shell_weapon_arc(buf: &mut [u8; 40], wt: u8) -> *const u8 {
+    // "arc\shell\pl\w00\0"
+    let prefix = b"arc\\shell\\pl\\w";
+    let n = prefix.len();
+    buf[..n].copy_from_slice(prefix);
+    buf[n] = b'0' + (wt / 10);
+    buf[n + 1] = b'0' + (wt % 10);
+    buf[n + 2] = 0;
+    buf.as_ptr()
+}
+
 /// Builds a valid `cEquip` inside `sPlayer + 0x5dc + 1376 * slot`, spawns the real `uPlayerQuest`
 /// actor (preferring `0-mhgu-sdk`'s `mhgu::HunterPartyV1` when `ext_weapon_id` or `ext_style_id`
 /// is set and supported, with seamless fallback to native `sPlayer::spawnPlayer`), and places it
 /// in formation near the local player.
 ///
-/// Returns `(actor_ptr, sdk_simulated)`.
+/// Returns `(actor_ptr, sdk_simulated, sdk_ext_controller)`.
 pub unsafe fn build_and_spawn_rasta(
     base: u32,
     splayer: u32,
@@ -200,26 +225,24 @@ pub unsafe fn build_and_spawn_rasta(
     slot: u32,
     loadout: &RastaLoadout,
     cfg: &GlobalConfig,
-) -> (u32, bool) {
+) -> (u32, bool, bool) {
     if splayer == 0 || local_actor == 0 || slot == 0 || slot >= 4 {
-        return (0, false);
+        return (0, false, false);
     }
     // Never overwrite an already-occupied player slot.
     if unsafe { read_u32(splayer + SPLAYER_PLAYERS_ARR + slot * 4) } != 0 {
-        return (0, false);
+        return (0, false, false);
     }
 
     let local_equip = unsafe { read_u32(local_actor + PL_EQUIP_PTR) };
     if local_equip == 0 {
-        return (0, false);
+        return (0, false, false);
     }
 
     let dest = splayer + SPLAYER_QUEST_EQUIP_ARR + CEQUIP_STRIDE * slot;
 
     let cequip_copy: unsafe extern "C" fn(u32, u32) -> u32 =
         unsafe { core::mem::transmute((base + OFF_CEQUIP_COPY) as usize) };
-    let cequip_is_incompatible: unsafe extern "C" fn(u32, u32) -> u32 =
-        unsafe { core::mem::transmute((base + OFF_CEQUIP_IS_INCOMPATIBLE) as usize) };
     let cequip_init: unsafe extern "C" fn(u32, u32) -> u32 =
         unsafe { core::mem::transmute((base + OFF_CEQUIP_INIT) as usize) };
     let cequip_recalc: unsafe extern "C" fn(u32) -> u32 =
@@ -241,7 +264,7 @@ pub unsafe fn build_and_spawn_rasta(
     // MHF-Z Legend Rasta weapons (`240..=253`), read the local player's actual computed attack power
     // (`cEquip + 0x33e`) and pick the tier matching ~92% of the player's true raw.
     let local_atk = unsafe { read_i16(local_equip + CEQUIP_FINAL_ATTACK) } as i32;
-    let is_rasta_wpn = (252..=253).contains(&loadout.weapon_id);
+    let is_rasta_wpn = (254..=255).contains(&loadout.weapon_id);
     let (mut weapon_lvl, mut armor_lvl) = if cfg.auto_scale_level {
         let local_b_hdr = unsafe { read_u16(local_equip + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE + 4) };
         let al = core::cmp::min(((local_b_hdr >> 5) & 0x1f) as u8, 15);
@@ -293,7 +316,9 @@ pub unsafe fn build_and_spawn_rasta(
     // 2. Apply Legend Rasta weapon, style, appearance, and identity.
     let wt = loadout.weapon_type;
     let style = core::cmp::min(loadout.style, 5);
+    let mut clean_item = [0u32; 11];
     unsafe {
+        item_init(clean_item.as_mut_ptr() as u32);
         write_u8(dest + CEQUIP_WEAPON_TYPE, wt);
         write_u8(dest + CEQUIP_GENDER, loadout.gender & 1);
         write_u8(dest + CEQUIP_STYLE, style);
@@ -319,8 +344,6 @@ pub unsafe fn build_and_spawn_rasta(
         // `0-mhgu-sdk`'s `records::replace_part`) with a fresh stack record erases that stale entry
         // so native-fallback or non-SDK Rastas NEVER inherit the host's extended weapon as a Great Sword!
         let w_rec = dest + CEQUIP_ITEMS_BASE;
-        let mut clean_item = [0u32; 11];
-        item_init(clean_item.as_mut_ptr() as u32);
         let _ = item_copy(w_rec, clean_item.as_ptr() as u32);
         item_init(w_rec);
         let w_cat = (wt as u16).wrapping_add(7) & 0x1f;
@@ -343,12 +366,10 @@ pub unsafe fn build_and_spawn_rasta(
     }
 
     // 3. Armor pieces:
-    //    - When `clone_player_armor = true` (default): keeps the player's real armor defense &
-    //      skills so survivability tracks progression automatically, AND writes each Legend Rasta's
-    //      signature armor ID into MHGU's native transmog/synthesis field (`cEquipItem + 8`,
-    //      verified at `0xdb09c`) so they wear their distinct signature outfit!
-    //    - When `clone_player_armor = false`: equips the preset/INI armor pieces directly.
-    let use_clone_armor = loadout.clone_player_armor.unwrap_or(cfg.clone_player_armor);
+    //    All Legend Rastas always equip their own default signature armor directly (at
+    //    progression-scaled `armor_lvl`), never cloning the human player's armor. Calling
+    //    `item_copy(rec, clean_item)` clears any SDK `COPIES` provenance before initializing each
+    //    slot so Blademaster/Gunner/cross-gender Rastas NEVER spawn naked.
     let armor_ids: [(u32, u16, u16); 5] = [
         (1, 1, loadout.body_id),
         (2, 2, loadout.arm_id),
@@ -359,34 +380,13 @@ pub unsafe fn build_and_spawn_rasta(
     unsafe {
         for &(item_slot, cat, equip_id) in &armor_ids {
             let rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * item_slot;
-            if use_clone_armor {
-                // Check whether the host's cloned armor piece is empty OR incompatible with this
-                // Rasta's weapon class (Blademaster <-> Gunner, e.g. Yuwel HBG / Tiala LBG /
-                // Natasha Bow) or gender (Male <-> Female). Otherwise `cEquip::equipItem (0x26e964)`
-                // calls `0x26ec84` and wipes the entire slot (including transmog!) leaving the
-                // Rasta naked! When incompatible, equip the Rasta's universally-wearable signature
-                // piece (`30001..=30017`) directly at progression-scaled defense.
-                let cur_cat = read_u16(rec + 4) & 0x1f;
-                let cur_id = read_u16(rec + 6);
-                let incompatible = cur_cat == 0
-                    || cur_id == 0
-                    || cequip_is_incompatible(dest, rec) == 1;
-                if incompatible && equip_id > 0 {
-                    item_init(rec);
-                    let hdr = (cat & 0x1f) | (((armor_lvl as u16) & 0x1f) << 5);
-                    write_u16(rec + 4, hdr);
-                    write_u16(rec + 6, equip_id);
-                    write_u16(rec + 8, 0);
-                } else if equip_id > 0 {
-                    // Compatible host piece: preserve host defense/skills & apply Rasta transmog.
-                    write_u16(rec + 8, equip_id);
-                }
-            } else if equip_id > 0 {
+            if equip_id > 0 {
+                let _ = item_copy(rec, clean_item.as_ptr() as u32);
                 item_init(rec);
                 let hdr = (cat & 0x1f) | (((armor_lvl as u16) & 0x1f) << 5);
                 write_u16(rec + 4, hdr);
                 write_u16(rec + 6, equip_id);
-                write_u16(rec + 8, 0); // clear transmog so real piece model renders
+                write_u16(rec + 8, 0);
             }
             // Detach all slots from the local player's equipment box.
             set_box_idx(dest + 4, item_slot, 0xffff);
@@ -407,8 +407,33 @@ pub unsafe fn build_and_spawn_rasta(
     }
 
     // 5. Recalculate derived stats/skills/models and mark remote quest equipment slot VALID (bit 3).
+    //    Post-init safety net: if `cequip_init` stripped any armor slot (e.g. mixed-class host
+    //    piece), immediately restore the Rasta's universally wearable signature armor (`30001..=30017`)
+    //    so no Legend Rasta can EVER spawn naked!
     unsafe {
         cequip_init(dest, 1);
+        let mut stripped_any = false;
+        for &(item_slot, cat, equip_id) in &armor_ids {
+            if equip_id == 0 {
+                continue;
+            }
+            let rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * item_slot;
+            let cur_cat = read_u16(rec + 4) & 0x1f;
+            let cur_id = read_u16(rec + 6);
+            if cur_cat == 0 || cur_id == 0 {
+                let _ = item_copy(rec, clean_item.as_ptr() as u32);
+                item_init(rec);
+                let hdr = (cat & 0x1f) | (((armor_lvl as u16) & 0x1f) << 5);
+                write_u16(rec + 4, hdr);
+                write_u16(rec + 6, equip_id);
+                write_u16(rec + 8, 0);
+                set_box_idx(dest + 4, item_slot, 0xffff);
+                stripped_any = true;
+            }
+        }
+        if stripped_any {
+            cequip_init(dest, 1);
+        }
         cequip_recalc(dest);
         if let Some(body) = loadout.body_appearance {
             let set_color: unsafe extern "C" fn(u32, u32, *const u32) =
@@ -431,26 +456,34 @@ pub unsafe fn build_and_spawn_rasta(
     }
 
     // 6. Spawn the real `uPlayerQuest` actor into `sPlayer->players[slot]`!
-    //    If this loadout requests an SDK extended weapon (e.g. Leila Tonfa `30013`, Graham Magnet
-    //    Spike `30014`) or party-enabled SDK style, attempt `mhgu::HunterPartyV1` first so the
-    //    Rasta uses the real Frontier moveset & style controller while keeping its Legend Rasta
-    //    weapon & armor appearance! Automatically falls back to native `spawnPlayer` if
-    //    `HunterPartyV1` or `1-frontier-weapons` is not installed.
+    //    Always prefer `0-mhgu-sdk`'s `mhgu::HunterPartyV1` (`Role::Simulated`) for ALL 17 Legend
+    //    Rastas — both extended weapons (`ext_weapon_id != 0`, e.g. Leila Tonfa `22013`, Graham
+    //    Magnet Spike `22014`, Taunie Li Accel Axe `22015`) AND native weapons (`equipment = 0,
+    //    upgrade = 0, style = 0`). Registering every Legend Rasta as `Role::Simulated` ensures
+    //    `0-mhgu-sdk` (`Roster::peer`) never mistakes native-weapon Rastas for `Role::Remote`
+    //    network peers, keeping host Magnetic Bind (`GroundHoldV1`) working cleanly in solo
+    //    Gathering Hub quests! Falls back to native `spawnPlayer` only if `HunterPartyV1` is
+    //    absent (older `0-mhgu-sdk`).
     let mut sdk_simulated = false;
+    let mut sdk_ext_controller = false;
     let mut actor = 0u32;
 
     if loadout.ext_weapon_id != 0 || loadout.ext_style_id != 0 {
         let mut sim = party::Simulation {
             equipment: loadout.ext_weapon_id,
-            upgrade: weapon_lvl as u16,
+            upgrade: if loadout.ext_weapon_id != 0 {
+                weapon_lvl as u16
+            } else {
+                0
+            },
             jewels: [0; 3],
             style: loadout.ext_style_id,
             poll: Some(crate::rasta_party_poll),
         };
         crate::set_spawning_rasta_slot(slot);
         let mut spawned = unsafe { party::prepare_and_spawn(base, slot, dest, &sim) };
-        if spawned.is_err() && sim.upgrade > 0 && !(30013..=30015).contains(&sim.equipment) {
-            // Custom INI extended weapon may have fewer upgrade tiers; retry at level 0.
+        if spawned.is_err() && sim.upgrade > 0 {
+            // Retry at upgrade level 0 in case the weapon has fewer tiers.
             sim.upgrade = 0;
             spawned = unsafe { party::prepare_and_spawn(base, slot, dest, &sim) };
         }
@@ -460,6 +493,7 @@ pub unsafe fn build_and_spawn_rasta(
             Ok(member) => {
                 actor = member.actor;
                 sdk_simulated = true;
+                sdk_ext_controller = true;
                 forge::log::prelude::error!(
                     "[legend_rasta] spawned slot {} '{}' via HunterPartyV1 (ext_wid={} lvl={} ext_style={} actor={:#x})",
                     slot,
@@ -472,10 +506,45 @@ pub unsafe fn build_and_spawn_rasta(
             }
             Err(reason) => {
                 forge::log::prelude::error!(
-                    "[legend_rasta] HunterPartyV1 skipped ({}) for ext_wid={}/style={} -> falling back to native wt={} wid={}",
+                    "[legend_rasta] HunterPartyV1 extended skipped ({}) for ext_wid={}/style={} -> trying native HunterPartyV1 wt={} wid={}",
                     reason,
                     loadout.ext_weapon_id,
                     loadout.ext_style_id,
+                    loadout.weapon_type,
+                    loadout.weapon_id
+                );
+            }
+        }
+    }
+
+    if actor == 0 {
+        let native_sim = party::Simulation {
+            equipment: 0,
+            upgrade: 0,
+            jewels: [0; 3],
+            style: 0,
+            poll: Some(crate::rasta_party_poll),
+        };
+        crate::set_spawning_rasta_slot(slot);
+        let spawned = unsafe { party::prepare_and_spawn(base, slot, dest, &native_sim) };
+        crate::set_spawning_rasta_slot(0);
+        match spawned {
+            Ok(member) => {
+                actor = member.actor;
+                sdk_simulated = true;
+                forge::log::prelude::error!(
+                    "[legend_rasta] spawned slot {} '{}' via HunterPartyV1 native (wt={} wid={} actor={:#x})",
+                    slot,
+                    loadout.name_str(),
+                    loadout.weapon_type,
+                    loadout.weapon_id,
+                    actor
+                );
+            }
+            Err(reason) => {
+                forge::log::prelude::error!(
+                    "[legend_rasta] HunterPartyV1 native unavailable ({}) -> falling back to raw spawnPlayer wt={} wid={}",
+                    reason,
                     loadout.weapon_type,
                     loadout.weapon_id
                 );
@@ -490,12 +559,12 @@ pub unsafe fn build_and_spawn_rasta(
     }
 
     if actor == 0 {
-        return (0, false);
+        return (0, false, false);
     }
 
     // 7. Place actor in formation near the local player in the same area.
     unsafe {
-        place_near_local(base, actor, local_actor, slot, false, sdk_simulated);
+        place_near_local(base, actor, local_actor, slot, false, sdk_ext_controller);
         // Ensure full HP on spawn.
         let max_hp = read_i16(actor + PL_MAX_HEALTH);
         let init_hp = if max_hp > 0 { max_hp } else { 150 };
@@ -503,7 +572,7 @@ pub unsafe fn build_and_spawn_rasta(
         write_i16(actor + PL_RED_HEALTH, init_hp);
     }
 
-    (actor, sdk_simulated)
+    (actor, sdk_simulated, sdk_ext_controller)
 }
 
 /// Warps a Legend Rasta actor into a clean staggered formation on solid ground next to the local
@@ -579,10 +648,11 @@ pub unsafe fn place_near_local(
             let wflags = read_u8(actor + PL_WEAPON_DRAWN);
             let was_airborne = (wflags & PL_AIRBORNE_BIT) != 0;
             let grp = read_u16(actor + PL_ACTION_GROUP);
+            let slt = read_u16(actor + PL_ACTION_SLOT);
             write_u8(actor + PL_WEAPON_DRAWN, wflags & !PL_AIRBORNE_BIT);
-            if was_airborne || grp != 1 {
-                // Non-SDK Rastas need temporary `isLocal = 1` so `set_cmd(1000)` is honored
-                // when `place_near_local` runs inside `think()` before `ActiveAi` sets bit 0.
+            if was_airborne || grp != 1 || slt != 0 {
+                // Non-SDK Rastas need temporary `isLocal = 1` so `change_action` & `set_cmd(1000)`
+                // are honored when `place_near_local` runs inside `think()`.
                 // `HunterPartyV1` simulated actors NEVER acquire `PL_FLAGS |= 1`.
                 let prev_flags = read_u32(actor + PL_FLAGS);
                 let need_temp_local = !sdk_simulated && (prev_flags & 1) == 0;
@@ -592,6 +662,13 @@ pub unsafe fn place_near_local(
                 let finish: unsafe extern "C" fn(u32) =
                     core::mem::transmute((base + OFF_FINISH_WEAPON_STATE) as usize);
                 finish(actor);
+                // Force-exit frozen cliff-jump, climb, or jump-to-zone-exit actions (`grp == 1 && slt >= 80`,
+                // e.g. Volcanic Hollow ledges) cleanly back to Standing Idle `(1, 0)`.
+                if was_airborne || grp != 1 || slt >= 80 {
+                    let change_act: unsafe extern "C" fn(u32, u32, u32, u32) -> u32 =
+                        core::mem::transmute((base + OFF_CHANGE_ACTION) as usize);
+                    let _ = change_act(actor, 1, 0, 0);
+                }
                 let set_cmd: unsafe extern "C" fn(u32, u32, u32) =
                     core::mem::transmute((base + OFF_SET_CMD_TABLE) as usize);
                 set_cmd(actor, 1000, 0);

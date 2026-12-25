@@ -176,3 +176,24 @@ pub unsafe fn prepare_and_spawn(
         Err("spawn_failed")
     }
 }
+
+/// Queries `mhgu::HunterPartyV1` for the extended weapon kind (`16` = Magnet Spike, `17` = Tonfa,
+/// `18` = Accel Axe, `0` = native or unavailable) currently wielded by `actor`.
+pub unsafe fn actor_ext_weapon_kind(base: u32, actor: u32) -> u16 {
+    if actor == 0 {
+        return 0;
+    }
+    let Some(svc) = (unsafe { find_service(base) }) else {
+        return 0;
+    };
+    let mut member = Member::default();
+    if !(svc.member)(actor, &mut member) || member.actor == 0 {
+        return 0;
+    }
+    let mut loadout = Loadout::default();
+    if (svc.loadout)(&member, &mut loadout) {
+        loadout.weapon
+    } else {
+        0
+    }
+}

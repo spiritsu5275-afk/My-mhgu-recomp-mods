@@ -13,7 +13,9 @@ pub const OFF_NET_MGR_PTR: u32 = 0x18843f0;
 pub const OFF_OTOMO_MGR_PTR: u32 = 0x1885468;
 pub const OFF_PLAYER_MGR_PTR: u32 = 0x1885b58;
 pub const OFF_UPLAYER_QUEST_DTI: u32 = 0x1886bb8;
+pub const OFF_QUEST_MGR_PTR: u32 = 0x188ad90;
 pub const OFF_PAD_MGR_PTR: u32 = 0x188c670;
+pub const OFF_SETTINGS_PTR: u32 = 0x1897f78;
 pub const OFF_MAIN_THREAD_PTR: u32 = 0x18a61c8;
 pub const OFF_RARCHIVE_DTI: u32 = 0x2124df0;
 pub const OFF_RESOURCE_MGR_PTR: u32 = 0x2126a64;
@@ -44,12 +46,14 @@ pub const OFF_GET_LOCAL_PLAYER: u32 = 0x0276278; // (sPlayer) -> actor
 pub const OFF_DESTROY_PLAYER: u32 = 0x0276700; // (sPlayer, slot)
 pub const OFF_GET_PLAYER: u32 = 0x0276748; // (sPlayer, slot) -> actor
 pub const OFF_GET_CAM_YAW: u32 = 0x027f4fc; // (actor) -> u16 yaw
+pub const OFF_GET_POUCH_ITEM_COUNT: u32 = 0x028802c; // (actor, item_id, flag) -> u32
 pub const OFF_REQUEST_LOAD_PART_MODEL: u32 = 0x02899fc; // (actor, part_slot, model_id) -> u32
 pub const OFF_LOAD_QUEST_RESOURCES: u32 = 0x029a498; // (actor) -> void (vtable +0x148)
 pub const OFF_LOAD_CMD_TABLES: u32 = 0x029b514; // (actor) -> void (vtable +0x154)
 pub const OFF_MODIFY_HEALTH: u32 = 0x02a451c; // (actor, delta_i32, flags_u32) -> u32
 pub const OFF_CHANGE_ACTION: u32 = 0x02ab670; // (actor, group, slot, flags) -> u32
 pub const OFF_FINISH_WEAPON_STATE: u32 = 0x02b6e5c; // (actor) -> void (returns to ground idle)
+pub const OFF_UPLAYER_ACT_MOVE: u32 = 0x02e5810; // (actor) -> u32 (sheathed walk/jog/sprint/stop)
 pub const OFF_SET_CMD_TABLE: u32 = 0x02e9b7c; // (actor, cmd_id, flags) -> void
 pub const OFF_UPDATE_SELECTED_BULLET: u32 = 0x02fec70; // (actor) -> void (syncs bowgun bullet/clip)
 pub const OFF_NET_GET_MY_SLOT: u32 = 0x03f8398; // (sNetwork) -> slot u32
@@ -80,6 +84,7 @@ pub const OFF_UI_INFO_CLOSE: u32 = 0x064c600; // (info_panel)
 pub const OFF_UI_GET_CHILD: u32 = 0x065cb3c; // (owner, idx) -> panel
 pub const OFF_UI_INFO_PANEL: u32 = 0x065efd0; // () -> info_panel
 pub const OFF_UI_INFO_OPEN: u32 = 0x065f190; // (mode, cstr, 0, 0, 0) -> ok
+pub const OFF_GET_PRIMARY_R_BTN: u32 = 0x065f93c; // () -> u32 (BTN_R or BTN_ZR per Control Type)
 
 // Quest Party HUD (left-side HP bars + overhead head names) verified against GU 1.4
 pub const OFF_HUD_HEADNAME_RESET: u32 = 0x0614008; // (headname_widget)
@@ -166,6 +171,8 @@ pub const PL_COMMON_CMD_TBL: u32 = 0x24ec; // rPlCmdTbl* common style command ta
 pub const PL_WEAPON_CMD_TBL: u32 = 0x24f0; // rPlCmdTbl* weapon+style command table (0x29b514)
 pub const PL_ACTION_GROUP: u32 = 0x2506; // u16
 pub const PL_ACTION_SLOT: u32 = 0x250a; // u16
+pub const PL_SHELL_COM_ARC: u32 = 0x2638; // rArchive* (arc\shell\pl\com)
+pub const PL_SHELL_WPN_ARC: u32 = 0x263c; // rArchive* (arc\shell\pl\wXX)
 pub const PL_WEAPON_DRAWN: u32 = 0x2749; // u8 (bit 0 = drawn, bit 6 / 0x40 = airborne)
 pub const PL_AIRBORNE_BIT: u8 = 0x40;
 pub const PL_SHARPNESS: u32 = 0x2774; // i32
@@ -221,6 +228,7 @@ pub const EM_ACTION_GROUP: u32 = 0x73e0; // u8
 pub const EM_ACTION_SLOT: u32 = 0x73e1; // u8
 pub const EM_STATE_FLAG: u32 = 30290; // u8 (== 1)
 pub const EM_INIT_FLAG: u32 = 46585; // u8 (!= 0)
+pub const EM_SPECIES_ID: u32 = 0xb5f0; // u32 (low u16 = monster species ID matched by sQuest 0x3a8774)
 
 pub const EM_ST_POS_X: u32 = 0x40; // f32
 pub const EM_ST_POS_Y: u32 = 0x44; // f32
@@ -228,6 +236,16 @@ pub const EM_ST_POS_Z: u32 = 0x48; // f32
 pub const EM_ST_YAW: u32 = 0x54; // u16
 pub const EM_ST_ALIVE: u32 = 416; // u8 (!= 0)
 pub const EM_ST_HP: u32 = 880; // i32 (> 0)
+pub const EM_ST_MAX_HP: u32 = 884; // i32 (> 0)
+
+// sQuest objective table (`[base + 0x188ad90] + 0xec`, 3 slots x 12 bytes, verified at 0x3a871c & 0x3a8b28)
+pub const SQUEST_OBJ_BASE: u32 = 0xec;
+pub const SQUEST_OBJ_STRIDE: u32 = 12;
+pub const SQUEST_OBJ_CAPTURE_BIT: u32 = 0x40000;
+pub const SQUEST_OBJ_DONE_MASK: u32 = 0x60; // 0x20 cleared | 0x40 failed
+
+// Control settings (`[base + 0x1897f78]`, verified at 0x27cf84)
+pub const SETTINGS_BOW_CTRL_TYPE: u32 = 0x446d; // u8 (0 = Type 1 X-charge, 1 = Type 2 R/ZR-charge)
 
 // ============================================================================
 // Safe Unaligned Memory Accessors
@@ -398,6 +416,59 @@ pub unsafe fn get_cam_yaw(base: u32, actor: u32) -> u16 {
     let f: unsafe extern "C" fn(u32) -> u32 =
         unsafe { core::mem::transmute((base + OFF_GET_CAM_YAW) as usize) };
     (unsafe { f(actor) } & 0xffff) as u16
+}
+
+/// Returns the player's active primary R shoulder mask (`BTN_R = 0x40` or `BTN_ZR = 0x800`)
+/// according to Switch Control Type (`settings + 0x446e`, verified at `0x65f93c`).
+#[inline(always)]
+pub unsafe fn get_primary_r_btn(base: u32) -> u32 {
+    let f: unsafe extern "C" fn() -> u32 =
+        unsafe { core::mem::transmute((base + OFF_GET_PRIMARY_R_BTN) as usize) };
+    let mask = unsafe { f() };
+    if mask == BTN_ZR || mask == BTN_R {
+        mask
+    } else {
+        BTN_R
+    }
+}
+
+/// Returns MHGU's Bow Control Type setting (`0 = Type 1: Hold X to charge`,
+/// `1 = Type 2: Hold R/ZR to charge`, verified at `0x27cf84`).
+#[inline(always)]
+pub unsafe fn get_bow_control_type(base: u32) -> u8 {
+    let settings = unsafe { read_u32(base + OFF_SETTINGS_PTR) };
+    if settings == 0 {
+        return 0;
+    }
+    unsafe { read_u8(settings + SETTINGS_BOW_CTRL_TYPE) }
+}
+
+/// Returns true if `em_ptr` matches an active (uncompleted, unfailed) Capture Quest objective
+/// in `sQuest` (`base + 0x188ad90`, verified at `0x3a871c` and `0x3a8b28`).
+#[inline]
+pub unsafe fn is_monster_capture_target(base: u32, em_ptr: u32) -> bool {
+    let squest = unsafe { read_u32(base + OFF_QUEST_MGR_PTR) };
+    if squest == 0 || em_ptr == 0 {
+        return false;
+    }
+    let em_species = (unsafe { read_u32(em_ptr + EM_SPECIES_ID) } & 0xffff) as u16;
+    for k in 0..3u32 {
+        let obj = squest + SQUEST_OBJ_BASE + k * SQUEST_OBJ_STRIDE;
+        let flags = unsafe { read_u32(obj) };
+        if (flags & SQUEST_OBJ_CAPTURE_BIT) != 0 && (flags & SQUEST_OBJ_DONE_MASK) == 0 {
+            let target_id = unsafe { read_u16(obj + 4) };
+            let remaining = unsafe { read_u16(obj + 6) };
+            if remaining > 0 && (target_id == 0 || target_id == em_species) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+#[inline(always)]
+pub const fn is_weapon_type_gunner(wt: u8) -> bool {
+    matches!(wt, 4 | 6 | 10)
 }
 
 // ============================================================================

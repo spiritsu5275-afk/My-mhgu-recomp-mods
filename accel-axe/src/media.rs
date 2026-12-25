@@ -256,7 +256,7 @@ pub unsafe fn submit_strike(
     };
     let blades = BLADE_CONTACT_OFFSETS.map(|off| actor + off);
     let previous = blades.map(|hit| unsafe { serial(hit) });
-    if !strike.submit(actor, &shape) {
+    if !mhgu_sdk::combat::hit::HitPolicy::DEFAULT.strike(actor, &strike, &shape) {
         return;
     }
     // GU chooses a free slot and may reuse either one for the next segment.

@@ -3,7 +3,7 @@
   "archive": "arc\\frontier\\tonfa",
   "equipments": [
     {
-      "id": 30013,
+      "id": 22013,
       "rarity": 9,
       "name": {
         "chS": "莱拉穿龙棍",
@@ -15,8 +15,8 @@
         "chT": "傳奇賴狩人萊拉的招牌穿龍棍。",
         "eng": "Signature MHF-Z Tonfas wielded by Legend Rasta Leila."
       },
-      "model": "weapon\\frontier\\tonfa\\wk233_frost",
-      "offhand_model": "weapon\\frontier\\tonfa\\wk233_frost_off",
+      "model": "weapon\\frontier\\tonfa\\wk007",
+      "offhand_model": "weapon\\frontier\\tonfa\\wk007_off",
       "price": 24000,
       "shop": false,
       "element": 5,

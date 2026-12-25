@@ -2,9 +2,11 @@
 
 **Author / 原创作者**: `zeph` (`knivesphere`)
 
+> **SDK 上游参考**：本仓库内所有模组凡涉及 `0-mhgu-sdk`（如 `HunterPartyV1`、`GroundHoldV1`、`EquipmentTraitV1`、武器/风格注册、扩展装备与联机同步协议等），均可直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/`、`plugins/mhgu-sdk-runtime/docs/` 与 `CHANGELOG.md`）。
+
 MHGU-Recomp（《怪物猎人 XX / GU》PC 重编译版）开源模组源码仓库，包含以下 **6 套**核心插件与开发文档：
 
-1. **[legend-rasta/](legend-rasta/)** — **传奇赖狩人 (`z-legend-rasta` v1.2)**  
+1. **[legend-rasta/](legend-rasta/)** — **传奇赖狩人 (`z-legend-rasta` v1.4)**  
    为 MHGU-Recomp 单人任务加入《怪物猎人：边境 Z》(MHF-Z) 风格的 AI 协助猎人系统，内置 17 位可选同伴（14 位官方传奇赖狩人 + 李翔爆速斧 + 倪泰盾斧 + 尼禄操虫棍），支持原生道具箱二级选人菜单、等待玩家先开怪、仇恨开关、无猫车倒地恢复、生命粉尘支援，以及通过 `0-mhgu-sdk` (`mhgu::HunterPartyV1`) 驱动扩展武器。
    - 下游开发指南：[legend-rasta/DEVELOPER_GUIDE.md](legend-rasta/DEVELOPER_GUIDE.md)
    - 玩家使用说明书：[legend-rasta/使用说明书.txt](legend-rasta/使用说明书.txt) / [legend-rasta/README_EN.txt](legend-rasta/README_EN.txt)
@@ -37,7 +39,7 @@ MHGU-Recomp（《怪物猎人 XX / GU》PC 重编译版）开源模组源码仓�
 My-mhgu-recomp-mods/
 ├── LICENSE                         # CC BY-NC-SA 4.0 许可协议
 ├── README.md
-├── legend-rasta/                   # 传奇赖狩人 v1.2（插件源码 + 资产导入工具 + 配置/JSON）
+├── legend-rasta/                   # 传奇赖狩人 v1.4（插件源码 + 资产导入工具 + 配置/JSON）
 ├── accel-axe/                      # 爆速斧 v1.1（插件源码 + 动作值/指南 + 测试脚本）
 ├── cyan-sharpness/
 │   ├── cyan-sharpness-mod/         # 空斩（青斩 Tier 7）主插件 + patch_kireaji.py

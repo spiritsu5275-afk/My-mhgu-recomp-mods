@@ -14,9 +14,9 @@ use mhgu_sdk::weapon::{
     Weapon, WeaponId,
     controller::HunterController,
     registry::{self, WeaponRegistry},
-    style::{RegisterError, Style, guard, hud, part_motion, physical, remote, rules, world_contact},
+    style::{RegisterError, Style, guard, hud, part_motion, remote, rules},
 };
-use mhgu_sdk::{archive, combat::melee};
+use mhgu_sdk::{archive, combat::hit};
 
 #[cfg(any(feature = "class19", accel_axe_c19))]
 const TYPE: WeaponId = WeaponId::new(19).unwrap();
@@ -140,12 +140,18 @@ fn register() -> Result<(), RegisterError> {
             archive: ARCHIVE,
             dependency: None,
         })
-        || !unsafe { world_contact::bind(STYLE_ID, media::expand) }
+        || !hit::bind(
+            STYLE_ID,
+            &hit::HitHooks {
+                expand: Some(media::expand),
+                on_strike: Some(gauge::on_hit),
+                physical: Some(&battle::PHYSICAL_POWER),
+                ..Default::default()
+            },
+        )
         || !part_motion::bind(STYLE_ID, &motion::PARTS)
         || !hud::bind_meter(STYLE_ID, gauge::meter)
-        || !melee::bind_strike_contact(STYLE_ID, gauge::on_hit)
         || !guard::bind_in_place(STYLE_ID, battle::in_place_guard)
-        || !unsafe { physical::bind(STYLE_ID, &battle::PHYSICAL_POWER) }
         || !remote::bind_position_state(STYLE_ID, &battle::POSITION)
         || !fx::bind(STYLE_ID)
     {

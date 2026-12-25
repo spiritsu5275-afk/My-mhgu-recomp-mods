@@ -263,7 +263,6 @@ impl SlotChoice {
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct SquadSelection {
     pub count: usize,
-    pub clone_player_armor: bool,
     pub draw_aggro: bool,
     pub choices: [SlotChoice; MAX_RASTA_SLOTS],
 }
@@ -278,7 +277,6 @@ impl SquadSelection {
         }
         let mut sel = Self {
             count: cfg.count,
-            clone_player_armor: cfg.clone_player_armor,
             draw_aggro: cfg.draw_aggro,
             choices,
         };
@@ -317,7 +315,6 @@ impl SquadSelection {
         } else {
             0
         };
-        cfg.clone_player_armor = dedup.clone_player_armor;
         cfg.draw_aggro = dedup.draw_aggro;
         cfg.slot_choices = dedup.choices;
         for i in 0..MAX_RASTA_SLOTS {
@@ -348,7 +345,6 @@ pub struct GlobalConfig {
     pub enabled: bool,
     pub count: usize,
     pub spawn_delay_frames: f32,
-    pub clone_player_armor: bool,
     pub auto_scale_level: bool,
     pub damage_taken_pct: i32,
     pub no_cart: bool,
@@ -371,7 +367,6 @@ impl GlobalConfig {
             enabled: true,
             count: 0, // Off by default; enable in House/Prep Item Box ("传奇赖狩人") or legend_rasta.ini
             spawn_delay_frames: 60.0, // 2.0 sec @ 30 Hz
-            clone_player_armor: true, // Defense & skills follow player + preset transmog appearance!
             auto_scale_level: true,
             damage_taken_pct: 75, // Balanced durability (tanky enough for G-Rank, still killable)
             no_cart: true,
@@ -508,8 +503,6 @@ fn format_saved_squad(sel: &SquadSelection, dst: &mut [u8; 256]) -> usize {
     push(b"count=");
     let c = (b'0' + (core::cmp::min(sel.count, MAX_RASTA_SLOTS) as u8)) as u8;
     push(&[c, b'\n']);
-    push(b"clone_player_armor=");
-    push(if sel.clone_player_armor { b"1\n" } else { b"0\n" });
     push(b"draw_aggro=");
     push(if sel.draw_aggro { b"1\n" } else { b"0\n" });
     push(b"slot1=");
@@ -525,7 +518,6 @@ fn format_saved_squad(sel: &SquadSelection, dst: &mut [u8; 256]) -> usize {
 fn parse_saved_squad(text: &str, default_draw_aggro: bool) -> Option<SquadSelection> {
     let mut sel = SquadSelection {
         count: 0,
-        clone_player_armor: true,
         draw_aggro: default_draw_aggro,
         choices: [SlotChoice::Off, SlotChoice::Off, SlotChoice::Off],
     };
@@ -541,10 +533,7 @@ fn parse_saved_squad(text: &str, default_draw_aggro: bool) -> Option<SquadSelect
                 any = true;
             }
         } else if eq_ignore_ascii_case(k, "clone_player_armor") {
-            if let Some(b) = parse_bool(v) {
-                sel.clone_player_armor = b;
-                any = true;
-            }
+            // Legacy key ignored: all Legend Rastas always wear their default signature armor.
         } else if eq_ignore_ascii_case(k, "draw_aggro") {
             if let Some(b) = parse_bool(v) {
                 sel.draw_aggro = b;
@@ -731,9 +720,7 @@ fn apply_general_kv(key: &str, val: &str, cfg: &mut GlobalConfig) {
             cfg.spawn_delay_frames = s * 30.0;
         }
     } else if eq_ignore_ascii_case(key, "clone_player_armor") {
-        if let Some(b) = parse_bool(val) {
-            cfg.clone_player_armor = b;
-        }
+        // Legacy INI key ignored: Legend Rastas always equip their default signature armor.
     } else if eq_ignore_ascii_case(key, "auto_scale_level") {
         if let Some(b) = parse_bool(val) {
             cfg.auto_scale_level = b;
@@ -878,9 +865,7 @@ fn apply_slot_kv(key: &str, val: &str, slot: &mut RastaLoadout, choice: &mut Slo
             slot.hair = n as u8;
         }
     } else if eq_ignore_ascii_case(key, "clone_player_armor") {
-        if let Some(b) = parse_bool(val) {
-            slot.clone_player_armor = Some(b);
-        }
+        // Legacy slot INI key ignored: Legend Rastas always equip their default signature armor.
     } else if eq_ignore_ascii_case(key, "ext_weapon_id") {
         if let Some(n) = parse_u32(val) {
             if n <= 0xFFFF {

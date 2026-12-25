@@ -4,6 +4,8 @@
 
 插件默认以独立文件 `composite_element.nro` 运行，且**与 `cyan_sharpness.nro` 及 `0-mhgu-sdk` 零地址重叠、零冲突**；你也可以按第 6 节将其直接作为子模块合并进现有 `.nro` 插件。
 
+> **SDK 上游参考**：凡涉及 `0-mhgu-sdk`（装备表、属性/伤害服务、武器注册与运行时钩子），请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/` 与 `plugins/mhgu-sdk-runtime/docs/`）。
+
 ---
 
 ## 1. 开发包目录结构

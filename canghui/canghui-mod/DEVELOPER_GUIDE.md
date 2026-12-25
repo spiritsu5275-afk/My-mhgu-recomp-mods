@@ -2,6 +2,8 @@
 
 本开发包完整实现了《怪物猎人边境》（MHF-G / MHF-ZZ）的 **苍辉印记（`[片手]蒼輝剣`、`[槍]蒼輝槍`、`[大剣]蒼輝大剣`、`[太刀]蒼輝刀`、`[双剣]蒼輝双剣`、`[鎚]蒼輝鎚`）** 机制，并内置了完整的 6 档边境武器长度引擎。
 
+> **SDK 上游参考**：凡涉及 `0-mhgu-sdk`（如 `EquipmentTraitV1`、扩展武器装备表、运行时钩子与兼容约定），请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/` 与 `plugins/mhgu-sdk-runtime/docs/`）。
+
 > **重要兼容性说明（针对 Recomp 1024 全局 Hook 上限）**：
 > 本插件整合了 6 档武器长度引擎与苍辉全套机制，总共仅占用 **6 个纯整数 Hook**（零 VFP 浮点 ABI 风险）。
 > **请直接用 `canghui.nro` 替代 `weapon_reach.nro`（不要同时加载两个 `.nro`）**，相对原有长度插件仅净增 **+1** 个 Hook；如果改用 `examples/sdk_trait_snippet.rs` 接入 `0-mhgu-sdk` 的 `EquipmentTraitV1`，更是可以做到 **5 个 Hook（净增 0）**。

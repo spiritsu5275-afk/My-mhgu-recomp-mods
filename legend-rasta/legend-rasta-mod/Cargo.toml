@@ -1,9 +1,7 @@
 [package]
 name = "legend_rasta"
-version = "0.1.0"
+version = "1.4.0"
 edition = "2024"
-authors = ["zeph"]
-license = "CC-BY-NC-SA-4.0"
 publish = false
 
 [lib]

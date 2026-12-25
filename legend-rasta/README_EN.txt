@@ -1,5 +1,5 @@
 ================================================================================
-   MHGU-Recomp MHF-Z Legend Rasta Mod v1.0 (English) - README
+   MHGU-Recomp MHF-Z Legend Rasta Mod v1.4 (English) - README
    Author: zeph
 ================================================================================
 
@@ -58,12 +58,8 @@ Insect Glaive):
 [Level 1: Squad Overview]
   - 1: / 2: / 3:           : Press [A] to open the scrollable roster picker;
                              or press [Left / Right] to quick-cycle a slot.
-  - Armor: Sync Look /     : Press [A] or [Left / Right] to toggle:
-    Armor: Raw Stats         * Sync Look (Default): Wears authentic MHF-Z
-                               Frontier armor appearance while automatically
-                               syncing defense & skills to your current gear
-                               progression (balanced from Low Rank to G-Rank).
-                             * Raw Stats: Uses standalone armor stats/INI.
+                             All Legend Rastas wear their signature default
+                             armor sets with progression-scaled attack/defense.
   - Aggro: Draw Aggro /    : Press [A] or [Left / Right] to toggle:
     Aggro: No Aggro          * Draw Aggro (Default): Monsters target both you
                                and AI Rastas naturally like multiplayer.
@@ -73,6 +69,12 @@ Insect Glaive):
                                counters while Rastas still deal damage & heal).
   - Bench All Rastas       : Press [A] to set all 3 slots to Off immediately.
   - Back to Box            : Press [A] or [B] to return to the Item Box menu.
+
+  * Capture Quest Protection: On active Capture Quests, Rastas automatically
+    sheathe and hold fire once the target drops to <= 26% HP.
+  * Solo Gathering Hub Compatibility: All 17 Rastas spawn via `0-mhgu-sdk`
+    `HunterPartyV1` (`Role::Simulated`), keeping host Magnet Spike Magnetic Bind
+    (`GroundHoldV1`) fully functional in solo Hub hunts.
 
 [Level 2: Scrollable Roster Picker (press A on any slot)]
   - Displays 9 visible rows scrolling smoothly across all 19 entries

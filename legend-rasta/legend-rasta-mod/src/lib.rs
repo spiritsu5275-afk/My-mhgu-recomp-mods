@@ -198,11 +198,10 @@ impl RastaManager {
 
             self.spawn_phase = SpawnPhase::WaitingDelay;
             forge::log::prelude::error!(
-                "[legend_rasta] solo quest started (local={:#x}, ini={}, count={}, clone_armor={}, draw_aggro={}, auto_lvl={})",
+                "[legend_rasta] solo quest started (local={:#x}, ini={}, count={}, draw_aggro={}, auto_lvl={})",
                 local_actor,
                 self.cfg_from_file,
                 self.cfg.count,
-                self.cfg.clone_player_armor,
                 self.cfg.draw_aggro,
                 self.cfg.auto_scale_level
             );
@@ -291,7 +290,7 @@ impl RastaManager {
                         continue;
                     }
                     let slot = (idx as u32) + 1;
-                    let (actor, sdk_simulated) = unsafe {
+                    let (actor, sdk_simulated, sdk_ext_controller) = unsafe {
                         equip::build_and_spawn_rasta(
                             base,
                             splayer,
@@ -302,12 +301,12 @@ impl RastaManager {
                         )
                     };
                     if actor != 0 {
-                        self.brains[idx].bind(actor, lo, sdk_simulated);
+                        self.brains[idx].bind(actor, lo, sdk_simulated, sdk_ext_controller);
                         HAS_ACTIVE_RASTAS.store(true, Ordering::Relaxed);
                         HAD_RASTAS_THIS_QUEST.store(true, Ordering::Relaxed);
                         self.sync_no_aggro_mask();
                         forge::log::prelude::error!(
-                            "[legend_rasta] spawned slot {} '{}' (wt={} wid={} ext_wid={} style={} sdk_sim={} actor={:#x})",
+                            "[legend_rasta] spawned slot {} '{}' (wt={} wid={} ext_wid={} style={} sdk_sim={} sdk_ext={} actor={:#x})",
                             slot,
                             lo.name_str(),
                             lo.weapon_type,
@@ -315,6 +314,7 @@ impl RastaManager {
                             lo.ext_weapon_id,
                             lo.style,
                             sdk_simulated,
+                            sdk_ext_controller,
                             actor
                         );
                     } else {
@@ -441,13 +441,15 @@ unsafe fn ensure_bowgun_ammo_ready(base: u32, actor: u32) {
                 write_u32(actor + PL_BOWGUN_PREV_BULLET, bullet_type);
 
                 if !LOGGED_BOWGUN_READY.swap(true, Ordering::Relaxed) {
+                    let shell_wpn = read_u32(actor + PL_SHELL_WPN_ARC);
                     forge::log::prelude::error!(
-                        "[legend_rasta] bowgun ammo initialized on slot {}: item={:#x} bullet={} clip={}/{}",
+                        "[legend_rasta] bowgun ammo initialized on slot {}: item={:#x} bullet={} clip={}/{} shell_arc={:#x}",
                         slot_idx,
                         item_id,
                         bullet_type,
                         synced_max,
-                        synced_max
+                        synced_max,
+                        shell_wpn
                     );
                 }
                 return;
@@ -569,13 +571,13 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
             let local_actor = unsafe { get_local_player(base, splayer) };
             let init_done = unsafe { read_u8(actor + PL_INIT_STATE) } >= 1;
             let load_done = unsafe { read_u32(actor + PL_LOAD_STATE) } == 3;
-            let is_sdk_sim = mgr.brains[idx].sdk_simulated;
+            let is_sdk_ext = mgr.brains[idx].sdk_ext_controller;
             if splayer == 0 || local_actor == 0 || local_actor != mgr.quest_local_actor || !init_done
             {
                 (RastaTickMode::NotRasta, 0, 0)
             } else if !load_done {
-                if is_sdk_sim {
-                    // Simulated members stay on SDK's own loading path without acquiring `isLocal`.
+                if is_sdk_ext {
+                    // SDK extended weapon controllers stay on SDK's own loading path without acquiring `isLocal`.
                     (RastaTickMode::NotRasta, 0, 0)
                 } else {
                     (RastaTickMode::LoadingWithLocal, 0, 0)
@@ -591,7 +593,7 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                             local_actor,
                             mgr.brains[idx].slot,
                             false,
-                            is_sdk_sim,
+                            is_sdk_ext,
                         );
                         write_u32(actor + PL_ACTION_LOCK, 0);
                         write_f32(actor + PL_INPUT_LOCK_TIMER, 0.0);
@@ -615,15 +617,16 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                     && (LOGGED_COMBAT_MASK.fetch_or(slot_bit, Ordering::Relaxed) & slot_bit) == 0
                 {
                     forge::log::prelude::error!(
-                        "[legend_rasta] first AI combat engaged: slot {} '{}' (held={:#x} stick_str={} sdk_sim={})",
+                        "[legend_rasta] first AI combat engaged: slot {} '{}' (held={:#x} stick_str={} sdk_sim={} sdk_ext={})",
                         mgr.brains[idx].slot,
                         mgr.brains[idx].loadout.name_str(),
                         mgr.brains[idx].pad.held,
                         mgr.brains[idx].pad.stick_strength,
-                        is_sdk_sim
+                        mgr.brains[idx].sdk_simulated,
+                        is_sdk_ext
                     );
                 }
-                let mode = if is_sdk_sim {
+                let mode = if is_sdk_ext {
                     RastaTickMode::ActiveSdkSimulated
                 } else {
                     RastaTickMode::ActiveAi
@@ -674,6 +677,7 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
         }
 
         ACTIVE_RASTA_TICK.store(actor, Ordering::Relaxed);
+        unsafe { ensure_bowgun_ammo_ready(base, actor) };
         let ret = original!(actor);
         ACTIVE_RASTA_TICK.store(0, Ordering::Relaxed);
         return ret;
@@ -1098,6 +1102,24 @@ unsafe fn u_player_quest_get_pouch_slot(actor: u32, slot: u32, flag: u32) -> u32
     original!(actor, slot, flag)
 }
 
+/// 10b. `uPlayerQuest::getPouchItemCount` (`0x28802c`):
+///      Returns virtual reserve count (99) for Bowgun Rasta Normal S Lv1/Lv2 ammo queries so
+///      reload & shot availability checks never return 0 when the host is a Blademaster.
+#[forge::hook(offset = 0x28802c)]
+unsafe fn u_player_quest_get_pouch_item_count(actor: u32, item_id: u32, flag: u32) -> u32 {
+    let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
+    if active != 0 && active == actor && unsafe { actor_is_bowgun(actor) } {
+        let slot_idx = (unsafe { read_u8(actor + PL_SLOT_INDEX) } as usize).min(3);
+        let vp = unsafe { VIRTUAL_BOWGUN_POUCH.get_mut() };
+        let id = item_id as u16;
+        if id == vp[slot_idx].item_id || id == ITEM_NORMAL_S_LV1 || id == ITEM_NORMAL_S_LV2 {
+            return 99;
+        }
+        return 0;
+    }
+    original!(actor, item_id, flag)
+}
+
 /// 11. `uPlayerQuest::consumePouchItem` (`0x28806c`):
 ///     No-op during an AI Rasta tick so Rasta actions/reloads never deduct items from the
 ///     human player's real pouch.
@@ -1219,6 +1241,29 @@ unsafe fn s_hit_apply_hunter_hit(
     original!(manager, hit_raw, hunter, point, from, to)
 }
 
+/// 17. `uPlayer::actMove` (`0x2e5810`, GU's native sheathed walk/jog/sprint/stop dispatcher):
+///     GU's native sheathed locomotion checks `isLocal` (`0x27bcd0`) at `0x2e5ac0`, `0x2e61ac`,
+///     `0x2e63fc`, `0x2e6444`, and `0x2e77c4` to steer and exit sprint `(2, 2)`. `0-mhgu-sdk`'s
+///     `HunterPartyV1` only overrides `0x27bcd0` at 4 command-table call sites, so `ActiveSdkSimulated`
+///     Rastas (Leila/Graham/Taunie Li) previously locked heading and sprinted straight into walls.
+///     Granting Scoped `isLocal` strictly inside `0x2e5810` fixes steering & sprint-stop without
+///     ever setting `PL_FLAGS |= 1` during custom weapon controllers, HUD, camera, or packets.
+#[forge::hook(offset = 0x2e5810)]
+unsafe fn u_player_act_move(actor: u32) -> u32 {
+    let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
+    if active != 0 && active == actor {
+        let prev_flags = unsafe { read_u32(actor + PL_FLAGS) };
+        if (prev_flags & 1) == 0 {
+            unsafe { write_u32(actor + PL_FLAGS, prev_flags | 1) };
+            let ret = original!(actor);
+            let cur_flags = unsafe { read_u32(actor + PL_FLAGS) };
+            unsafe { write_u32(actor + PL_FLAGS, cur_flags & !1) };
+            return ret;
+        }
+    }
+    original!(actor)
+}
+
 // ============================================================================
 // Plugin Entry Point
 // ============================================================================
@@ -1236,19 +1281,21 @@ fn start() {
     forge::install_hook!(base, u_player_request_load_part_model);
     forge::install_hook!(base, u_player_quest_load_command_tables);
     forge::install_hook!(base, u_player_quest_get_pouch_slot);
+    forge::install_hook!(base, u_player_quest_get_pouch_item_count);
     forge::install_hook!(base, u_player_quest_consume_pouch_item);
     forge::install_hook!(base, s_item_modify_item);
     forge::install_hook!(base, s_enemy_is_player_untargetable);
     forge::install_hook!(base, s_camera_set_target);
     forge::install_hook!(base, u_quest_camera_update);
     forge::install_hook!(base, s_hit_apply_hunter_hit);
+    forge::install_hook!(base, u_player_act_move);
     hud::install(base);
     box_menu::install(base);
 
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] initialized by zeph (sig={:#x}): MHF-Z Legend Rasta assistant hunter plugin active (solo quests + House/Prep Item Box menu)",
+        "[legend_rasta] v1.4 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta assistant hunter plugin active (solo quests + House/Prep Item Box menu)",
         _wm
     );
 }

@@ -19,7 +19,7 @@
         "chT": "吉内鲁长枪",
         "eng": "Gineru's Lance"
       },
-      "id": 252,
+      "id": 254,
       "levels": [
         {
           "affinity": 0,
@@ -283,7 +283,7 @@
         ]
       },
       "rarity": 9,
-      "sort_id": 252,
+      "sort_id": 254,
       "sound_material": 1,
       "sound_request": 34
     }

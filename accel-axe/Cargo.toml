@@ -21,5 +21,5 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(accel_axe_en)', 'cfg(accel
 [dependencies]
 libm = "0.2"
 mhgu-forge = "1.5.0"
-mhgu-sdk = { path = "../../crates/mhgu-sdk" }
-mhxr-sdk = { path = "../../crates/mhxr-sdk" }
+mhgu-sdk = { path = "d:/MHGU/_sdk/mhgu-mods/crates/mhgu-sdk" }
+mhxr-sdk = { path = "d:/MHGU/_sdk/mhgu-mods/crates/mhxr-sdk" }

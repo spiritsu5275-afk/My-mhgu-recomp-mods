@@ -4,6 +4,8 @@
 
 原作者为 B 站 **knivesphere**。本插件将《怪物猎人 探险》的爆速斧接入当前 GU 1.4 框架，包含霸玉动作，采用 V5 平衡。源码与转换工具按 [MIT 许可证](LICENSE) 使用，详见[致谢](CREDITS.md)。
 
+> **SDK 上游参考**：凡涉及 `0-mhgu-sdk`（`WeaponRegistry`、`StyleRegistry`、`HunterPartyV1`、控制器组与联机回放等），请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/` 与 `plugins/mhgu-sdk-runtime/docs/`）。
+
 ## 取得装备
 
 在商店或工房选择「爆速斧」，在扩展装备箱换装。六把斧均可购买或生产。购买价 300z，生产消耗 150z 和回复药 ×1，每级强化再消耗回复药 ×1 和对应费用。强化从工房首页「扩展装备强化」进入。

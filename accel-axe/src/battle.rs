@@ -308,7 +308,14 @@ fn with_raw_pad<R>(actor: u32, f: impl FnOnce(&mut RawPad) -> R) -> R {
 }
 
 /// True when GU's item bar, supply box / menu UI, cutscene, or forced interaction owns the buttons.
+/// NOTE: `input::commands_enabled(actor)` reads `PL_FLAGS & 1` (`isLocal`), which is ALWAYS `0` for
+/// `HunterPartyV1` `Role::Simulated` companion hunters (e.g. Taunie Li in Legend Rasta mod), and
+/// `item_selector_active` reads the human player's local UI state. Gate those checks to the local
+/// player only so simulated Accel Axe hunters execute their full combat moveset normally!
 unsafe fn gameplay_input_suppressed(actor: u32) -> bool {
+    if !crate::party::is_local_player(actor) {
+        return unsafe { action::forced(actor) };
+    }
     unsafe {
         !input::commands_enabled(actor)
             || action::forced(actor)
@@ -346,7 +353,8 @@ pub unsafe extern "C" fn input_filter(actor: u32, pad: &mut Buttons) {
     }
     let drawn = unsafe { action::weapon_drawn(actor) };
     let custom = axe_action(current);
-    let item_sel = unsafe { input::item_selector_owns_buttons(actor, pad) };
+    let item_sel = crate::party::is_local_player(actor)
+        && unsafe { input::item_selector_owns_buttons(actor, pad) };
     let forced = unsafe { action::forced(actor) };
     let raw = unsafe { Buttons::native(actor) };
     let raw_live = raw.held | raw.pressed | raw.released;
@@ -6329,7 +6337,7 @@ pub unsafe extern "C" fn update(actor: u32, input_ref: &Input) -> u32 {
         // Priority Item 22: Blown-Away Touchdown Ukemi (`group == 64`, excluding flinch/butt-sit 0..=3):
         // - `R+B` (Ukemi & Wakeup) -> Jet Jump (full height, 4F mobility)
         // - `R+A` OR tap `B` (Ukemi window `28..=48f`, pre-input allowed) -> Ukemi Back Avoid (`0.7x` distance, 4F mobility)
-        if !unsafe { input::item_selector_active(actor) } {
+        if !crate::party::is_local_player(actor) || !unsafe { input::item_selector_active(actor) } {
             let raw = unsafe { Buttons::native(actor) };
             let r_m = PadButton::R as u16;
             let a_m = PadButton::A as u16;
@@ -6675,7 +6683,7 @@ pub unsafe extern "C" fn update(actor: u32, input_ref: &Input) -> u32 {
         }
         if free && (!pad.suppressed || climb_resume_mode != 0) {
             if climb_resume_mode != 0
-                && !unsafe { input::item_selector_active(actor) }
+                && (!crate::party::is_local_player(actor) || !unsafe { input::item_selector_active(actor) })
                 && !pad.held(PadButton::Zl)
             {
                 b.preserve_dash_charge = b.dash_charge_active;
