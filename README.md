@@ -11,7 +11,7 @@ MHGU-Recomp（《怪物猎人 XX / GU》PC 重编译版）开源模组源码仓�
    - 下游开发指南：[legend-rasta/DEVELOPER_GUIDE.md](legend-rasta/DEVELOPER_GUIDE.md)
    - 玩家使用说明书：[legend-rasta/使用说明书.txt](legend-rasta/使用说明书.txt) / [legend-rasta/README_EN.txt](legend-rasta/README_EN.txt)
 
-2. **[accel-axe/](accel-axe/)** — **爆速斧 (`accel-axe` v1.1)**  
+2. **[accel-axe/](accel-axe/)** — **爆速斧 (`accel-axe` v1.3)**  
    将《怪物猎人：探险》(MHXR) 独占武器「爆速斧 (Accel Axe)」移植至 MHGU-Recomp，包含完整能量条、喷射冲刺、爆发斩、动作值与特效系统，支持 `0-mhgu-sdk` `HunterPartyV1` 协议。
    - 武器与开发文档：[accel-axe/README.md](accel-axe/README.md) / [accel-axe/docs/使用与操作指南.md](accel-axe/docs/使用与操作指南.md) / [accel-axe/docs/爆速斧动作值与能量循环表.md](accel-axe/docs/爆速斧动作值与能量循环表.md)
 
@@ -40,7 +40,7 @@ My-mhgu-recomp-mods/
 ├── LICENSE                         # CC BY-NC-SA 4.0 许可协议
 ├── README.md
 ├── legend-rasta/                   # 传奇赖狩人 v1.4（插件源码 + 资产导入工具 + 配置/JSON）
-├── accel-axe/                      # 爆速斧 v1.1（插件源码 + 动作值/指南 + 测试脚本）
+├── accel-axe/                      # 爆速斧 v1.3（插件源码 + 动作值/指南 + 测试脚本）
 ├── cyan-sharpness/
 │   ├── cyan-sharpness-mod/         # 空斩（青斩 Tier 7）主插件 + patch_kireaji.py
 │   └── smithy-cyan-fix-mod/        # 铁匠铺空斩条显示修复插件

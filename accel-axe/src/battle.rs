@@ -11,6 +11,7 @@ use crate::{
 use core::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU32, Ordering};
 use mhgu_sdk::{
     character::Character,
+    geometry::Angle,
     hunter::{self, ContactSound, Hunter},
     motion::MotionFrame,
     sync::Shared,
@@ -27,7 +28,122 @@ use mhgu_sdk::{
         },
     },
 };
-use mhxr_sdk::input::{STICK_DEADZONE, StickFlick};
+
+/// Local double-push detector with configurable window and explicit reset (self-contained so
+/// `accel-axe` builds cleanly against upstream `super-wzk/mhgu-mods` without custom SDK patches).
+const STICK_DEADZONE: i16 = 10;
+const PUSH_THRESHOLD: i16 = 52;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FlickPhase {
+    WaitNeutral,
+    ReadyFirst,
+    HoldingFirst,
+    WaitSecond,
+}
+
+#[derive(Clone, Copy)]
+struct StickFlick {
+    phase: FlickPhase,
+    first_dir: u16,
+    first_peak: i16,
+    elapsed_since_first: f32,
+}
+
+impl StickFlick {
+    const EMPTY: Self = Self {
+        phase: FlickPhase::ReadyFirst,
+        first_dir: 0,
+        first_peak: 0,
+        elapsed_since_first: 0.0,
+    };
+
+    fn reset(&mut self) {
+        self.phase = FlickPhase::WaitNeutral;
+        self.first_dir = 0;
+        self.first_peak = 0;
+        self.elapsed_since_first = 0.0;
+    }
+
+    fn update_with_window(
+        &mut self,
+        input: &Input,
+        raw_elapsed: f32,
+        window_frames: f32,
+    ) -> bool {
+        use FlickPhase::*;
+        let strength = input.stick_strength;
+        let angle = input.stick_angle;
+        let neutral = strength < STICK_DEADZONE;
+        let pushed = strength >= PUSH_THRESHOLD;
+
+        match self.phase {
+            WaitNeutral => {
+                if neutral {
+                    self.phase = ReadyFirst;
+                }
+                false
+            }
+            ReadyFirst => {
+                if pushed {
+                    self.phase = HoldingFirst;
+                    self.first_dir = angle;
+                    self.first_peak = strength;
+                    self.elapsed_since_first = 0.0;
+                }
+                false
+            }
+            HoldingFirst => {
+                self.elapsed_since_first += raw_elapsed;
+                if neutral {
+                    if self.elapsed_since_first <= window_frames {
+                        self.phase = WaitSecond;
+                    } else {
+                        self.phase = ReadyFirst;
+                    }
+                    return false;
+                }
+                let delta = angle.wrapping_sub(self.first_dir);
+                let same_dir = delta <= 0x2400 || delta >= 0xDC00;
+                if pushed {
+                    if !same_dir {
+                        self.first_dir = angle;
+                        self.first_peak = strength;
+                        self.elapsed_since_first = 0.0;
+                    } else if strength >= self.first_peak {
+                        self.first_peak = strength;
+                        self.first_dir = angle;
+                    }
+                }
+                if self.elapsed_since_first > window_frames {
+                    self.phase = WaitNeutral;
+                }
+                false
+            }
+            WaitSecond => {
+                self.elapsed_since_first += raw_elapsed;
+                if self.elapsed_since_first > window_frames {
+                    self.phase = if neutral { ReadyFirst } else { WaitNeutral };
+                    return false;
+                }
+                if pushed {
+                    let delta = angle.wrapping_sub(self.first_dir);
+                    let same_dir = delta <= 0x2400 || delta >= 0xDC00;
+                    if same_dir {
+                        self.reset();
+                        return true;
+                    } else {
+                        self.phase = HoldingFirst;
+                        self.first_dir = angle;
+                        self.first_peak = strength;
+                        self.elapsed_since_first = 0.0;
+                    }
+                }
+                false
+            }
+        }
+    }
+}
 
 // Action IDs (0..=29)
 pub const ACT_COMBO_1: u8 = 0; // 纵斩踏步斩 (1401)
@@ -120,10 +236,146 @@ fn back_avoid_lift(frame: f32) -> f32 {
     BACK_AVOID_LIFT[i] + (BACK_AVOID_LIFT[i + 1] - BACK_AVOID_LIFT[i]) * frac
 }
 
+#[inline]
+unsafe fn terrain_between_actor(actor: u32, start: [f32; 3], end: [f32; 3]) -> Option<[f32; 3]> {
+    let base = forge::mem::text_addr();
+    if actor == 0 || unsafe { *((base + 0x21270e0) as *const u32) } == 0 {
+        return None;
+    }
+    let s = [start[0], start[1], start[2], 0.0f32];
+    let e = [end[0], end[1], end[2], 0.0f32];
+    let mut point = [0.0f32; 4];
+    let area = unsafe { *((actor + 4180) as *const u8) };
+    let query: unsafe extern "C" fn(u32, *const f32, *const f32, u32, *mut f32, u32, u32, u32) -> u32 =
+        unsafe { core::mem::transmute((base + 0x49c0c) as usize) };
+    let hit = unsafe { query(actor, s.as_ptr(), e.as_ptr(), u32::from(area), point.as_mut_ptr(), 0, 0, 0) };
+    (hit == 1).then_some([point[0], point[1], point[2]])
+}
+
 /// Non-destructive GU ledge-drop probe (`0x2a8458`, same probe used by `movement::step_off_ledge`).
 /// Returns `true` when the hunter is on the ground directly at a drop-off edge facing outward!
 unsafe fn ledge_ahead(actor: u32) -> bool {
-    unsafe { movement::ledge_ahead(actor) }
+    if actor == 0 || unsafe { *((actor + 9477) as *const u8) } == 2 {
+        return false;
+    }
+    let probe: unsafe extern "C" fn(u32) -> u32 =
+        unsafe { core::mem::transmute((forge::mem::text_addr() + 0x2a8458) as usize) };
+    unsafe { probe(actor) == 1 }
+}
+
+unsafe fn drop_edge_ahead(actor: u32, lookahead: f32) -> bool {
+    if unsafe { ledge_ahead(actor) } {
+        return true;
+    }
+    if actor == 0 || unsafe { *((actor + 9477) as *const u8) } == 2 {
+        return false;
+    }
+    let [x, y, z] = unsafe { *((actor + 64) as *const [f32; 3]) };
+    let yaw = Angle::from_units(unsafe { *((actor + 4076) as *const u16) });
+    let (sin, cos) = yaw.sin_cos();
+    let fx = x + sin * lookahead;
+    let fz = z + cos * lookahead;
+    if unsafe { terrain_between_actor(actor, [x, y + 40.0, z], [fx, y + 40.0, fz]) }.is_some() {
+        return false;
+    }
+    let has_floor_ahead =
+        unsafe { terrain_between_actor(actor, [fx, y + 40.0, fz], [fx, y - 85.0, fz]) }.is_some();
+    !has_floor_ahead
+}
+
+struct BackAvoidStep {
+    landed: bool,
+    pos: [f32; 3],
+}
+
+unsafe fn step_back_avoid_airborne(
+    actor: u32,
+    prev_pos: [f32; 3],
+    delta_y: f32,
+    allow_land: bool,
+) -> BackAvoidStep {
+    if actor == 0 {
+        return BackAvoidStep {
+            landed: false,
+            pos: prev_pos,
+        };
+    }
+    let mut cur = unsafe { *((actor + 64) as *const [f32; 3]) };
+    let dx = cur[0] - prev_pos[0];
+    let dz = cur[2] - prev_pos[2];
+    let horiz = libm::hypotf(dx, dz);
+    if horiz > 0.05 {
+        let ux = dx / horiz;
+        let uz = dz / horiz;
+        let reach = horiz + 22.0;
+        let y_ref = cur[1].max(prev_pos[1]);
+        let hit_lo = unsafe {
+            terrain_between_actor(
+                actor,
+                [prev_pos[0], y_ref + 38.0, prev_pos[2]],
+                [prev_pos[0] + ux * reach, y_ref + 38.0, prev_pos[2] + uz * reach],
+            )
+        }
+        .is_some();
+        let hit_hi = unsafe {
+            terrain_between_actor(
+                actor,
+                [prev_pos[0], y_ref + 115.0, prev_pos[2]],
+                [prev_pos[0] + ux * reach, y_ref + 115.0, prev_pos[2] + uz * reach],
+            )
+        }
+        .is_some();
+        if hit_lo || hit_hi {
+            cur[0] = prev_pos[0];
+            cur[2] = prev_pos[2];
+        }
+    }
+
+    let mut next_y = cur[1] + delta_y;
+    if delta_y > 0.0 {
+        if let Some(ceil) = unsafe {
+            terrain_between_actor(
+                actor,
+                [cur[0], cur[1] + 120.0, cur[2]],
+                [cur[0], next_y + 125.0, cur[2]],
+            )
+        } {
+            next_y = next_y.min(ceil[1] - 125.0).max(cur[1]);
+        }
+    } else if allow_land {
+        if let Some(floor) = unsafe {
+            terrain_between_actor(
+                actor,
+                [cur[0], cur[1] + 38.0, cur[2]],
+                [cur[0], next_y - 4.0, cur[2]],
+            )
+        } {
+            let landed_pos = [cur[0], floor[1], cur[2]];
+            unsafe {
+                *((actor + 64) as *mut [f32; 3]) = landed_pos;
+                *((actor + 4096) as *mut [f32; 3]) = landed_pos;
+                *((actor + 4336) as *mut f32) = floor[1];
+                *((actor + 4112) as *mut [f32; 3]) = [0.; 3];
+                *((actor + 4128) as *mut [f32; 3]) = [0.; 3];
+            }
+            return BackAvoidStep {
+                landed: true,
+                pos: landed_pos,
+            };
+        }
+    }
+
+    let next_pos = [cur[0], next_y, cur[2]];
+    unsafe {
+        *((actor + 64) as *mut [f32; 3]) = next_pos;
+        *((actor + 4096) as *mut [f32; 3]) = next_pos;
+        *((actor + 4112) as *mut [f32; 3]) = [0.; 3];
+        *((actor + 4128) as *mut [f32; 3]) = [0.; 3];
+    }
+    BackAvoidStep {
+        landed: false,
+        pos: next_pos,
+    }
 }
 
 /// Unified wg15 weapon hatch & central 3-rod retraction gimmick slots
@@ -3644,7 +3896,7 @@ unsafe fn tick_custom(
     //   Hyper Armor, `0.7x/0.6x` height, `0.8x/0.7x` fall, `1.5x/1.7x` horiz, inheriting Dash Charge!).
     if !starting && jet_run(id) {
         let lookahead = if b.charged_dash { 66.0 } else { 48.0 };
-        if unsafe { movement::drop_edge_ahead(actor, lookahead) } {
+        if unsafe { drop_edge_ahead(actor, lookahead) } {
             unsafe { damp_ground_forward_travel(actor, 0.0, &mut b.prev_pos) };
             b.next_ledge_jump_mode = if b.charged_dash { 2 } else { 1 };
             b.next_charged_dash_bonus = if b.charged_dash { 15 } else { 0 };
@@ -5405,7 +5657,7 @@ unsafe fn tick_custom(
                     b.air_vel_y * dt
                 };
                 let step = unsafe {
-                    movement::step_back_avoid_airborne(actor, b.prev_pos, delta_y, frame >= 42.0)
+                    step_back_avoid_airborne(actor, b.prev_pos, delta_y, frame >= 42.0)
                 };
                 b.prev_pos = step.pos;
                 if step.landed {
