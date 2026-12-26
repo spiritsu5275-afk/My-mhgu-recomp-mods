@@ -1,6 +1,6 @@
 [package]
 name = "legend_rasta"
-version = "1.4.0"
+version = "2.0.0"
 edition = "2024"
 publish = false
 
@@ -9,4 +9,4 @@ crate-type = ["cdylib"]
 doctest = false
 
 [dependencies]
-mhgu-forge = "1.5.0"
+mhgu-forge = { version = "1.5.0", features = ["imgui"] }

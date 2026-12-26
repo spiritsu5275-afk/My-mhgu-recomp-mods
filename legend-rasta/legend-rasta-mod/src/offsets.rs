@@ -15,7 +15,10 @@ pub const OFF_PLAYER_MGR_PTR: u32 = 0x1885b58;
 pub const OFF_UPLAYER_QUEST_DTI: u32 = 0x1886bb8;
 pub const OFF_QUEST_MGR_PTR: u32 = 0x188ad90;
 pub const OFF_PAD_MGR_PTR: u32 = 0x188c670;
+pub const OFF_SESSION_MGR_PTR: u32 = 0x188ca48; // sSession* (0x3f8398 my_slot)
 pub const OFF_SETTINGS_PTR: u32 = 0x1897f78;
+pub const OFF_SOUND_MGR_PTR: u32 = 0x1896f5c; // sSound* (verified via GOT 0x1838be0 in 0x77110c)
+pub const OFF_KEYBOARD_MGR_PTR: u32 = 0x1899458; // sKeyboard* (verified via GOT 0x1838bd8 in 0x729070/0x6704d0)
 pub const OFF_MAIN_THREAD_PTR: u32 = 0x18a61c8;
 pub const OFF_RARCHIVE_DTI: u32 = 0x2124df0;
 pub const OFF_RESOURCE_MGR_PTR: u32 = 0x2126a64;
@@ -30,12 +33,23 @@ pub const OFF_UQUEST_CAMERA_VTABLE: u32 = 0x1730d0c; // uQuestCamera vtable
 pub const OFF_EQUIP_ITEM_INIT: u32 = 0x00daba4; // (item_ptr)
 pub const OFF_EQUIP_ITEM_COPY: u32 = 0x00dadf0; // (dest_item, src_item) -> u32 (hooked by 0-mhgu-sdk records::replace_part)
 pub const OFF_EQUIP_SET_BOX_IDX: u32 = 0x00e1018; // (cEquip+4, slot_idx, box_idx)
+pub const OFF_CEQUIP_SET_HUNTER_ART: u32 = 0x00e79b4; // (cEquip+4, slot_0_to_2, art_id)
+pub const OFF_CEQUIP_SET_HUNTER_ART_SP: u32 = 0x00e7a20; // (cEquip+4, slot_0_to_2, is_sp)
+pub const OFF_EQUIPBOX_GET_SELECTION: u32 = 0x0143894; // (sSaveData*, kind=0, slot) -> cEquipItem*
+pub const OFF_EQUIPBOX_IS_EQUIPPED: u32 = 0x0144590; // (sSaveData*, slot) -> u32 (hooked by 0-mhgu-sdk grid::equipped)
+pub const OFF_EQUIPBOX_EQUIP_ITEM: u32 = 0x0144768; // (sSaveData*, slot, refresh) -> u32
+pub const OFF_EQUIPBOX_CAN_EQUIP: u32 = 0x0144c04; // (sSaveData*, slot) -> u32 (hooked by 0-mhgu-sdk grid::can_equip)
+pub const OFF_EQUIPBOX_APPLY_SET: u32 = 0x0146560; // (sSaveData*, set_slot) -> u32
 pub const OFF_HUNTER_HIT: u32 = 0x0178b00; // (mgr, hit_raw, hunter, point, from, to) -> u32
 pub const OFF_NET_GET_PROC: u32 = 0x0227b3c; // (sNetwork, proc_id) -> ptr
+pub const OFF_NET_IS_IN_ROOM: u32 = 0x0227ba8; // (sNetwork) -> u32 (1 = in Hub/LDN room)
+pub const OFF_NET_MARK_EQUIP_DIRTY: u32 = 0x022e474; // (sNetwork) -> void ([sNet + 0x1625a] = 1)
 pub const OFF_GET_OTOMO_SLOT: u32 = 0x0258ffc; // (sOtomo, slot) -> otomo actor
 pub const OFF_CEQUIP_CTOR: u32 = 0x026e354; // (cEquip)
 pub const OFF_CEQUIP_INIT: u32 = 0x026e580; // (cEquip, mode)
 pub const OFF_CEQUIP_COPY: u32 = 0x026e600; // (dest, src)
+pub const OFF_CEQUIP_PREP_EQUIP: u32 = 0x026ea88; // (cEquip, mode) -> void
+pub const OFF_CEQUIP_EQUIP_FROM_BOX: u32 = 0x026eaa8; // (cEquip, box_idx, refresh) -> void
 pub const OFF_CEQUIP_IS_INCOMPATIBLE: u32 = 0x026ec84; // (cEquip, cEquipItem) -> u32 (1 = incompatible class/gender -> stripped by 0x26e964)
 pub const OFF_CEQUIP_SET_COLOR: u32 = 0x026f5b0; // (cEquip, slot_0_to_8, *const u32 rgba)
 pub const OFF_CEQUIP_RECALC: u32 = 0x026fc24; // (cEquip)
@@ -45,9 +59,15 @@ pub const OFF_SPAWN_PLAYER: u32 = 0x0275a68; // (sPlayer, slot, mode, cEquip) ->
 pub const OFF_GET_LOCAL_PLAYER: u32 = 0x0276278; // (sPlayer) -> actor
 pub const OFF_DESTROY_PLAYER: u32 = 0x0276700; // (sPlayer, slot)
 pub const OFF_GET_PLAYER: u32 = 0x0276748; // (sPlayer, slot) -> actor
+pub const OFF_GET_PREVIEW_PLAYER: u32 = 0x02772c4; // (sPlayer) -> preview uPlayer* in Item Box
 pub const OFF_GET_CAM_YAW: u32 = 0x027f4fc; // (actor) -> u16 yaw
+pub const OFF_SET_EYE_COLOR: u32 = 0x02873f0; // (actor, eye_color_0_to_15) -> void (verified at 0x71e658/0x71e75c)
 pub const OFF_GET_POUCH_ITEM_COUNT: u32 = 0x028802c; // (actor, item_id, flag) -> u32
-pub const OFF_REQUEST_LOAD_PART_MODEL: u32 = 0x02899fc; // (actor, part_slot, model_id) -> u32
+pub const OFF_GET_ITEM_COUNT: u32 = 0x028813c; // (actor, item_id) -> i32 (sItem::getItemCount wrapper)
+pub const OFF_REFRESH_HAIR_FACE_VIS: u32 = 0x02886e4; // (actor) -> void (in-place hair/face/makeup vis refresh, 0x71e1f8)
+pub const OFF_REQUEST_LOAD_PART_MODEL: u32 = 0x02899fc; // (actor, part_slot, model_id) -> u32 (in-place face/hair reload, 0x71d8b4)
+pub const OFF_APPLY_PART_COLORS: u32 = 0x0289ae0; // (actor) -> void (in-place skin/hair/makeup/innerwear/armor color sync, 0x71e200)
+pub const OFF_UPDATE_INNERWEAR: u32 = 0x0289fb0; // (actor) -> void (in-place innerwear reload, 0x71cf58)
 pub const OFF_LOAD_QUEST_RESOURCES: u32 = 0x029a498; // (actor) -> void (vtable +0x148)
 pub const OFF_LOAD_CMD_TABLES: u32 = 0x029b514; // (actor) -> void (vtable +0x154)
 pub const OFF_MODIFY_HEALTH: u32 = 0x02a451c; // (actor, delta_i32, flags_u32) -> u32
@@ -57,6 +77,14 @@ pub const OFF_UPLAYER_ACT_MOVE: u32 = 0x02e5810; // (actor) -> u32 (sheathed wal
 pub const OFF_SET_CMD_TABLE: u32 = 0x02e9b7c; // (actor, cmd_id, flags) -> void
 pub const OFF_UPDATE_SELECTED_BULLET: u32 = 0x02fec70; // (actor) -> void (syncs bowgun bullet/clip)
 pub const OFF_NET_GET_MY_SLOT: u32 = 0x03f8398; // (sNetwork) -> slot u32
+pub const OFF_SOUND_CALC_CATEGORY: u32 = 0x04edefc; // (sSound*, req*, base_id) -> i32 (adds +100 for remote)
+pub const OFF_SOUND_VOICE_BEGIN: u32 = 0x04ee444; // (sSound*) -> void (init Hunter voice preview mode=0)
+pub const OFF_SOUND_VOICE_TICK: u32 = 0x04ee55c; // (sSound*, voice_1_to_20, gender_0_or_1) -> void (async load & play)
+pub const OFF_SOUND_VOICE_END: u32 = 0x04ee810; // (sSound*) -> void (release preview archive & stop voice)
+pub const OFF_SOUND_VOICE_PLAY: u32 = 0x04ee8ac; // (sSound*, clip_0_to_6) -> void (arm voice sample playback)
+pub const OFF_SOUND_REQ_PLAYER_2D: u32 = 0x04ef6e4; // (sSound*, bank, se_id, actor, ...) -> 2D local-only player sound
+pub const OFF_SOUND_REQ_PLAYER_3D: u32 = 0x04ef7a4; // (sSound*, bank, se_id, actor, ...) -> 3D player sound
+pub const OFF_SOUND_REQ_PLAYER_BONE_3D: u32 = 0x04ef880; // (sSound*, bank, se_id, actor, ...) -> 3D bone player sound
 pub const OFF_RESOURCE_RELEASE: u32 = 0x0887660; // (rResource)
 pub const OFF_GET_CURRENT_THREAD: u32 = 0x13effd4; // () -> thread ptr
 
@@ -84,7 +112,17 @@ pub const OFF_UI_INFO_CLOSE: u32 = 0x064c600; // (info_panel)
 pub const OFF_UI_GET_CHILD: u32 = 0x065cb3c; // (owner, idx) -> panel
 pub const OFF_UI_INFO_PANEL: u32 = 0x065efd0; // () -> info_panel
 pub const OFF_UI_INFO_OPEN: u32 = 0x065f190; // (mode, cstr, 0, 0, 0) -> ok
+pub const OFF_UI_HIDE_GUIDE_BAR: u32 = 0x065f480; // (i32 = -1) hides bottom guide bar before opening sKeyboard
 pub const OFF_GET_PRIMARY_R_BTN: u32 = 0x065f93c; // () -> u32 (BTN_R or BTN_ZR per Control Type)
+pub const OFF_ITEMBOX_OPEN_MANAGE_EQUIP: u32 = 0x0714b20; // (uUIItemBox*) -> opens native Manage Equipment screen
+
+// Native system software keyboard (`sKeyboard` -> `nn::swkbd::ShowKeyboard`, verified from uUIItemBox 0x729050 & 0x72d5e8)
+pub const OFF_KBD_CLOSE: u32 = 0x055c5f4; // (sKeyboard*) -> closes keyboard & restores guide bar
+pub const OFF_KBD_INIT: u32 = 0x055f1bc; // (sKeyboard*) -> registers keyboard unit 67
+pub const OFF_KBD_OPEN: u32 = 0x055f760; // (sKeyboard*, initial_utf8_cstr, mode=0) -> opens nn::swkbd
+pub const SKBD_BUSY_FLAG: u32 = 0x200; // u8 (1 = active/running)
+pub const SKBD_STATUS: u32 = 0x201; // u8 (1 = cancelled, 2|3 = confirmed)
+pub const SKBD_UTF8_RESULT: u32 = 0x202; // [u8; ...] null-terminated UTF-8 result string
 
 // Quest Party HUD (left-side HP bars + overhead head names) verified against GU 1.4
 pub const OFF_HUD_HEADNAME_RESET: u32 = 0x0614008; // (headname_widget)
@@ -117,6 +155,7 @@ pub const UI_BTN_B: u32 = 0x4000;
 // sPlayer
 pub const SPLAYER_PLAYERS_ARR: u32 = 0x1c; // [u32; 4]
 pub const SPLAYER_QUEST_EQUIP_ARR: u32 = 0x5dc; // [cEquip; 4], stride 1376
+pub const SPLAYER_ROOM_EQUIP_ARR: u32 = 7004; // [cEquip; 4] (0x1b5c), Gathering Hub room records, stride 1376
 pub const CEQUIP_STRIDE: u32 = 1376;
 
 // cEquip (1376 bytes)
@@ -132,6 +171,7 @@ pub const CEQUIP_STYLE: u32 = 0x4d9; // u8 (0=Guild..5=Alchemy)
 pub const CEQUIP_MAKEUP: u32 = 0x4da; // u8 (part_slot 5 model id, verified at 0x2765e0)
 pub const CEQUIP_CLOTHING: u32 = 0x4db; // u8 (part_slot 6 model id, verified at 0x2765e4)
 pub const CEQUIP_HAIR: u32 = 0x4dc; // u8 (features/makeup id, verified at 0x26f380)
+pub const CEQUIP_COLORS_BASE: u32 = 0x4e0; // [u32; 9] (0..4 armor pigments, 5..8 skin/hair/features/clothing)
 pub const CEQUIP_VALID_FLAGS: u32 = 0x504; // u16 (bit 3 = valid)
 pub const CEQUIP_ACTOR_BACKREF: u32 = 1292; // u32 (0x50c)
 pub const CEQUIP_HUNTER_NAME: u32 = 0x514; // [u8; 32], Hunter name (left HUD & overhead nameplate)
@@ -155,6 +195,7 @@ pub const PL_ACCEL_Y: u32 = 0x1024; // f32
 pub const PL_ACCEL_Z: u32 = 0x1028; // f32
 pub const PL_SLOT_INDEX: u32 = 0x1051; // u8 (0..3)
 pub const PL_AREA: u32 = 0x1054; // u8
+pub const PL_ENV_FLAGS: u32 = 0x1068; // u32 (bit 5 = 0x20 bans move/atk cmds in 0x2a7e18 & SDK input.rs; bit 13 = 0x2000 triggers 0x29bd54 area-exit freeze!)
 pub const PL_FLOOR_Y: u32 = 0x10f0; // f32 (4336, cached floor height)
 pub const PL_EQUIP_PTR: u32 = 0x13c4; // u32 (cEquip*)
 pub const PL_SPAWN_MODE: u32 = 0x13c8; // u32 (0=quest)
@@ -165,19 +206,36 @@ pub const PL_MAX_HEALTH: u32 = 0x13d8; // i16
 pub const PL_RED_HEALTH: u32 = 0x13da; // i16
 pub const PL_INPUT_LOCK_TIMER: u32 = 0x1464; // f32 (>0 blocks pollInput)
 pub const PL_ACTION_LOCK: u32 = 0x1470; // u32 (!=0 freezes 0x29b8e8 & pollInput)
+pub const PL_ARTS_REQ: u32 = 0x143c; // u32 (5180: low 3 bits trigger Hunter Arts I/II/III)
 pub const PL_TARGET_YAW: u32 = 0x14a0; // u16
+pub const PL_DIRTY_PARTS_MASK: u32 = 0x2480; // u32 (9344: bits 0..5 schedule live part reload in 0x2861f0)
 pub const PL_ACTIVE_CMD_TBL: u32 = 0x24a8; // rPlCmdTbl* active command table (checked by 0x2e9d54)
+pub const PL_CMD_LOCK_TIMER: u32 = 0x24e0; // f32 (> 0.0 skips 0x2e9d54 command evaluator completely!)
 pub const PL_COMMON_CMD_TBL: u32 = 0x24ec; // rPlCmdTbl* common style command table (0x29b514)
 pub const PL_WEAPON_CMD_TBL: u32 = 0x24f0; // rPlCmdTbl* weapon+style command table (0x29b514)
 pub const PL_ACTION_GROUP: u32 = 0x2506; // u16
 pub const PL_ACTION_SLOT: u32 = 0x250a; // u16
+pub const PL_ACT_FLAGS_LO: u32 = 0x2510; // u32 (0x28321c/0x283238 action state flags lo)
+pub const PL_ACT_FLAGS_HI: u32 = 0x2514; // u32 (bit 10 / 0x400 set by 0x29bd54 skips 0x2e9d54 & act (1,0)!)
+pub const PL_ITEM_USE_ID: u32 = 0x2520; // u16 (active item ID in item-use action)
 pub const PL_SHELL_COM_ARC: u32 = 0x2638; // rArchive* (arc\shell\pl\com)
 pub const PL_SHELL_WPN_ARC: u32 = 0x263c; // rArchive* (arc\shell\pl\wXX)
 pub const PL_WEAPON_DRAWN: u32 = 0x2749; // u8 (bit 0 = drawn, bit 6 / 0x40 = airborne)
 pub const PL_AIRBORNE_BIT: u8 = 0x40;
+pub const PL_ART_QUEUED: u32 = 0x2754; // u32 (0..2 queued Hunter Art slot, 3 = none)
+pub const PL_ART_GAUGE_CUR: u32 = 0x2758; // [i16; 3] current Hunter Art gauge
+pub const PL_ART_GAUGE_MAX: u32 = 0x275e; // [i16; 3] max Hunter Art gauge (ready iff cur >= max > 0)
 pub const PL_SHARPNESS: u32 = 0x2774; // i32
 pub const PL_SHARPNESS_MAX: u32 = 0x2778; // i32
+pub const PL_RESTRICT_CMD_TIMER: u32 = 0x28a0; // f32 (> 0.0 strips walk/run/atk/draw in 0x2a7df0 & SDK input.rs!)
+pub const PL_MOUNT_PULL_FLAG: u32 = 0x296c; // u8 (!= 0 overrides PL_POS to monster in 0x29c090)
 pub const PL_EVADE_INVULN: u32 = 0x2b40; // f32
+pub const PL_ITEM_POUCH_SLOT: u32 = 0x3298; // u16 (selected regular item-bar pouch slot 0..23)
+
+// Real MHGU 1.4 healing powder item IDs (verified from resident_chS.arc itemData_chS)
+pub const ITEM_LIFEPOWDER: u16 = 0x001f; // 31 = 生命粉尘 (+50 HP)
+pub const ITEM_DUST_OF_LIFE: u16 = 0x0020; // 32 = 大生命粉尘 (+80 HP)
+pub const VFX_HEAL_SPARKLE: u32 = 11; // vtable[0x5c0](actor, 11) green healing sparkles VFX
 
 // uQuestCamera target actor fields (verified at 0x229ec & 0x21a90)
 pub const CAM_ALT_TARGET_ACTOR: u32 = 0x498; // u32 (1176)
@@ -216,6 +274,7 @@ pub const BTN_B: u32 = 0x0080;
 pub const BTN_A: u32 = 0x0100;
 pub const BTN_ZL: u32 = 0x0200;
 pub const BTN_ZR: u32 = 0x0800;
+pub const BTN_SPECIAL: u32 = 0x4000; // Special Attack / Kick / Hagyoku special
 
 // sEnemy roster & uEnemy
 pub const ENEMY_ROSTER_ARR: u32 = 28; // [u32; 10]

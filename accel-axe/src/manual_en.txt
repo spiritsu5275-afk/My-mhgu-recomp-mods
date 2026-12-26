@@ -1,40 +1,39 @@
 [Draw Attacks (Pre-input OK during item recovery)]
-{X}	Unsheathe in place
+{X}	Unsheathe in place (requires >=0.5s neutral stick, lowest priority)
 {ANALOG}+{X}	Draw Overhead Slash
-{X}+{A}	Draw Burst Combo (A1, 15 Fuel)
+{X}+{A}	Draw Burst Combo (A1, 20 Fuel)
 {R}+{X}	Draw Lunge Slash
 {R}+{X}+{A}	Draw Jet Dash (priority over X)
 Hold {R}+{X}+{A}	Draw Charged Jet Dash (highest priority)
 
 [Basic Combos & Hold A -> A1]
-{X}->{X}->{X}	3-Hit Slash (X2+{A}->A1; X3+{X}->X1; Hold {X}->1.2x Charge)
-{A}->{A}	Burst Combo (15 Fuel) -> Rising Slash (Hold {A} auto-chains)
+{X}->{X}->{X}	3-Hit Slash (1.25x base MV, +25/15/40 Fuel; Hold {X}->1.2x Charge)
+{A}->{A}	Burst Combo (20F, +10F/+15A) -> Rising Slash (15F, +10F/+10A, 1.2x base MV)
 {A}->{X}->{X}	Burst Combo Pivot Sweep -> Heavy Slam
 {X} after Rising Slash	1.2x Speed Heavy Slam
 After X3/Roll/Burst/Spin/Back Avoid	Tap {A}->A2, Hold {A} (priority)->A1
-Neutral/Combo {X}+{A}	Linked Spinning Combo (0.5x dist, 0.8x MV, 28/32/36f i-frames)
+Neutral/Combo {X}+{A}	Linked Spinning Combo (28/32/36f i-frames -> 0.8x armor, crosses ledges)
 {R}+{X} / {R}+{Y}	Ground Dash Slash (same reach as Air Dash Slash, ledge-safe)
 
 [Jet Dash, Dash Charge & Aerial Carry-Over]
-Double-flick {ANALOG}	Jet Dash (Tap {R} 2F Pivot, Hold {R} 4F Charged Pivot; 18/23/28f i-frames)
+Double-flick {ANALOG}	Jet Dash (Tap {R} 2F Pivot, Hold {R} 4F Charged Pivot; DC cancels recovery only)
 Hold {R} + double-flick {ANALOG}	Charged Dash (120% speed, +15% Attack live on status panel)
-Tap {R} during Charged Dash	Dash Slash -> 1.6x (1.8x Focus) Auto-Charge
-{X} / {X}+{A} during Dash	Dash Slash / Spinning Combo (Lv0-1: 36/40/45f, Lv2+: 45/48/51f i-frames)
-Hold {A} during Dash	Dash Charge (5/7 Fuel/s, max 15; L1 lock-on safe; kept on Pivot/Jump)
-Release {A} / Press {X}	Blue A2 (1.5/2/4x MV, high KO, Lv2 0.4x/Lv3 0.2x armor) / Blue Spin (up to 2x)
-{R}+{B} during Dash Charge	Jet Jump auto-charges hands-free; boosts next Air X/Air Dash/Air A (1.2/1.35/1.8x)
-Dashing on Ledges	Climb keeps charge + free 30deg {R}/Hold {R} Pivot; Drop auto-triggers 0.2x armor Jet Jump
+Tap {R} during Charged Dash	Dash Slash (+20F) -> 1.6x Auto-Charge (Focus 1.2x on charge phase only)
+{X} / {X}+{A} during Dash	Dash Slash / Spinning Combo (Lv0-1: 28/32/36f->0.7x armor; Lv2+: 36/42/48f->0.5x)
+Hold {A} during Dash	Dash Charge (5/7F/s max 15; pre-input release/X during Pivot auto-fires at end)
+Release {A} / Press {X}	Royal-Blue A2 (1.5/2.4/3.5x, Lv3 Hit2 heavy stop) / Spin (1.3/1.6/2.4x, Lv3 final stop)
+{R}+{B} during Dash Charge	Jet Jump auto-charges; buffs ALL air attacks until landing (1.1/1.25/1.4x)
+Dashing on Ledges	Climb keeps charge + free 30deg {R}/Hold {R} Pivot; Drop triggers 0.2x armor Jet Jump
 
 [Back Avoid, Ukemi & Aerial Combat]
-{ANALOG}+{R}+{A}	Directional Back Avoid (36/40/45f i-frames, true 1:1 Y-arc collision)
-{ANALOG}+{R}+{B}	Jet Jump (24/28/36f i-frames, Full Accel 4-tier height 1.02-1.2x)
+{ANALOG}+{R}+{A}	Directional Back Avoid (36/40/44f i-frames, true 1:1 Y-arc collision)
+{ANALOG}+{R}+{B}	Jet Jump (24/28/36f i-frames, FA height 1.02-1.2x, pauses Accel decay)
 Knockback/Wind/Tremor Ukemi	{R}+{A} or {B}->0.7x Back Avoid, {R}+{B}->Full Jet Jump
-Mid-air {X} / {A} / {R}+{X}	Air Slash / Burst Fall Spin / Air Dash Slash (inherits Dash Charge)
+Mid-air {X} / {A} / {R}+{X}	Air Slash (any air/sheathed, 45/60/75/90 mount, free-state mount) / Fall Spin / Air Dash
 
 [Burst Charge, Special Charge & Full Accel]
 Top Gauge (Fuel)	Restored by X hits; Attack Loan triggers 15s Overheat (clears at >=30 Fuel)
-Bottom Gauge (Accel)	White 0-40 / Yellow 40-70 / Orange 70-90 / Red 90-100; FA gives 1.5x Accel gain
-Neutral/Roll {ZL}+{ZR}	Special Charge (0 Fuel, ignores Overheat; Fuel +5/10/15 & Accel -3.2/8/12; hold {Y} to reverse)
-Hold {Y} Fuel Low	Accel gain stops at 0 Fuel; releasing under 30 Fuel fires Burst via Overheat Loan
-Tap {R} or {ZR} at Full Charge	Unleash Spinning Burst (0.2x armor; activates Full Accel for free if gauge is full)
-Special Atk at Max Accel / FA	Toggle Full Accel in neutral (manual off keeps Accel gauge; +5% to +25% Attack)
+Bottom Gauge (Accel)	Non-FA 1.65/s (10s refreshable pause); FA 2s non-refreshable pause on gain
+Neutral/Roll {ZL}+{ZR}	Special Charge (0F, ignores Overheat/Focus; {X}->seamless X3@0.4s; Hold {Y} reverses)
+Tap {R} or {ZR} at Full Charge	Spinning Burst (0.5x startup armor -> 360deg innate Guard Up zero-stamina guard)
+Special Atk at Max Accel / FA	Toggle Full Accel (+5-25% Atk, +2-10% Spd, +2-20% Jump, 1.65-6.6/s decay)

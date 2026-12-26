@@ -31,11 +31,14 @@ static AUTHOR_WATERMARK_OBF: [u8; 30] = [
 mod ai;
 mod box_menu;
 mod config;
+mod custom;
 mod equip;
 mod hud;
+mod imgui_ui;
 mod offsets;
 mod party;
 mod presets;
+mod styles;
 
 use core::cell::UnsafeCell;
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering};
@@ -160,6 +163,8 @@ impl RastaManager {
     unsafe fn on_local_player_tick(&mut self, base: u32, splayer: u32, local_actor: u32) {
         // Detect transition into a brand-new quest actor.
         if self.quest_local_actor != local_actor {
+            // Ensure any Village/House/Hub Live 3D Preview is restored before quest load!
+            unsafe { custom::ensure_player_restored(base) };
             unsafe { self.reset_quest(base) };
             let (cfg, from_file) = unsafe { config::load_config(base) };
             self.cfg = cfg;
@@ -245,9 +250,16 @@ impl RastaManager {
                     if !lo.enabled {
                         continue;
                     }
+                    let mut wt = lo.weapon_type;
+                    if lo.is_custom_rasta {
+                        let prof = unsafe { custom::get_profile(base) };
+                        if prof.has_equip_snapshot != 0 {
+                            wt = prof.weapon_type;
+                        }
+                    }
                     match unsafe {
                         self.archives
-                            .preload_weapon_archives(base, lo.weapon_type, lo.style)
+                            .preload_weapon_archives(base, wt, lo.style)
                     } {
                         ArchiveStatus::Pending => {
                             all_ready = false;
@@ -285,7 +297,7 @@ impl RastaManager {
                     let idx = self.next_spawn_idx;
                     self.next_spawn_idx += 1;
 
-                    let lo = self.cfg.slots[idx];
+                    let mut lo = self.cfg.slots[idx];
                     if !lo.enabled {
                         continue;
                     }
@@ -296,7 +308,7 @@ impl RastaManager {
                             splayer,
                             local_actor,
                             slot,
-                            &lo,
+                            &mut lo,
                             &self.cfg,
                         )
                     };
@@ -374,6 +386,39 @@ struct VirtualPouchSlot {
 static VIRTUAL_BOWGUN_POUCH: SyncCell<[VirtualPouchSlot; 4]> = SyncCell::new([
     VirtualPouchSlot { item_id: ITEM_NORMAL_S_LV2, count: 99 }; 4
 ]);
+
+/// Private per-slot virtual item pouch entry for real MHGU Lifepowder (`0x1f`) and
+/// Dust of Life (`0x20`) usage (`flag == 2`), giving authentic animations, sparkling dust
+/// clouds, SFX, and zero consumption of the human player's real item pouch.
+static VIRTUAL_ITEM_POUCH: SyncCell<[VirtualPouchSlot; 4]> = SyncCell::new([
+    VirtualPouchSlot { item_id: ITEM_LIFEPOWDER, count: 3 }; 4
+]);
+
+#[inline]
+unsafe fn active_rasta_support_item(actor: u32) -> u16 {
+    if actor == 0 || !HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) {
+        return 0;
+    }
+    let mgr = unsafe { MANAGER.get_mut() };
+    mgr.find_brain_index(actor)
+        .map_or(0, |idx| mgr.brains[idx].support_item_id)
+}
+
+#[inline]
+unsafe fn play_heal_sparkle_vfx(actor: u32) {
+    if actor == 0 {
+        return;
+    }
+    let vtbl = unsafe { read_u32(actor) };
+    if vtbl != 0 {
+        let fn_addr = unsafe { read_u32(vtbl + 0x5c0) };
+        if fn_addr != 0 {
+            let vfx_fn: unsafe extern "C" fn(u32, u32) =
+                unsafe { core::mem::transmute(fn_addr as usize) };
+            unsafe { vfx_fn(actor, VFX_HEAL_SPARKLE) };
+        }
+    }
+}
 
 #[inline]
 unsafe fn actor_is_bowgun(actor: u32) -> bool {
@@ -473,6 +518,7 @@ pub unsafe extern "C" fn rasta_party_poll(member: &party::Member, sample: &mut p
     sample.held = (brain.pad.held & 0xffff) as u16;
     sample.yaw = brain.world_yaw;
     sample.strength = core::cmp::min(brain.pad.stick_strength, 128) as u16;
+    sample.arts = brain.pending_arts & 7;
     if brain.has_target_aim {
         sample.aim_at(brain.target_aim);
     }
@@ -626,7 +672,9 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                         is_sdk_ext
                     );
                 }
-                let mode = if is_sdk_ext {
+                let using_sheathed_item = mgr.brains[idx].support_item_id != 0
+                    && unsafe { (read_u8(actor + PL_WEAPON_DRAWN) & 1) == 0 };
+                let mode = if is_sdk_ext && !using_sheathed_item {
                     RastaTickMode::ActiveSdkSimulated
                 } else {
                     RastaTickMode::ActiveAi
@@ -648,19 +696,37 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
     }
 
     if tick_mode == RastaTickMode::ActiveSdkSimulated {
-        // Apply any deferred Lifepowder heal on the local player outside the MANAGER borrow.
+        // Apply any deferred Lifepowder / Dust of Life heal + native green sparkle VFX on local player.
         if heal_local_amount > 0 && heal_local_target != 0 {
             let modify_health_fn: unsafe extern "C" fn(u32, i32, u32) -> u32 =
                 unsafe { core::mem::transmute((base + OFF_MODIFY_HEALTH) as usize) };
-            unsafe { modify_health_fn(heal_local_target, heal_local_amount, 0) };
+            unsafe {
+                modify_health_fn(heal_local_target, heal_local_amount, 0);
+                play_heal_sparkle_vfx(heal_local_target);
+            }
         }
 
-        // Keep simulated Rastas free of intro/action locks and ensure Standing Idle command
-        // table (#1000) is bound if still null (`mhgu-sdk`'s `0x27bcd0` hook grants command
-        // loading/dispatch to `Role::Simulated` without ever setting `PL_FLAGS |= 1`).
+        // Keep simulated Rastas free of intro/action/area-exit/command-ban locks and ensure Standing
+        // Idle command table (#1000) is bound if still null (`mhgu-sdk`'s `0x27bcd0` hook grants
+        // command loading/dispatch to `Role::Simulated` without ever setting `PL_FLAGS |= 1`).
         unsafe {
             write_u32(actor + PL_ACTION_LOCK, 0);
             write_f32(actor + PL_INPUT_LOCK_TIMER, 0.0);
+            let env = read_u32(actor + PL_ENV_FLAGS);
+            if (env & 0x0000_2020) != 0 {
+                write_u32(actor + PL_ENV_FLAGS, env & !0x0000_2020);
+            }
+            let act_hi = read_u32(actor + PL_ACT_FLAGS_HI);
+            if (act_hi & 0x0000_0400) != 0 {
+                write_u32(actor + PL_ACT_FLAGS_HI, act_hi & !0x0000_0400);
+            }
+            if read_f32(actor + PL_RESTRICT_CMD_TIMER) > 0.0 {
+                write_f32(actor + PL_RESTRICT_CMD_TIMER, 0.0);
+            }
+            let cmd_lock = read_f32(actor + PL_CMD_LOCK_TIMER);
+            if !cmd_lock.is_finite() || cmd_lock > 20.0 {
+                write_f32(actor + PL_CMD_LOCK_TIMER, 0.0);
+            }
             if read_u32(actor + PL_COMMON_CMD_TBL) == 0 || read_u32(actor + PL_WEAPON_CMD_TBL) == 0 {
                 let load_cmds: unsafe extern "C" fn(u32) =
                     core::mem::transmute((base + OFF_LOAD_CMD_TABLES) as usize);
@@ -684,17 +750,35 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
     }
 
     if tick_mode == RastaTickMode::ActiveAi {
-        // Apply any deferred Lifepowder heal on the local player outside the MANAGER borrow.
+        // Apply any deferred Lifepowder / Dust of Life heal + native green sparkle VFX on local player.
         if heal_local_amount > 0 && heal_local_target != 0 {
             let modify_health_fn: unsafe extern "C" fn(u32, i32, u32) -> u32 =
                 unsafe { core::mem::transmute((base + OFF_MODIFY_HEALTH) as usize) };
-            unsafe { modify_health_fn(heal_local_target, heal_local_amount, 0) };
+            unsafe {
+                modify_health_fn(heal_local_target, heal_local_amount, 0);
+                play_heal_sparkle_vfx(heal_local_target);
+            }
         }
 
-        // Ensure intro/action lock never freezes our AI Rasta during its active tick.
+        // Ensure intro/action/area-exit/command-ban locks never freeze our AI Rasta during its active tick.
         unsafe {
             write_u32(actor + PL_ACTION_LOCK, 0);
             write_f32(actor + PL_INPUT_LOCK_TIMER, 0.0);
+            let env = read_u32(actor + PL_ENV_FLAGS);
+            if (env & 0x0000_2020) != 0 {
+                write_u32(actor + PL_ENV_FLAGS, env & !0x0000_2020);
+            }
+            let act_hi = read_u32(actor + PL_ACT_FLAGS_HI);
+            if (act_hi & 0x0000_0400) != 0 {
+                write_u32(actor + PL_ACT_FLAGS_HI, act_hi & !0x0000_0400);
+            }
+            if read_f32(actor + PL_RESTRICT_CMD_TIMER) > 0.0 {
+                write_f32(actor + PL_RESTRICT_CMD_TIMER, 0.0);
+            }
+            let cmd_lock = read_f32(actor + PL_CMD_LOCK_TIMER);
+            if !cmd_lock.is_finite() || cmd_lock > 20.0 {
+                write_f32(actor + PL_CMD_LOCK_TIMER, 0.0);
+            }
         }
 
         // Scoped `isLocal`: set bit 0 strictly for the duration of `original!(actor)`.
@@ -777,7 +861,7 @@ unsafe fn u_player_quest_poll_input(actor: u32) -> u32 {
         return original!(actor);
     }
 
-    let pad: VirtualPad = {
+    let (pad, pending_arts): (VirtualPad, u32) = {
         let mgr = unsafe { MANAGER.get_mut() };
         match mgr.find_brain_index(actor) {
             Some(idx) => {
@@ -834,7 +918,7 @@ unsafe fn u_player_quest_poll_input(actor: u32) -> u32 {
                         pz
                     );
                 }
-                mgr.brains[idx].pad
+                (mgr.brains[idx].pad, mgr.brains[idx].pending_arts & 7)
             }
             None => return original!(actor),
         }
@@ -861,6 +945,11 @@ unsafe fn u_player_quest_poll_input(actor: u32) -> u32 {
     }
 
     let ret = original!(actor);
+
+    // Apply Hunter Art trigger request (`PL_ARTS_REQ`) for standalone non-SDK Rastas as well.
+    if pending_arts != 0 {
+        unsafe { write_u32(actor + PL_ARTS_REQ, pending_arts) };
+    }
 
     // Restore real human controller state immediately.
     unsafe {
@@ -1084,40 +1173,77 @@ unsafe fn u_player_quest_load_command_tables(actor: u32) {
 }
 
 /// 10. `uPlayerQuest::getPouchSlotPtr` (`0x287fec`):
-///     Redirects Bowgun Rasta ammo pouch lookups to their own private virtual pouch (`slot 0`)
-///     so LBG/HBG Rastas have full reserve ammo even when the human player is a Blademaster,
-///     and never read or modify the human player's real item pouch.
+///     - `flag == 0`: Redirects Bowgun Rasta ammo pouch lookups to their private virtual ammo pouch.
+///     - `flag == 2`: Supplies real `ITEM_LIFEPOWDER` (`0x1f`) / `ITEM_DUST_OF_LIFE` (`0x20`)
+///       during `AiState::Support` so Rastas execute the authentic MHGU item-use animation & VFX!
 #[forge::hook(offset = 0x287fec)]
 unsafe fn u_player_quest_get_pouch_slot(actor: u32, slot: u32, flag: u32) -> u32 {
     let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
-    if active != 0 && active == actor && unsafe { actor_is_bowgun(actor) } {
-        if slot == 0 {
-            let slot_idx = (unsafe { read_u8(actor + PL_SLOT_INDEX) } as usize).min(3);
-            let vp = unsafe { VIRTUAL_BOWGUN_POUCH.get_mut() };
-            vp[slot_idx].count = 99;
-            return (&mut vp[slot_idx] as *mut VirtualPouchSlot) as u32;
+    if active != 0 && active == actor {
+        if flag == 2 {
+            let item_id = unsafe { active_rasta_support_item(actor) };
+            if item_id != 0 {
+                if slot == 0 {
+                    let slot_idx = (unsafe { read_u8(actor + PL_SLOT_INDEX) } as usize).min(3);
+                    let vp = unsafe { VIRTUAL_ITEM_POUCH.get_mut() };
+                    vp[slot_idx] = VirtualPouchSlot { item_id, count: 3 };
+                    return (&mut vp[slot_idx] as *mut VirtualPouchSlot) as u32;
+                }
+                return 0;
+            }
         }
-        return 0;
+        if flag == 0 && unsafe { actor_is_bowgun(actor) } {
+            if slot == 0 {
+                let slot_idx = (unsafe { read_u8(actor + PL_SLOT_INDEX) } as usize).min(3);
+                let vp = unsafe { VIRTUAL_BOWGUN_POUCH.get_mut() };
+                vp[slot_idx].count = 99;
+                return (&mut vp[slot_idx] as *mut VirtualPouchSlot) as u32;
+            }
+            return 0;
+        }
     }
     original!(actor, slot, flag)
 }
 
 /// 10b. `uPlayerQuest::getPouchItemCount` (`0x28802c`):
-///      Returns virtual reserve count (99) for Bowgun Rasta Normal S Lv1/Lv2 ammo queries so
-///      reload & shot availability checks never return 0 when the host is a Blademaster.
+///      Returns virtual counts for Bowgun Rasta ammo (`flag == 0`) and Lifepowder/Dust of Life
+///      (`flag == 2`) without ever reading or depleting the human player's pouch.
 #[forge::hook(offset = 0x28802c)]
 unsafe fn u_player_quest_get_pouch_item_count(actor: u32, item_id: u32, flag: u32) -> u32 {
     let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
-    if active != 0 && active == actor && unsafe { actor_is_bowgun(actor) } {
-        let slot_idx = (unsafe { read_u8(actor + PL_SLOT_INDEX) } as usize).min(3);
-        let vp = unsafe { VIRTUAL_BOWGUN_POUCH.get_mut() };
-        let id = item_id as u16;
-        if id == vp[slot_idx].item_id || id == ITEM_NORMAL_S_LV1 || id == ITEM_NORMAL_S_LV2 {
-            return 99;
+    if active != 0 && active == actor {
+        if flag == 2 {
+            let sup_id = unsafe { active_rasta_support_item(actor) };
+            if sup_id != 0 {
+                return if (item_id as u16) == sup_id { 3 } else { 0 };
+            }
         }
-        return 0;
+        if flag == 0 && unsafe { actor_is_bowgun(actor) } {
+            let slot_idx = (unsafe { read_u8(actor + PL_SLOT_INDEX) } as usize).min(3);
+            let vp = unsafe { VIRTUAL_BOWGUN_POUCH.get_mut() };
+            let id = item_id as u16;
+            if id == vp[slot_idx].item_id || id == ITEM_NORMAL_S_LV1 || id == ITEM_NORMAL_S_LV2 {
+                return 99;
+            }
+            return 0;
+        }
     }
     original!(actor, item_id, flag)
+}
+
+/// 10c. `uPlayerQuest::getItemCount` (`0x28813c`):
+///      Supplies virtual Lifepowder (`0x1f`) / Dust of Life (`0x20`) count during `AiState::Support`
+///      so `0x2d9a6c` / `0x2d9c44` execute the complete powder animation & effects cleanly.
+#[forge::hook(offset = 0x28813c)]
+unsafe fn u_player_quest_get_item_count(actor: u32, item_id: u32) -> i32 {
+    let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
+    if active != 0 && active == actor {
+        let sup_id = unsafe { active_rasta_support_item(actor) };
+        if sup_id != 0 && (item_id as u16) == sup_id {
+            return 3;
+        }
+    }
+    original!(actor, item_id)
 }
 
 /// 11. `uPlayerQuest::consumePouchItem` (`0x28806c`):
@@ -1264,9 +1390,152 @@ unsafe fn u_player_act_move(actor: u32) -> u32 {
     original!(actor)
 }
 
+/// 18. `uStage::move` (`0x518c08`, runs once per frame on the main game thread across Village,
+///     House, Prep Area, Gathering Hub, and Quest):
+///     Services deferred Forge ImGui save/capture requests and keeps the cached Squad & Custom
+///     Rasta profile synchronized with MHGU savedata.
+static QUEST_AUDIO_TICK: AtomicU32 = AtomicU32::new(0);
+static RASTA_VOICE_LAST_TICK: [AtomicU32; 4] = [
+    AtomicU32::new(0),
+    AtomicU32::new(0),
+    AtomicU32::new(0),
+    AtomicU32::new(0),
+];
+const RASTA_VOICE_COOLDOWN_TICKS: u32 = 45; // ~1.5s minimum gap between AI Rasta voice grunts
+
+#[inline]
+unsafe fn allow_rasta_voice_3d(actor: u32, bank_idx: u32) -> bool {
+    if !HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) || actor == 0 || bank_idx != 1 {
+        return true;
+    }
+    let local = LOCAL_QUEST_ACTOR.load(Ordering::Relaxed);
+    if local == 0 || actor == local {
+        return true;
+    }
+    let slot = unsafe { read_u8(actor + PL_SLOT_INDEX) } as usize;
+    if slot == 0 || slot >= 4 {
+        return true;
+    }
+    let now = QUEST_AUDIO_TICK.load(Ordering::Relaxed);
+    let prev = RASTA_VOICE_LAST_TICK[slot].load(Ordering::Relaxed);
+    if now.wrapping_sub(prev) < RASTA_VOICE_COOLDOWN_TICKS {
+        return false;
+    }
+    RASTA_VOICE_LAST_TICK[slot].store(now, Ordering::Relaxed);
+    true
+}
+
+/// 18b. `sSound::requestPlayerSound` (`0x4ef6e4`, 2D non-positional local-only player audio):
+///      Drops 2D non-positional sound/voice requests emitted by AI Rastas (`slot 1..=3`) while
+///      running under Scoped `isLocal`, preventing loud 2D full-volume overlapping/echoing attack
+///      voices (remote hunters should only emit 3D positional audio via `0x4ef7a4`/`0x4ef880`).
+#[forge::hook(offset = 0x4ef6e4)]
+unsafe fn s_sound_req_player_2d(
+    ssound: u32,
+    bank_idx: u32,
+    se_id: u32,
+    actor: u32,
+    arg4: u32,
+    arg5: u32,
+) {
+    if HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) && actor != 0 {
+        let local = LOCAL_QUEST_ACTOR.load(Ordering::Relaxed);
+        if local != 0 && actor != local && unsafe { read_u8(actor + PL_SLOT_INDEX) } >= 1 {
+            return;
+        }
+    }
+    original!(ssound, bank_idx, se_id, actor, arg4, arg5);
+}
+
+/// 18c. `sSound::requestPlayerSound3D` (`0x4ef7a4`):
+///      Throttles AI Rasta hunter voice bank (`bank_idx == 1`) requests so rapid attack chains
+///      never stack overlapping/repeating voice grunts.
+#[forge::hook(offset = 0x4ef7a4)]
+unsafe fn s_sound_req_player_3d(
+    ssound: u32,
+    bank_idx: u32,
+    se_id: u32,
+    actor: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+) {
+    if !unsafe { allow_rasta_voice_3d(actor, bank_idx) } {
+        return;
+    }
+    original!(ssound, bank_idx, se_id, actor, arg4, arg5, arg6);
+}
+
+/// 18d. `sSound::requestPlayerSoundBone3D` (`0x4ef880`):
+///      Same per-slot voice debounce for bone-attached 3D hunter voice triggers.
+#[forge::hook(offset = 0x4ef880)]
+unsafe fn s_sound_req_player_bone_3d(
+    ssound: u32,
+    bank_idx: u32,
+    se_id: u32,
+    actor: u32,
+    arg4: u32,
+    arg5: u32,
+    arg6: u32,
+) {
+    if !unsafe { allow_rasta_voice_3d(actor, bank_idx) } {
+        return;
+    }
+    original!(ssound, bank_idx, se_id, actor, arg4, arg5, arg6);
+}
+
+/// 18e. `sSound::calcSoundCategory` (`0x4edefc`, invoked on `sSound::UpdateThread`):
+///      Ensures AI Rasta sounds (`kind == 7 || kind == 9`, `actor != LOCAL_QUEST_ACTOR`, `slot >= 1`)
+///      ALWAYS receive MHGU's `+100` remote-hunter attenuation offset even if `sSound::UpdateThread`
+///      races with `u_player_quest_move`'s Scoped `PL_FLAGS |= 1` (preventing full-volume local
+///      2D voice blasts from AI companions!). Lock-free and 100% thread-safe.
+#[forge::hook(offset = 0x4edefc)]
+unsafe fn s_sound_calc_category(ssound: u32, req: u32, base_id: i32) -> i32 {
+    let out = original!(ssound, req, base_id);
+    if HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) && req != 0 && base_id >= 0 && out >= 0 {
+        let kind = unsafe { read_u8(req + 2) };
+        if kind == 7 || kind == 9 {
+            let actor = unsafe { read_u32(req + 0x1c) };
+            let local = LOCAL_QUEST_ACTOR.load(Ordering::Relaxed);
+            if actor != 0 && local != 0 && actor != local {
+                let slot = unsafe { read_u8(actor + PL_SLOT_INDEX) };
+                if slot >= 1 && slot < 4 {
+                    // `0x4edefc` adds +200 (flag) and +400 (quest bank), both multiples of 200,
+                    // and adds +100 ONLY when `isLocal(actor) == 0`. If `(out % 200) == (base % 200)`,
+                    // the +100 remote offset was skipped due to Scoped `isLocal` -> add it back!
+                    if (out as u32) % 200 == (base_id as u32) % 200 {
+                        return out + 100;
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+#[forge::hook(offset = 0x518c08)]
+unsafe fn u_stage_move(unit: u32) -> u32 {
+    let ret = original!(unit);
+    let base = forge::mem::text_addr();
+    if unsafe { is_main_thread(base) } {
+        QUEST_AUDIO_TICK.fetch_add(1, Ordering::Relaxed);
+        unsafe {
+            custom::process_deferred_requests(base);
+            config::process_deferred_squad_save(base);
+        }
+    }
+    ret
+}
+
 // ============================================================================
-// Plugin Entry Point
+// Plugin Entry Point & Forge ImGui Overlay
 // ============================================================================
+
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+#[forge::imgui_render]
+fn render_imgui() {
+    imgui_ui::render();
+}
 
 #[forge::entry]
 fn start() {
@@ -1282,6 +1551,7 @@ fn start() {
     forge::install_hook!(base, u_player_quest_load_command_tables);
     forge::install_hook!(base, u_player_quest_get_pouch_slot);
     forge::install_hook!(base, u_player_quest_get_pouch_item_count);
+    forge::install_hook!(base, u_player_quest_get_item_count);
     forge::install_hook!(base, u_player_quest_consume_pouch_item);
     forge::install_hook!(base, s_item_modify_item);
     forge::install_hook!(base, s_enemy_is_player_untargetable);
@@ -1289,13 +1559,18 @@ fn start() {
     forge::install_hook!(base, u_quest_camera_update);
     forge::install_hook!(base, s_hit_apply_hunter_hit);
     forge::install_hook!(base, u_player_act_move);
+    forge::install_hook!(base, s_sound_req_player_2d);
+    forge::install_hook!(base, s_sound_req_player_3d);
+    forge::install_hook!(base, s_sound_req_player_bone_3d);
+    forge::install_hook!(base, s_sound_calc_category);
+    forge::install_hook!(base, u_stage_move);
     hud::install(base);
     box_menu::install(base);
 
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] v1.4 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta assistant hunter plugin active (solo quests + House/Prep Item Box menu)",
+        "[legend_rasta] v2.0 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (Style AI + Hunter Arts + Extreme/Hagyoku + Custom Rasta Studio)",
         _wm
     );
 }

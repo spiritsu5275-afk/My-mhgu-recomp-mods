@@ -6,8 +6,13 @@
 //! 3. `<savedata>:/legend_rasta_squad.ini` (squad choices saved in-game from the House / Prep Area
 //!    Item Box "传奇赖狩人" menu).
 
+use core::cell::UnsafeCell;
+use core::sync::atomic::{AtomicBool, Ordering};
+
+use crate::custom;
 use crate::offsets::*;
 use crate::presets::*;
+use crate::styles::{StyleChoice, default_hunter_arts, is_art_valid_for_weapon};
 
 pub const MAX_RASTA_SLOTS: usize = 3; // sPlayer slots 1, 2, 3
 const INI_MAX_BYTES: usize = 8192;
@@ -32,12 +37,13 @@ pub enum SlotChoice {
     TaunieLi,
     Utsushi,
     Nero,
+    CustomRasta,
     CustomIni,
     Off,
 }
 
 impl SlotChoice {
-    pub const ALL: [SlotChoice; 19] = [
+    pub const ALL: [SlotChoice; 20] = [
         SlotChoice::Flora,
         SlotChoice::Edward,
         SlotChoice::Frau,
@@ -56,6 +62,7 @@ impl SlotChoice {
         SlotChoice::Utsushi,
         SlotChoice::Nero,
         SlotChoice::CustomIni,
+        SlotChoice::CustomRasta,
         SlotChoice::Off,
     ];
 
@@ -88,12 +95,13 @@ impl SlotChoice {
             SlotChoice::TaunieLi => "taunie",
             SlotChoice::Utsushi => "utsushi",
             SlotChoice::Nero => "nero",
+            SlotChoice::CustomRasta => "custom_rasta",
             SlotChoice::CustomIni => "custom",
             SlotChoice::Off => "off",
         }
     }
 
-    pub const PICKER_ORDER: [SlotChoice; 19] = [
+    pub const PICKER_ORDER: [SlotChoice; 20] = [
         SlotChoice::Off,
         SlotChoice::Flora,
         SlotChoice::Edward,
@@ -113,6 +121,7 @@ impl SlotChoice {
         SlotChoice::Utsushi,
         SlotChoice::Nero,
         SlotChoice::CustomIni,
+        SlotChoice::CustomRasta,
     ];
 
     pub fn short_label(self) -> &'static str {
@@ -135,28 +144,31 @@ impl SlotChoice {
                 SlotChoice::TaunieLi => "Taunie Li (AX)",
                 SlotChoice::Utsushi => "Utsushi (CB)",
                 SlotChoice::Nero => "Nero (IG)",
+                SlotChoice::CustomRasta => "Custom Rasta",
                 SlotChoice::CustomIni => "Custom (INI)",
                 SlotChoice::Off => "Off",
             }
         } else {
+            // Avoid U+00B7 ('·') which is missing in MHGU's native Chinese font (renders as '?').
             match self {
-                SlotChoice::Flora => "芙萝拉·片手",
-                SlotChoice::Edward => "爱德华·太刀",
-                SlotChoice::Frau => "芙劳·双剑",
-                SlotChoice::Reira => "蕾拉·大剑",
-                SlotChoice::Gineru => "吉内鲁·长枪",
-                SlotChoice::Chilka => "奇尔卡·笛",
-                SlotChoice::Taizo => "泰藏·大锤",
-                SlotChoice::Keith => "基斯·铳枪",
-                SlotChoice::Chloe => "克洛艾·斩斧",
-                SlotChoice::Tiala => "蒂亚拉·轻弩",
-                SlotChoice::Yuwel => "尤维尔·重弩",
-                SlotChoice::Natasha => "娜塔莎·弓",
-                SlotChoice::Leila => "莱拉·穿龙棍",
-                SlotChoice::Graham => "格拉汉姆·磁锤",
-                SlotChoice::TaunieLi => "李翔·爆速斧",
-                SlotChoice::Utsushi => "倪泰·盾斧",
-                SlotChoice::Nero => "尼禄·虫棍",
+                SlotChoice::Flora => "芙萝拉(片手)",
+                SlotChoice::Edward => "爱德华(太刀)",
+                SlotChoice::Frau => "芙劳(双剑)",
+                SlotChoice::Reira => "蕾拉(大剑)",
+                SlotChoice::Gineru => "吉内鲁(长枪)",
+                SlotChoice::Chilka => "奇尔卡(笛)",
+                SlotChoice::Taizo => "泰藏(大锤)",
+                SlotChoice::Keith => "基斯(铳枪)",
+                SlotChoice::Chloe => "克洛艾(斩斧)",
+                SlotChoice::Tiala => "蒂亚拉(轻弩)",
+                SlotChoice::Yuwel => "尤维尔(重弩)",
+                SlotChoice::Natasha => "娜塔莎(弓)",
+                SlotChoice::Leila => "莱拉(穿龙棍)",
+                SlotChoice::Graham => "格拉汉姆(磁锤)",
+                SlotChoice::TaunieLi => "李翔(爆速斧)",
+                SlotChoice::Utsushi => "倪泰(盾斧)",
+                SlotChoice::Nero => "尼禄(虫棍)",
+                SlotChoice::CustomRasta => "自定义赖狩人",
                 SlotChoice::CustomIni => "自定义(INI)",
                 SlotChoice::Off => "休战",
             }
@@ -167,6 +179,7 @@ impl SlotChoice {
         if crate::LANG_EN {
             match self {
                 SlotChoice::Off => "Off (Bench)",
+                SlotChoice::CustomRasta => "Custom Rasta",
                 SlotChoice::Flora => "Flora - SnS/Heal",
                 SlotChoice::Edward => "Edward - LS",
                 SlotChoice::Frau => "Frau - DB",
@@ -187,26 +200,43 @@ impl SlotChoice {
                 SlotChoice::CustomIni => "Custom (INI)",
             }
         } else {
+            // Strictly use MHGU native Chinese font-safe separators (' - ' and parentheses).
             match self {
                 SlotChoice::Off => "休战 (不出战)",
-                SlotChoice::Flora => "芙萝拉 · 片手(治疗)",
-                SlotChoice::Edward => "爱德华 · 太刀(前锋)",
-                SlotChoice::Frau => "芙劳 · 双剑(突击)",
-                SlotChoice::Reira => "蕾拉 · 大剑(重击)",
-                SlotChoice::Gineru => "吉内鲁 · 长枪(防御)",
-                SlotChoice::Chilka => "奇尔卡 · 笛(治疗)",
-                SlotChoice::Taizo => "泰藏 · 大锤(打晕)",
-                SlotChoice::Keith => "基斯 · 铳枪(炮击)",
-                SlotChoice::Chloe => "克洛艾 · 斩斧(剑击)",
-                SlotChoice::Tiala => "蒂亚拉 · 轻弩(游击)",
-                SlotChoice::Yuwel => "尤维尔 · 重弩(火力)",
-                SlotChoice::Natasha => "娜塔莎 · 弓(连射)",
-                SlotChoice::Leila => "莱拉 · 穿龙棍(空战)",
-                SlotChoice::Graham => "格拉汉姆 · 磁斩锤",
-                SlotChoice::TaunieLi => "李翔 · 爆速斧(喷射)",
-                SlotChoice::Utsushi => "倪泰 · 盾斧(超解)",
-                SlotChoice::Nero => "尼禄 · 操虫棍(烬灭)",
-                SlotChoice::CustomIni => "自定义 · 沿用INI",
+                SlotChoice::CustomRasta => "自定义赖狩人",
+                SlotChoice::Flora => "芙萝拉 - 片手(治疗)",
+                SlotChoice::Edward => "爱德华 - 太刀(前锋)",
+                SlotChoice::Frau => "芙劳 - 双剑(突击)",
+                SlotChoice::Reira => "蕾拉 - 大剑(重击)",
+                SlotChoice::Gineru => "吉内鲁 - 长枪(防御)",
+                SlotChoice::Chilka => "奇尔卡 - 笛(治疗)",
+                SlotChoice::Taizo => "泰藏 - 大锤(打晕)",
+                SlotChoice::Keith => "基斯 - 铳枪(炮击)",
+                SlotChoice::Chloe => "克洛艾 - 斩斧(剑击)",
+                SlotChoice::Tiala => "蒂亚拉 - 轻弩(游击)",
+                SlotChoice::Yuwel => "尤维尔 - 重弩(火力)",
+                SlotChoice::Natasha => "娜塔莎 - 弓(连射)",
+                SlotChoice::Leila => "莱拉 - 穿龙棍(空战)",
+                SlotChoice::Graham => "格拉汉姆 - 磁斩锤",
+                SlotChoice::TaunieLi => "李翔 - 爆速斧(喷射)",
+                SlotChoice::Utsushi => "倪泰 - 盾斧(超解)",
+                SlotChoice::Nero => "尼禄 - 操虫棍(烬灭)",
+                SlotChoice::CustomIni => "自定义 - 沿用INI",
+            }
+        }
+    }
+
+    /// Returns `(weapon_type, is_independent_ext)` for UI style/art filtering.
+    pub fn weapon_profile(self, custom_prof: &custom::CustomRastaProfile) -> (u8, bool) {
+        match self {
+            SlotChoice::CustomRasta => (custom_prof.weapon_type, custom_prof.is_independent_ext()),
+            SlotChoice::Off | SlotChoice::CustomIni => (0, false),
+            _ => {
+                if let Some(p) = preset_by_name(self.key_str()) {
+                    (p.weapon_type, p.ext_weapon_id != 0)
+                } else {
+                    (0, false)
+                }
             }
         }
     }
@@ -249,6 +279,8 @@ impl SlotChoice {
             Some(SlotChoice::Utsushi)
         } else if eq_ignore_ascii_case(s, "nero") || eq_ignore_ascii_case(s, "nilu") {
             Some(SlotChoice::Nero)
+        } else if eq_ignore_ascii_case(s, "custom_rasta") || eq_ignore_ascii_case(s, "my_rasta") {
+            Some(SlotChoice::CustomRasta)
         } else if eq_ignore_ascii_case(s, "custom") {
             Some(SlotChoice::CustomIni)
         } else if eq_ignore_ascii_case(s, "off") || eq_ignore_ascii_case(s, "none") {
@@ -259,15 +291,32 @@ impl SlotChoice {
     }
 }
 
-/// Compact squad selection editable directly in the House & Prep Area Item Box.
+/// Compact squad selection editable directly in the House & Prep Area Item Box
+/// and synchronized with the Forge ImGui panel.
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct SquadSelection {
     pub count: usize,
     pub draw_aggro: bool,
     pub choices: [SlotChoice; MAX_RASTA_SLOTS],
+    pub styles: [StyleChoice; MAX_RASTA_SLOTS],
+    /// Manual Hunter Art overrides per slot (`0` = auto curated default for weapon + style).
+    pub arts: [[u16; 3]; MAX_RASTA_SLOTS],
+    /// Optional SP bitmask override (`0` = auto default; Alchemy auto-sets `0b111`).
+    pub sp_masks: [u8; MAX_RASTA_SLOTS],
 }
 
 impl SquadSelection {
+    pub const fn default_off() -> Self {
+        Self {
+            count: 0,
+            draw_aggro: true,
+            choices: [SlotChoice::Off; MAX_RASTA_SLOTS],
+            styles: [StyleChoice::Auto; MAX_RASTA_SLOTS],
+            arts: [[0; 3]; MAX_RASTA_SLOTS],
+            sp_masks: [0; MAX_RASTA_SLOTS],
+        }
+    }
+
     pub fn from_config(cfg: &GlobalConfig) -> Self {
         let mut choices = cfg.slot_choices;
         for i in 0..MAX_RASTA_SLOTS {
@@ -279,13 +328,16 @@ impl SquadSelection {
             count: cfg.count,
             draw_aggro: cfg.draw_aggro,
             choices,
+            styles: cfg.slot_styles,
+            arts: cfg.slot_arts,
+            sp_masks: cfg.slot_sp_masks,
         };
         sel.enforce_unique();
         sel.sync_count();
         sel
     }
 
-    /// Strictly prevents duplicate Legend Rastas across slots 1..=3 (earlier slot wins).
+    /// Strictly prevents duplicate Legend Rastas (or duplicate CustomRasta) across slots 1..=3.
     pub fn enforce_unique(&mut self) {
         for i in 0..MAX_RASTA_SLOTS {
             let c = self.choices[i];
@@ -306,7 +358,7 @@ impl SquadSelection {
         self.count = if any_active { MAX_RASTA_SLOTS } else { 0 };
     }
 
-    pub fn apply_to(&self, cfg: &mut GlobalConfig) {
+    pub fn apply_to(&self, cfg: &mut GlobalConfig, custom_prof: &custom::CustomRastaProfile) {
         let mut dedup = *self;
         dedup.enforce_unique();
         let any_active = dedup.choices.iter().any(|&c| c != SlotChoice::Off);
@@ -317,6 +369,10 @@ impl SquadSelection {
         };
         cfg.draw_aggro = dedup.draw_aggro;
         cfg.slot_choices = dedup.choices;
+        cfg.slot_styles = dedup.styles;
+        cfg.slot_arts = dedup.arts;
+        cfg.slot_sp_masks = dedup.sp_masks;
+
         for i in 0..MAX_RASTA_SLOTS {
             if i >= cfg.count {
                 cfg.slots[i].enabled = false;
@@ -325,9 +381,17 @@ impl SquadSelection {
             match dedup.choices[i] {
                 SlotChoice::Off => {
                     cfg.slots[i].enabled = false;
+                    continue;
+                }
+                SlotChoice::CustomRasta => {
+                    cfg.slots[i] = custom_prof.to_loadout(
+                        dedup.styles[i],
+                        dedup.arts[i],
+                        dedup.sp_masks[i],
+                    );
+                    continue;
                 }
                 SlotChoice::CustomIni => {
-                    // Keep the loadout loaded from `legend_rasta.ini` as-is.
                     cfg.slots[i].enabled = true;
                 }
                 choice => {
@@ -336,7 +400,77 @@ impl SquadSelection {
                     }
                 }
             }
+
+            // Apply per-slot Hunting Style override & Hunter Arts to preset/INI loadouts.
+            let lo = &mut cfg.slots[i];
+            let is_indep = lo.ext_weapon_id != 0;
+            let style_choice = if dedup.styles[i].is_compatible(lo.weapon_type, is_indep) {
+                dedup.styles[i]
+            } else {
+                StyleChoice::Auto
+            };
+            let (native_style, ext_style_id) =
+                style_choice.resolve(lo.weapon_type, lo.style, lo.ext_style_id, is_indep);
+            lo.style = native_style;
+            lo.ext_style_id = ext_style_id;
+            lo.style_choice = style_choice;
+
+            let eff_style = style_choice.effective(native_style, ext_style_id);
+            let cap = eff_style.art_slot_count(is_indep);
+            let (auto_arts, auto_sp) = default_hunter_arts(lo.weapon_type, eff_style, is_indep);
+            let mut arts = [0u16; 3];
+            for k in 0..cap {
+                let ov = dedup.arts[i][k];
+                arts[k] = if ov != 0 && is_art_valid_for_weapon(ov, lo.weapon_type, is_indep) {
+                    ov
+                } else {
+                    auto_arts[k]
+                };
+            }
+            lo.hunter_arts = arts;
+            lo.hunter_arts_sp = if dedup.sp_masks[i] != 0 {
+                dedup.sp_masks[i] & 7
+            } else {
+                auto_sp
+            };
         }
+    }
+}
+
+struct ConfigCell<T>(UnsafeCell<T>);
+unsafe impl<T> Sync for ConfigCell<T> {}
+
+static CACHED_SQUAD: ConfigCell<SquadSelection> =
+    ConfigCell(UnsafeCell::new(SquadSelection::default_off()));
+static SQUAD_LOADED: AtomicBool = AtomicBool::new(false);
+pub static REQ_SAVE_SQUAD: AtomicBool = AtomicBool::new(false);
+
+pub fn cached_squad() -> SquadSelection {
+    unsafe { *CACHED_SQUAD.0.get() }
+}
+
+pub fn set_cached_squad(sel: SquadSelection) {
+    unsafe { *CACHED_SQUAD.0.get() = sel };
+    SQUAD_LOADED.store(true, Ordering::Release);
+}
+
+pub unsafe fn ensure_squad_cached(base: u32) -> SquadSelection {
+    if !SQUAD_LOADED.load(Ordering::Acquire) {
+        let (cfg, _) = unsafe { load_config(base) };
+        let sel = SquadSelection::from_config(&cfg);
+        set_cached_squad(sel);
+        return sel;
+    }
+    cached_squad()
+}
+
+pub unsafe fn process_deferred_squad_save(base: u32) {
+    if !SQUAD_LOADED.load(Ordering::Acquire) {
+        let _ = unsafe { ensure_squad_cached(base) };
+    }
+    if REQ_SAVE_SQUAD.swap(false, Ordering::AcqRel) {
+        let sel = cached_squad();
+        let _ = unsafe { save_squad_selection(base, &sel) };
     }
 }
 
@@ -359,6 +493,9 @@ pub struct GlobalConfig {
     pub draw_aggro: bool,
     pub slots: [RastaLoadout; MAX_RASTA_SLOTS],
     pub slot_choices: [SlotChoice; MAX_RASTA_SLOTS],
+    pub slot_styles: [StyleChoice; MAX_RASTA_SLOTS],
+    pub slot_arts: [[u16; 3]; MAX_RASTA_SLOTS],
+    pub slot_sp_masks: [u8; MAX_RASTA_SLOTS],
 }
 
 impl GlobalConfig {
@@ -371,16 +508,19 @@ impl GlobalConfig {
             damage_taken_pct: 75, // Balanced durability (tanky enough for G-Rank, still killable)
             no_cart: true,
             recover_frames: 450.0, // 15.0 sec @ 30 Hz
-            support_heal_pct: 60,
-            support_heal_amount: 35, // Matches authentic Lifepowder heal
-            support_heal_cooldown_frames: 840.0, // 28.0 sec per-healer cooldown
-            party_heal_stagger_frames: 360.0, // 12.0 sec team-wide Lifepowder stagger
+            support_heal_pct: 50,
+            support_heal_amount: 50, // Authentic MHGU Lifepowder (+50 HP); Dust of Life heals +80 HP
+            support_heal_cooldown_frames: 1500.0, // 50.0 sec per-healer cooldown (weaker cadence, authentic item heal)
+            party_heal_stagger_frames: 660.0, // 22.0 sec team-wide stagger
             auto_sharpness: true,
             area_follow_delay_frames: 75.0, // 2.5 sec @ 30 Hz
             wait_player_engage: true, // Wait until the player engages/hits the monster first
             draw_aggro: true, // Allow AI Rastas to draw monster aggro by default
             slots: [PRESET_FLORA, PRESET_EDWARD, PRESET_FRAU],
             slot_choices: [SlotChoice::Flora, SlotChoice::Edward, SlotChoice::Frau],
+            slot_styles: [StyleChoice::Auto; MAX_RASTA_SLOTS],
+            slot_arts: [[0; 3]; MAX_RASTA_SLOTS],
+            slot_sp_masks: [0; MAX_RASTA_SLOTS],
         }
     }
 }
@@ -412,14 +552,17 @@ pub unsafe fn load_config(base: u32) -> (GlobalConfig, bool) {
         }
     }
 
-    // 2. Overlay in-game saved squad selection if present in savedata
+    // 2. Load Custom Rasta profile and overlay in-game saved squad selection if present in savedata
+    let custom_prof = unsafe { custom::get_profile(base) };
     if let Some(saved) = unsafe { load_saved_squad(base, cfg.draw_aggro) } {
-        saved.apply_to(&mut cfg);
+        set_cached_squad(saved);
+        saved.apply_to(&mut cfg, &custom_prof);
         from_file = true;
     } else {
         // Deduplicate INI presets as well so duplicate Rastas can never spawn.
         let sel = SquadSelection::from_config(&cfg);
-        sel.apply_to(&mut cfg);
+        set_cached_squad(sel);
+        sel.apply_to(&mut cfg, &custom_prof);
     }
 
     (cfg, from_file)
@@ -433,7 +576,7 @@ pub unsafe fn load_saved_squad(base: u32, default_draw_aggro: bool) -> Option<Sq
     let res = {
         let mut path_buf = [0u8; 96];
         build_save_path(&mut path_buf);
-        let mut buf = [0u8; 512];
+        let mut buf = [0u8; 1024];
         unsafe { read_fs_file(base, path_buf.as_ptr(), &mut buf) }
             .and_then(|len| core::str::from_utf8(&buf[..len]).ok())
             .and_then(|txt| parse_saved_squad(txt, default_draw_aggro))
@@ -442,8 +585,9 @@ pub unsafe fn load_saved_squad(base: u32, default_draw_aggro: bool) -> Option<Sq
     res
 }
 
-/// Persists the player's Item Box squad selection into `<savedata>:/legend_rasta_squad.ini`.
+/// Persists the player's Item Box / ImGui squad selection into `<savedata>:/legend_rasta_squad.ini`.
 pub unsafe fn save_squad_selection(base: u32, sel: &SquadSelection) -> bool {
+    set_cached_squad(*sel);
     if !forge::fs::savedata::mount() {
         return false;
     }
@@ -453,7 +597,7 @@ pub unsafe fn save_squad_selection(base: u32, sel: &SquadSelection) -> bool {
         build_save_path(&mut path_buf);
         build_save_mount_cstr(&mut mount_cstr);
 
-        let mut text_buf = [0u8; 256];
+        let mut text_buf = [0u8; 768];
         let len = format_saved_squad(sel, &mut text_buf);
         let written = unsafe { write_fs_file(base, path_buf.as_ptr(), &text_buf[..len]) };
         if written {
@@ -492,27 +636,78 @@ fn build_save_mount_cstr(dst: &mut [u8; 40]) {
     dst[mlen] = 0;
 }
 
-fn format_saved_squad(sel: &SquadSelection, dst: &mut [u8; 256]) -> usize {
+fn push_u16_dec(dst: &mut [u8], pos: &mut usize, mut val: u16) {
+    let mut tmp = [0u8; 6];
+    let mut n = 0usize;
+    if val == 0 {
+        tmp[0] = b'0';
+        n = 1;
+    } else {
+        while val > 0 && n < tmp.len() {
+            tmp[n] = b'0' + (val % 10) as u8;
+            val /= 10;
+            n += 1;
+        }
+    }
+    while n > 0 && *pos < dst.len() {
+        n -= 1;
+        dst[*pos] = tmp[n];
+        *pos += 1;
+    }
+}
+
+fn format_saved_squad(sel: &SquadSelection, dst: &mut [u8; 768]) -> usize {
     let mut pos = 0usize;
-    let mut push = |s: &[u8]| {
-        let n = core::cmp::min(s.len(), dst.len() - pos);
-        dst[pos..pos + n].copy_from_slice(&s[..n]);
-        pos += n;
-    };
-    push(b"# z-legend-rasta by zeph\n");
-    push(b"count=");
-    let c = (b'0' + (core::cmp::min(sel.count, MAX_RASTA_SLOTS) as u8)) as u8;
-    push(&[c, b'\n']);
-    push(b"draw_aggro=");
-    push(if sel.draw_aggro { b"1\n" } else { b"0\n" });
-    push(b"slot1=");
-    push(sel.choices[0].key_str().as_bytes());
-    push(b"\nslot2=");
-    push(sel.choices[1].key_str().as_bytes());
-    push(b"\nslot3=");
-    push(sel.choices[2].key_str().as_bytes());
-    push(b"\n");
+    macro_rules! push_bytes {
+        ($s:expr) => {{
+            let s: &[u8] = $s;
+            let n = core::cmp::min(s.len(), dst.len() - pos);
+            dst[pos..pos + n].copy_from_slice(&s[..n]);
+            pos += n;
+        }};
+    }
+    push_bytes!(b"# z-legend-rasta v2.0 by zeph\n");
+    push_bytes!(b"count=");
+    let c = b'0' + (core::cmp::min(sel.count, MAX_RASTA_SLOTS) as u8);
+    push_bytes!(&[c, b'\n']);
+    push_bytes!(b"draw_aggro=");
+    push_bytes!(if sel.draw_aggro { b"1\n" } else { b"0\n" });
+
+    for i in 0..MAX_RASTA_SLOTS {
+        let d = b'1' + (i as u8);
+        push_bytes!(&[b's', b'l', b'o', b't', d, b'=']);
+        push_bytes!(sel.choices[i].key_str().as_bytes());
+        push_bytes!(b"\n");
+
+        push_bytes!(&[b's', b'l', b'o', b't', d, b'_', b's', b't', b'y', b'l', b'e', b'=']);
+        push_bytes!(sel.styles[i].key_str().as_bytes());
+        push_bytes!(b"\n");
+
+        push_bytes!(&[b's', b'l', b'o', b't', d, b'_', b'a', b'r', b't', b's', b'=']);
+        push_u16_dec(dst, &mut pos, sel.arts[i][0]);
+        push_bytes!(b",");
+        push_u16_dec(dst, &mut pos, sel.arts[i][1]);
+        push_bytes!(b",");
+        push_u16_dec(dst, &mut pos, sel.arts[i][2]);
+        push_bytes!(b"\n");
+
+        push_bytes!(&[b's', b'l', b'o', b't', d, b'_', b's', b'p', b'=']);
+        push_u16_dec(dst, &mut pos, sel.sp_masks[i] as u16);
+        push_bytes!(b"\n");
+    }
     pos
+}
+
+fn parse_arts_csv(v: &str) -> [u16; 3] {
+    let mut out = [0u16; 3];
+    for (idx, part) in v.split(',').take(3).enumerate() {
+        if let Some(n) = parse_u32(part.trim()) {
+            if n <= 190 {
+                out[idx] = n as u16;
+            }
+        }
+    }
+    out
 }
 
 fn parse_saved_squad(text: &str, default_draw_aggro: bool) -> Option<SquadSelection> {
@@ -520,6 +715,9 @@ fn parse_saved_squad(text: &str, default_draw_aggro: bool) -> Option<SquadSelect
         count: 0,
         draw_aggro: default_draw_aggro,
         choices: [SlotChoice::Off, SlotChoice::Off, SlotChoice::Off],
+        styles: [StyleChoice::Auto; MAX_RASTA_SLOTS],
+        arts: [[0; 3]; MAX_RASTA_SLOTS],
+        sp_masks: [0; MAX_RASTA_SLOTS],
     };
     let mut any = false;
     for raw in text.lines() {
@@ -533,31 +731,39 @@ fn parse_saved_squad(text: &str, default_draw_aggro: bool) -> Option<SquadSelect
                 any = true;
             }
         } else if eq_ignore_ascii_case(k, "clone_player_armor") {
-            // Legacy key ignored: all Legend Rastas always wear their default signature armor.
+            // Legacy key ignored
         } else if eq_ignore_ascii_case(k, "draw_aggro") {
             if let Some(b) = parse_bool(v) {
                 sel.draw_aggro = b;
                 any = true;
             }
         } else if eq_ignore_ascii_case(k, "slot1") {
-            if let Some(c) = SlotChoice::from_key(v) {
-                sel.choices[0] = c;
-                any = true;
-            }
+            if let Some(c) = SlotChoice::from_key(v) { sel.choices[0] = c; any = true; }
         } else if eq_ignore_ascii_case(k, "slot2") {
-            if let Some(c) = SlotChoice::from_key(v) {
-                sel.choices[1] = c;
-                any = true;
-            }
+            if let Some(c) = SlotChoice::from_key(v) { sel.choices[1] = c; any = true; }
         } else if eq_ignore_ascii_case(k, "slot3") {
-            if let Some(c) = SlotChoice::from_key(v) {
-                sel.choices[2] = c;
-                any = true;
-            }
+            if let Some(c) = SlotChoice::from_key(v) { sel.choices[2] = c; any = true; }
+        } else if eq_ignore_ascii_case(k, "slot1_style") {
+            if let Some(s) = StyleChoice::from_key(v) { sel.styles[0] = s; any = true; }
+        } else if eq_ignore_ascii_case(k, "slot2_style") {
+            if let Some(s) = StyleChoice::from_key(v) { sel.styles[1] = s; any = true; }
+        } else if eq_ignore_ascii_case(k, "slot3_style") {
+            if let Some(s) = StyleChoice::from_key(v) { sel.styles[2] = s; any = true; }
+        } else if eq_ignore_ascii_case(k, "slot1_arts") {
+            sel.arts[0] = parse_arts_csv(v); any = true;
+        } else if eq_ignore_ascii_case(k, "slot2_arts") {
+            sel.arts[1] = parse_arts_csv(v); any = true;
+        } else if eq_ignore_ascii_case(k, "slot3_arts") {
+            sel.arts[2] = parse_arts_csv(v); any = true;
+        } else if eq_ignore_ascii_case(k, "slot1_sp") {
+            if let Some(n) = parse_u32(v) { sel.sp_masks[0] = (n & 7) as u8; any = true; }
+        } else if eq_ignore_ascii_case(k, "slot2_sp") {
+            if let Some(n) = parse_u32(v) { sel.sp_masks[1] = (n & 7) as u8; any = true; }
+        } else if eq_ignore_ascii_case(k, "slot3_sp") {
+            if let Some(n) = parse_u32(v) { sel.sp_masks[2] = (n & 7) as u8; any = true; }
         }
     }
     if any {
-        // Backward-compat: old saves used `count < 3` with populated `slotN` entries.
         for i in sel.count..MAX_RASTA_SLOTS {
             sel.choices[i] = SlotChoice::Off;
         }

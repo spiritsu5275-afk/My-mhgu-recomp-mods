@@ -3,6 +3,7 @@
 use core::sync::atomic::{AtomicU32, Ordering};
 
 use crate::config::GlobalConfig;
+use crate::custom;
 use crate::offsets::*;
 use crate::party;
 use crate::presets::RastaLoadout;
@@ -223,7 +224,7 @@ pub unsafe fn build_and_spawn_rasta(
     splayer: u32,
     local_actor: u32,
     slot: u32,
-    loadout: &RastaLoadout,
+    loadout: &mut RastaLoadout,
     cfg: &GlobalConfig,
 ) -> (u32, bool, bool) {
     if splayer == 0 || local_actor == 0 || slot == 0 || slot >= 4 {
@@ -306,185 +307,336 @@ pub unsafe fn build_and_spawn_rasta(
         }
     }
 
-    // 1. Clone local player's `cEquip` as a known-valid baseline (skills/talismans/palettes/etc.).
+    // 1. Clone local player's `cEquip` as a known-valid baseline (skills/talismans/palettes/etc.),
+    //    then IMMEDIATELY clear slot 0 via `item_copy(dest + 24, clean_item)` so `0-mhgu-sdk`'s
+    //    `records::COPIES` table NEVER inherits the human player's SDK weapon onto `dest`!
+    let mut clean_item = [0u32; 11];
     unsafe {
+        item_init(clean_item.as_mut_ptr() as u32);
         cequip_copy(dest, local_equip);
+        let _ = item_copy(dest + CEQUIP_ITEMS_BASE, clean_item.as_ptr() as u32);
         // Clear inherited actor back-reference so GU never aliases the local player's actor.
         write_u32(dest + CEQUIP_ACTOR_BACKREF, 0);
     }
 
-    // 2. Apply Legend Rasta weapon, style, appearance, and identity.
-    let wt = loadout.weapon_type;
-    let style = core::cmp::min(loadout.style, 5);
-    let mut clean_item = [0u32; 11];
-    unsafe {
-        item_init(clean_item.as_mut_ptr() as u32);
-        write_u8(dest + CEQUIP_WEAPON_TYPE, wt);
-        write_u8(dest + CEQUIP_GENDER, loadout.gender & 1);
-        write_u8(dest + CEQUIP_STYLE, style);
-        if let Some(body) = loadout.body_appearance {
-            // Exact MHGU Save Slot character appearance bytes (`+0x4d5..=+0x4dc`)
-            write_u8(dest + CEQUIP_VOICE, body.voice);
-            write_u8(dest + CEQUIP_EYE_COLOR, body.eye_color);
-            write_u8(dest + CEQUIP_FACE, body.innerwear);
-            write_u8(dest + CEQUIP_MAKEUP, body.part5);
-            write_u8(dest + CEQUIP_CLOTHING, body.part6);
-            write_u8(dest + CEQUIP_HAIR, body.features);
-        } else {
-            write_u8(dest + CEQUIP_FACE, loadout.face);
-            write_u8(dest + CEQUIP_MAKEUP, 0); // clear facepaint/features so face renders cleanly
-            write_u8(dest + CEQUIP_CLOTHING, 0);
-            write_u8(dest + CEQUIP_HAIR, loadout.hair);
-        }
+    // 2. Apply Weapon, Armor, Appearance, Hunter Arts, and Name.
+    //    Branch A: Custom Legend Rasta (`loadout.is_custom_rasta`) ALWAYS uses its own independent
+    //              7-slot `cEquipItem` snapshot (or clean starter gear if never equipped yet) —
+    //              NEVER copying the human player's live SDK weapon or armor!
+    //    Branch B: Built-in Legend Rasta / INI preset uses signature weapon & default armor.
+    let mut wt = loadout.weapon_type;
+    let mut eff_ext_weapon_id = loadout.ext_weapon_id;
+    let mut eff_ext_upgrade = weapon_lvl as u16;
+    let mut eff_ext_jewels = [0u16; 3];
+    let mut style = core::cmp::min(loadout.style, 5);
+    let set_color: unsafe extern "C" fn(u32, u32, *const u32) =
+        unsafe { core::mem::transmute((base + OFF_CEQUIP_SET_COLOR) as usize) };
 
-        // Slot 0: Weapon (category = weapon_type + 7)
-        // CRITICAL: `cequip_copy(dest, local_equip)` above invoked `0-mhgu-sdk`'s `records::copy_stats`
-        // (`0xe175c`), which copies the host's extended weapon provenance (e.g. Black Crown Accel Axe)
-        // into `COPIES[dest + 24]`! Calling native `cEquipItem::operator=` (`0xdadf0`, hooked by
-        // `0-mhgu-sdk`'s `records::replace_part`) with a fresh stack record erases that stale entry
-        // so native-fallback or non-SDK Rastas NEVER inherit the host's extended weapon as a Great Sword!
-        let w_rec = dest + CEQUIP_ITEMS_BASE;
-        let _ = item_copy(w_rec, clean_item.as_ptr() as u32);
-        item_init(w_rec);
-        let w_cat = (wt as u16).wrapping_add(7) & 0x1f;
-        let w_hdr = w_cat | (((weapon_lvl as u16) & 0x1f) << 5);
-        write_u16(w_rec + 4, w_hdr);
-        write_u16(w_rec + 6, loadout.weapon_id);
-        if wt == 13 {
-            // Initialize a real Cutting Kinsect (`cEquipItem` +0x10..+0x1f = save +12..+27) so
-            // MHGU loads `arc\weapon\bug\002.arc` (Elscarad Balanced Cutting Kinsect) and Nero
-            // can harvest & recall extracts at full speed.
-            let kinsect_lvl = core::cmp::min(weapon_lvl, 10);
-            write_u8(w_rec + 16, 11);          // kinsect_id: 11 (Balanced Cutting)
-            write_u8(w_rec + 17, kinsect_lvl); // kinsect_level (scales 0..=10)
-            write_u8(w_rec + 18, 9);           // power
-            write_u8(w_rec + 19, 5);           // weight
-            write_u8(w_rec + 20, 19);          // speed
-            write_u8(w_rec + 31, 3);           // evolved cutting kinsect flag
-        }
-        set_box_idx(dest + 4, 0, 0xffff);
-    }
-
-    // 3. Armor pieces:
-    //    All Legend Rastas always equip their own default signature armor directly (at
-    //    progression-scaled `armor_lvl`), never cloning the human player's armor. Calling
-    //    `item_copy(rec, clean_item)` clears any SDK `COPIES` provenance before initializing each
-    //    slot so Blademaster/Gunner/cross-gender Rastas NEVER spawn naked.
-    let armor_ids: [(u32, u16, u16); 5] = [
-        (1, 1, loadout.body_id),
-        (2, 2, loadout.arm_id),
-        (3, 3, loadout.waist_id),
-        (4, 4, loadout.leg_id),
-        (5, 5, loadout.head_id),
-    ];
-    unsafe {
-        for &(item_slot, cat, equip_id) in &armor_ids {
-            let rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * item_slot;
-            if equip_id > 0 {
-                let _ = item_copy(rec, clean_item.as_ptr() as u32);
-                item_init(rec);
-                let hdr = (cat & 0x1f) | (((armor_lvl as u16) & 0x1f) << 5);
-                write_u16(rec + 4, hdr);
-                write_u16(rec + 6, equip_id);
-                write_u16(rec + 8, 0);
+    if loadout.is_custom_rasta {
+        let prof = unsafe { custom::get_profile(base) };
+        let local_ext_wid = unsafe { party::actor_loadout(base, local_actor) }
+            .filter(|lo| lo.equipment >= 256)
+            .map_or(0, |lo| lo.equipment);
+        forge::log::prelude::error!(
+            "[legend_rasta] Custom Rasta '{}' loadout source: has_snap={} prof_wt={} prof_ext_wid={} prof_ext_kind={} prof_ext_upg={} (local_ext_wid={})",
+            prof.name_str(),
+            prof.has_equip_snapshot,
+            prof.weapon_type,
+            prof.ext_weapon_id,
+            prof.ext_weapon_kind,
+            prof.ext_weapon_upgrade,
+            local_ext_wid
+        );
+        unsafe {
+            if prof.has_equip_snapshot != 0 {
+                wt = prof.weapon_type;
+                eff_ext_weapon_id = prof.ext_weapon_id;
+                eff_ext_upgrade = prof.ext_weapon_upgrade;
+                eff_ext_jewels = prof.ext_weapon_jewels;
+                if eff_ext_weapon_id != 0 {
+                    // Dynamically resolve SDK weapon class via `WPN9` / `EQM1`:
+                    // - `16`=Magnet Spike, `17`=Tonfa, `18`=Accel Axe -> independent moveset/role
+                    // - `0..=14` (`id >= 256`) -> extended native weapon (keeps chosen Style!)
+                    let kind = party::weapon_kind_for_equipment(base, eff_ext_weapon_id)
+                        .unwrap_or_else(|| prof.effective_ext_kind());
+                    match kind {
+                        16 => {
+                            loadout.role = crate::presets::RastaRole::Magnet;
+                            wt = 2;
+                            loadout.ext_style_id = 0;
+                            style = 0;
+                        }
+                        17 => {
+                            loadout.role = crate::presets::RastaRole::Tonfa;
+                            wt = 11;
+                            loadout.ext_style_id = 0;
+                            style = 0;
+                        }
+                        18 => {
+                            loadout.role = crate::presets::RastaRole::AccelAxe;
+                            wt = 0;
+                            loadout.ext_style_id = 0;
+                            style = 0;
+                        }
+                        c if c <= 14 => {
+                            wt = c as u8;
+                            let mut tmp = prof;
+                            tmp.weapon_type = wt;
+                            tmp.ext_weapon_kind = c + 1;
+                            loadout.role = tmp.role_for_weapon();
+                        }
+                        _ => {}
+                    }
+                    loadout.weapon_type = wt;
+                    loadout.ext_weapon_id = eff_ext_weapon_id;
+                }
+                write_u8(dest + CEQUIP_WEAPON_TYPE, wt);
+                for slot_i in 0..7u32 {
+                    let rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * slot_i;
+                    let _ = item_copy(rec, clean_item.as_ptr() as u32);
+                    // Copy ONLY the 36-byte item payload (`+0x04..+0x28`, words `1..10`) so
+                    // `dest`'s live `cEquipItem` vtable (`w == 0`) & skill buffer (`w == 10`) stay intact!
+                    for w in 1..10usize {
+                        write_u32(rec + (w as u32) * 4, prof.items[slot_i as usize][w]);
+                    }
+                    set_box_idx(dest + 4, slot_i, 0xffff);
+                }
+                if eff_ext_weapon_id != 0 {
+                    // Ensure carrier weapon slot 0 has a valid matching carrier category (`7 + wt`)
+                    // so `HunterPartyV1::prepare` cleanly binds the SDK extended weapon & model.
+                    let w_rec = dest + CEQUIP_ITEMS_BASE;
+                    let _ = item_copy(w_rec, clean_item.as_ptr() as u32);
+                    item_init(w_rec);
+                    write_u16(w_rec + 4, ((wt as u16) + 7) & 0x1f);
+                    write_u16(w_rec + 6, 1);
+                    set_box_idx(dest + 4, 0, 0xffff);
+                }
+            } else {
+                // Before Custom Rasta has saved its first equipment snapshot in `Custom Rasta: Equip`,
+                // spawn with clean starter gear (NEVER mirroring the human player's live armor or SDK weapon!).
+                wt = if prof.weapon_type <= 14 && prof.weapon_type != 5 {
+                    prof.weapon_type
+                } else {
+                    7
+                };
+                eff_ext_weapon_id = 0;
+                eff_ext_upgrade = 0;
+                eff_ext_jewels = [0; 3];
+                loadout.weapon_type = wt;
+                loadout.ext_weapon_id = 0;
+                write_u8(dest + CEQUIP_WEAPON_TYPE, wt);
+                let w_rec = dest + CEQUIP_ITEMS_BASE;
+                let _ = item_copy(w_rec, clean_item.as_ptr() as u32);
+                item_init(w_rec);
+                write_u16(w_rec + 4, ((wt as u16) + 7) & 0x1f);
+                write_u16(w_rec + 6, 1);
+                set_box_idx(dest + 4, 0, 0xffff);
+                for slot_i in 1..=5u32 {
+                    let rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * slot_i;
+                    let _ = item_copy(rec, clean_item.as_ptr() as u32);
+                    write_u32(rec + 4, slot_i);
+                    write_u16(rec + 8, 0);
+                    set_box_idx(dest + 4, slot_i, 0xffff);
+                }
+                let t_rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * 6;
+                let _ = item_copy(t_rec, clean_item.as_ptr() as u32);
+                set_box_idx(dest + 4, 6, 0xffff);
             }
-            // Detach all slots from the local player's equipment box.
-            set_box_idx(dest + 4, item_slot, 0xffff);
-        }
-        set_box_idx(dest + 4, 6, 0xffff);
-    }
 
-    // 4. Write hunter name into BOTH Hunter (+0x514, used by left HUD & overhead nameplates)
-    //    and Prowler (+0x534) UTF-8 name buffers so the Rasta's real name appears everywhere.
-    unsafe {
-        for i in 0..32usize {
-            let b = loadout.name[i];
-            write_u8(dest + CEQUIP_HUNTER_NAME + i as u32, b);
-            write_u8(dest + CEQUIP_PROWLER_NAME + i as u32, b);
-        }
-        write_u8(dest + CEQUIP_HUNTER_NAME + 31, 0);
-        write_u8(dest + CEQUIP_PROWLER_NAME + 31, 0);
-    }
+            write_u8(dest + CEQUIP_GENDER, prof.gender & 1);
+            write_u8(dest + CEQUIP_STYLE, style);
+            write_u8(dest + CEQUIP_VOICE, prof.voice.min(19) + 1);     // +0x4d5 = Voice 1..20 (1-based!)
+            write_u8(dest + CEQUIP_EYE_COLOR, prof.eye_color.min(9));  // +0x4d6 = Eye Color 0..9 (10 colors)
+            write_u8(dest + CEQUIP_FACE, prof.innerwear.min(6));       // +0x4d7 = Innerwear 0..6 (7 types)
+            write_u8(dest + CEQUIP_MAKEUP, prof.hair.min(29));         // +0x4da = Hair / part 5 (0..29)
+            write_u8(dest + CEQUIP_CLOTHING, prof.face.min(17));       // +0x4db = Face / part 6 (0..17)
+            write_u8(dest + CEQUIP_HAIR, prof.features.min(14));       // +0x4dc = Features/Makeup 0..14 (15 types)
 
-    // 5. Recalculate derived stats/skills/models and mark remote quest equipment slot VALID (bit 3).
-    //    Post-init safety net: if `cequip_init` stripped any armor slot (e.g. mixed-class host
-    //    piece), immediately restore the Rasta's universally wearable signature armor (`30001..=30017`)
-    //    so no Legend Rasta can EVER spawn naked!
-    unsafe {
-        cequip_init(dest, 1);
-        let mut stripped_any = false;
-        for &(item_slot, cat, equip_id) in &armor_ids {
-            if equip_id == 0 {
-                continue;
+            // Name
+            for i in 0..32usize {
+                let b = prof.name[i];
+                write_u8(dest + CEQUIP_HUNTER_NAME + i as u32, b);
+                write_u8(dest + CEQUIP_PROWLER_NAME + i as u32, b);
             }
-            let rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * item_slot;
-            let cur_cat = read_u16(rec + 4) & 0x1f;
-            let cur_id = read_u16(rec + 6);
-            if cur_cat == 0 || cur_id == 0 {
-                let _ = item_copy(rec, clean_item.as_ptr() as u32);
-                item_init(rec);
-                let hdr = (cat & 0x1f) | (((armor_lvl as u16) & 0x1f) << 5);
-                write_u16(rec + 4, hdr);
-                write_u16(rec + 6, equip_id);
-                write_u16(rec + 8, 0);
-                set_box_idx(dest + 4, item_slot, 0xffff);
-                stripped_any = true;
-            }
-        }
-        if stripped_any {
+            write_u8(dest + CEQUIP_HUNTER_NAME + 31, 0);
+            write_u8(dest + CEQUIP_PROWLER_NAME + 31, 0);
+
             cequip_init(dest, 1);
-        }
-        cequip_recalc(dest);
-        if let Some(body) = loadout.body_appearance {
-            let set_color: unsafe extern "C" fn(u32, u32, *const u32) =
-                core::mem::transmute((base + OFF_CEQUIP_SET_COLOR) as usize);
-            for (i, &rgba) in body.colors.iter().enumerate() {
+            cequip_recalc(dest);
+            if prof.has_equip_snapshot != 0 {
+                for (i, &rgba) in prof.armor_pigments.iter().enumerate() {
+                    set_color(dest, i as u32, &rgba as *const u32);
+                }
+            }
+            for (i, &rgba) in prof.char_colors.iter().enumerate() {
                 set_color(dest, (5 + i) as u32, &rgba as *const u32);
             }
+        }
+    } else {
+        unsafe {
+            item_init(clean_item.as_mut_ptr() as u32);
+            write_u8(dest + CEQUIP_WEAPON_TYPE, wt);
+            write_u8(dest + CEQUIP_GENDER, loadout.gender & 1);
+            write_u8(dest + CEQUIP_STYLE, style);
+            if let Some(body) = loadout.body_appearance {
+                write_u8(dest + CEQUIP_VOICE, body.voice);
+                write_u8(dest + CEQUIP_EYE_COLOR, body.eye_color);
+                write_u8(dest + CEQUIP_FACE, body.innerwear);
+                write_u8(dest + CEQUIP_MAKEUP, body.part5);
+                write_u8(dest + CEQUIP_CLOTHING, body.part6);
+                write_u8(dest + CEQUIP_HAIR, body.features);
+            } else {
+                write_u8(dest + CEQUIP_FACE, loadout.face);
+                write_u8(dest + CEQUIP_MAKEUP, 0);
+                write_u8(dest + CEQUIP_CLOTHING, 0);
+                write_u8(dest + CEQUIP_HAIR, loadout.hair);
+            }
+
+            let w_rec = dest + CEQUIP_ITEMS_BASE;
+            let _ = item_copy(w_rec, clean_item.as_ptr() as u32);
+            item_init(w_rec);
+            let w_cat = (wt as u16).wrapping_add(7) & 0x1f;
+            let w_hdr = w_cat | (((weapon_lvl as u16) & 0x1f) << 5);
+            write_u16(w_rec + 4, w_hdr);
+            write_u16(w_rec + 6, loadout.weapon_id);
+            if wt == 13 {
+                let kinsect_lvl = core::cmp::min(weapon_lvl, 10);
+                write_u8(w_rec + 16, 11);
+                write_u8(w_rec + 17, kinsect_lvl);
+                write_u8(w_rec + 18, 9);
+                write_u8(w_rec + 19, 5);
+                write_u8(w_rec + 20, 19);
+                write_u8(w_rec + 31, 3);
+            }
+            set_box_idx(dest + 4, 0, 0xffff);
+        }
+
+        let armor_ids: [(u32, u16, u16); 5] = [
+            (1, 1, loadout.body_id),
+            (2, 2, loadout.arm_id),
+            (3, 3, loadout.waist_id),
+            (4, 4, loadout.leg_id),
+            (5, 5, loadout.head_id),
+        ];
+        unsafe {
+            for &(item_slot, cat, equip_id) in &armor_ids {
+                let rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * item_slot;
+                if equip_id > 0 {
+                    let _ = item_copy(rec, clean_item.as_ptr() as u32);
+                    item_init(rec);
+                    let hdr = (cat & 0x1f) | (((armor_lvl as u16) & 0x1f) << 5);
+                    write_u16(rec + 4, hdr);
+                    write_u16(rec + 6, equip_id);
+                    write_u16(rec + 8, 0);
+                }
+                set_box_idx(dest + 4, item_slot, 0xffff);
+            }
+            set_box_idx(dest + 4, 6, 0xffff);
+        }
+
+        unsafe {
+            for i in 0..32usize {
+                let b = loadout.name[i];
+                write_u8(dest + CEQUIP_HUNTER_NAME + i as u32, b);
+                write_u8(dest + CEQUIP_PROWLER_NAME + i as u32, b);
+            }
+            write_u8(dest + CEQUIP_HUNTER_NAME + 31, 0);
+            write_u8(dest + CEQUIP_PROWLER_NAME + 31, 0);
+        }
+
+        unsafe {
+            cequip_init(dest, 1);
+            let mut stripped_any = false;
+            for &(item_slot, cat, equip_id) in &armor_ids {
+                if equip_id == 0 {
+                    continue;
+                }
+                let rec = dest + CEQUIP_ITEMS_BASE + CEQUIP_ITEM_STRIDE * item_slot;
+                let cur_cat = read_u16(rec + 4) & 0x1f;
+                let cur_id = read_u16(rec + 6);
+                if cur_cat == 0 || cur_id == 0 {
+                    let _ = item_copy(rec, clean_item.as_ptr() as u32);
+                    item_init(rec);
+                    let hdr = (cat & 0x1f) | (((armor_lvl as u16) & 0x1f) << 5);
+                    write_u16(rec + 4, hdr);
+                    write_u16(rec + 6, equip_id);
+                    write_u16(rec + 8, 0);
+                    set_box_idx(dest + 4, item_slot, 0xffff);
+                    stripped_any = true;
+                }
+            }
+            if stripped_any {
+                cequip_init(dest, 1);
+            }
+            cequip_recalc(dest);
+            if let Some(body) = loadout.body_appearance {
+                for (i, &rgba) in body.colors.iter().enumerate() {
+                    set_color(dest, (5 + i) as u32, &rgba as *const u32);
+                }
+            }
+        }
+    }
+
+    // 5b. Equip weapon- & style-matched Hunter Arts I/II/III + SP flags and mark `cEquip` VALID.
+    unsafe {
+        let set_art: unsafe extern "C" fn(u32, u32, u32) =
+            core::mem::transmute((base + OFF_CEQUIP_SET_HUNTER_ART) as usize);
+        let set_sp: unsafe extern "C" fn(u32, u32, u32) =
+            core::mem::transmute((base + OFF_CEQUIP_SET_HUNTER_ART_SP) as usize);
+        for k in 0..3u32 {
+            set_art(dest + 4, k, loadout.hunter_arts[k as usize] as u32);
+            set_sp(dest + 4, k, ((loadout.hunter_arts_sp >> k) & 1) as u32);
         }
         cequip_set_valid(dest, 1);
         let rasta_atk = read_i16(dest + CEQUIP_FINAL_ATTACK);
         forge::log::prelude::error!(
-            "[legend_rasta] equip slot {} '{}': wid={} wlvl={} local_atk={} rasta_atk={}",
+            "[legend_rasta] equip slot {} '{}': wt={} wid={} style={} ext_st={} arts={:?} sp={:#x} local_atk={} rasta_atk={}",
             slot,
             loadout.name_str(),
+            wt,
             loadout.weapon_id,
-            weapon_lvl,
+            style,
+            loadout.ext_style_id,
+            loadout.hunter_arts,
+            loadout.hunter_arts_sp,
             local_atk,
             rasta_atk
         );
     }
 
     // 6. Spawn the real `uPlayerQuest` actor into `sPlayer->players[slot]`!
-    //    Always prefer `0-mhgu-sdk`'s `mhgu::HunterPartyV1` (`Role::Simulated`) for ALL 17 Legend
-    //    Rastas — both extended weapons (`ext_weapon_id != 0`, e.g. Leila Tonfa `22013`, Graham
-    //    Magnet Spike `22014`, Taunie Li Accel Axe `22015`) AND native weapons (`equipment = 0,
-    //    upgrade = 0, style = 0`). Registering every Legend Rasta as `Role::Simulated` ensures
-    //    `0-mhgu-sdk` (`Roster::peer`) never mistakes native-weapon Rastas for `Role::Remote`
-    //    network peers, keeping host Magnetic Bind (`GroundHoldV1`) working cleanly in solo
-    //    Gathering Hub quests! Falls back to native `spawnPlayer` only if `HunterPartyV1` is
-    //    absent (older `0-mhgu-sdk`).
+    //    Always prefer `0-mhgu-sdk`'s `mhgu::HunterPartyV1` (`Role::Simulated`) for ALL Rastas —
+    //    both extended weapons/styles (Tonfa, Magnet Spike, Accel Axe, Extreme Style `10..=15`,
+    //    Hagyoku Style `50033..=50036`) AND native weapons/styles (`equipment = 0, style = 0`).
     let mut sdk_simulated = false;
     let mut sdk_ext_controller = false;
     let mut actor = 0u32;
 
-    if loadout.ext_weapon_id != 0 || loadout.ext_style_id != 0 {
+    if eff_ext_weapon_id != 0 || loadout.ext_style_id != 0 {
         let mut sim = party::Simulation {
-            equipment: loadout.ext_weapon_id,
-            upgrade: if loadout.ext_weapon_id != 0 {
-                weapon_lvl as u16
+            equipment: eff_ext_weapon_id,
+            upgrade: if eff_ext_weapon_id != 0 {
+                eff_ext_upgrade
             } else {
                 0
             },
-            jewels: [0; 3],
+            jewels: if eff_ext_weapon_id != 0 {
+                eff_ext_jewels
+            } else {
+                [0; 3]
+            },
             style: loadout.ext_style_id,
             poll: Some(crate::rasta_party_poll),
         };
         crate::set_spawning_rasta_slot(slot);
         let mut spawned = unsafe { party::prepare_and_spawn(base, slot, dest, &sim) };
+        if spawned.is_err() && sim.jewels != [0; 3] {
+            sim.jewels = [0; 3];
+            spawned = unsafe { party::prepare_and_spawn(base, slot, dest, &sim) };
+        }
         if spawned.is_err() && sim.upgrade > 0 {
-            // Retry at upgrade level 0 in case the weapon has fewer tiers.
             sim.upgrade = 0;
+            sim.jewels = [0; 3];
             spawned = unsafe { party::prepare_and_spawn(base, slot, dest, &sim) };
         }
         crate::set_spawning_rasta_slot(0);
@@ -506,13 +658,16 @@ pub unsafe fn build_and_spawn_rasta(
             }
             Err(reason) => {
                 forge::log::prelude::error!(
-                    "[legend_rasta] HunterPartyV1 extended skipped ({}) for ext_wid={}/style={} -> trying native HunterPartyV1 wt={} wid={}",
+                    "[legend_rasta] HunterPartyV1 extended skipped ({}) for ext_wid={}/style={} -> trying native HunterPartyV1 wt={}",
                     reason,
-                    loadout.ext_weapon_id,
+                    eff_ext_weapon_id,
                     loadout.ext_style_id,
-                    loadout.weapon_type,
-                    loadout.weapon_id
+                    wt
                 );
+                if loadout.ext_style_id != 0 {
+                    loadout.ext_style_id = 0;
+                    loadout.style_choice = crate::styles::StyleChoice::Guild;
+                }
             }
         }
     }
@@ -575,6 +730,77 @@ pub unsafe fn build_and_spawn_rasta(
     (actor, sdk_simulated, sdk_ext_controller)
 }
 
+/// Performs a clean in-place action & command-table reset (clearing stuck cliff-jump /
+/// fall / area-exit-lock / command-ban / zero-cmd-table states) WITHOUT moving the actor.
+pub unsafe fn reset_stuck_action_in_place(base: u32, actor: u32) {
+    if actor == 0 {
+        return;
+    }
+    unsafe {
+        let px = read_f32(actor + PL_POS_X);
+        let py = read_f32(actor + PL_POS_Y);
+        let pz = read_f32(actor + PL_POS_Z);
+        if px.is_finite() && py.is_finite() && pz.is_finite() {
+            write_f32(actor + PL_PREV_POS_X, px);
+            write_f32(actor + PL_PREV_POS_Y, py);
+            write_f32(actor + PL_PREV_POS_Z, pz);
+            write_f32(actor + PL_FLOOR_Y, py);
+        }
+        write_f32(actor + PL_VEL_X, 0.0);
+        write_f32(actor + PL_VEL_Y, 0.0);
+        write_f32(actor + PL_VEL_Z, 0.0);
+        write_f32(actor + PL_ACCEL_X, 0.0);
+        write_f32(actor + PL_ACCEL_Y, 0.0);
+        write_f32(actor + PL_ACCEL_Z, 0.0);
+        write_u32(actor + PL_ACTION_LOCK, 0);
+        write_f32(actor + PL_INPUT_LOCK_TIMER, 0.0);
+        // Clear all MHGU command/area-exit lockout fields verified from 0x29bd54, 0x2e9d88,
+        // 0x2a7df0, 0x282dbc, 0x2ae498, and 0-mhgu-sdk's input.rs (lines 129-133)!
+        write_f32(actor + PL_CMD_LOCK_TIMER, 0.0);
+        write_f32(actor + PL_RESTRICT_CMD_TIMER, 0.0);
+        let env = read_u32(actor + PL_ENV_FLAGS);
+        write_u32(actor + PL_ENV_FLAGS, env & !0x0000_2020);
+        write_u32(actor + PL_ACT_FLAGS_LO, 0);
+        write_u32(actor + PL_ACT_FLAGS_HI, 0);
+        write_u8(actor + PL_MOUNT_PULL_FLAG, 0);
+
+        let wflags = read_u8(actor + PL_WEAPON_DRAWN);
+        // Clear both airborne (0x40) and drawn (0x01) bits so Standing Idle (1, 0) + cmd #1000
+        // stays 100% synchronized with `drawn == false` and the AI immediately resumes moving/drawing.
+        write_u8(actor + PL_WEAPON_DRAWN, wflags & !(PL_AIRBORNE_BIT | 0x01));
+
+        // Temporarily grant `isLocal = 1` strictly for `finish_weapon_state` + `change_action(1, 0)`
+        // + `set_cmd(1000)` and immediately restore before returning, so both native and SDK
+        // simulated actors exit frozen cliff/fall/landing actions reliably.
+        let prev_flags = read_u32(actor + PL_FLAGS);
+        let had_local = (prev_flags & 1) != 0;
+        if !had_local {
+            write_u32(actor + PL_FLAGS, prev_flags | 1);
+        }
+        if read_u32(actor + PL_COMMON_CMD_TBL) == 0 || read_u32(actor + PL_WEAPON_CMD_TBL) == 0 {
+            let load_cmds: unsafe extern "C" fn(u32) =
+                core::mem::transmute((base + OFF_LOAD_CMD_TABLES) as usize);
+            load_cmds(actor);
+        }
+        let finish: unsafe extern "C" fn(u32) =
+            core::mem::transmute((base + OFF_FINISH_WEAPON_STATE) as usize);
+        finish(actor);
+        let change_act: unsafe extern "C" fn(u32, u32, u32, u32) -> u32 =
+            core::mem::transmute((base + OFF_CHANGE_ACTION) as usize);
+        let _ = change_act(actor, 1, 0, 0);
+        // Re-clear action lock bits AFTER change_action/finish_weapon_state in case either re-armed one.
+        write_u32(actor + PL_ACT_FLAGS_HI, read_u32(actor + PL_ACT_FLAGS_HI) & !0x0000_0400);
+        write_f32(actor + PL_CMD_LOCK_TIMER, 0.0);
+        let set_cmd: unsafe extern "C" fn(u32, u32, u32) =
+            core::mem::transmute((base + OFF_SET_CMD_TABLE) as usize);
+        set_cmd(actor, 1000, 0);
+        if !had_local {
+            let cur_flags = read_u32(actor + PL_FLAGS);
+            write_u32(actor + PL_FLAGS, cur_flags & !1);
+        }
+    }
+}
+
 /// Warps a Legend Rasta actor into a clean staggered formation on solid ground next to the local
 /// player, resetting sweep history (`+0x1000`), velocity/acceleration (`+0x1010/+0x1020`), cached
 /// floor height (`+0x10f0`), and (when `reset_airborne` is true) any stuck airborne/falling action
@@ -585,7 +811,7 @@ pub unsafe fn place_near_local(
     local_actor: u32,
     slot: u32,
     reset_airborne: bool,
-    sdk_simulated: bool,
+    _sdk_simulated: bool,
 ) {
     let lx = unsafe { read_f32(local_actor + PL_POS_X) };
     let ly = unsafe { read_f32(local_actor + PL_POS_Y) };
@@ -598,12 +824,12 @@ pub unsafe fn place_near_local(
     let larea = unsafe { read_u8(local_actor + PL_AREA) };
 
     // Tight flanking formation close to the local player so rescues & area-follow never drop a
-    // Rasta 140+ units behind the player straight into an area-exit trigger or off a cliff edge!
+    // Rasta 80+ units off a narrow cliff edge or into an area-exit trigger!
     let (angle_offset, radius): (u16, f32) = if reset_airborne {
         match slot {
-            1 => (0x3800, 68.0), // ~+78 deg (right flank)
-            2 => (0xC800, 68.0), // ~-78 deg (left flank)
-            _ => (0x5800, 82.0), // ~+124 deg (close rear-right)
+            1 => (0x3800, 44.0), // ~+78 deg (close right flank)
+            2 => (0xC800, 44.0), // ~-78 deg (close left flank)
+            _ => (0x6000, 52.0), // ~+135 deg (close rear-right)
         }
     } else {
         match slot {
@@ -614,14 +840,18 @@ pub unsafe fn place_near_local(
     };
     let form_yaw = lyaw.wrapping_add(angle_offset);
     let (s, c) = sin_cos_yaw(form_yaw);
-    let nx = lx + s * radius;
-    let ny = ly + 2.0;
-    let nz = lz + c * radius;
     let floor_y = if local_floor.is_finite() && (local_floor - ly).abs() < 120.0 {
         local_floor
     } else {
         ly
     };
+    let nx = lx + s * radius;
+    let ny = if reset_airborne && local_floor.is_finite() && (local_floor - ly).abs() < 85.0 {
+        floor_y + 2.0
+    } else {
+        ly + 2.0
+    };
+    let nz = lz + c * radius;
 
     unsafe {
         write_u8(actor + PL_AREA, larea);
@@ -645,38 +875,7 @@ pub unsafe fn place_near_local(
         write_u16(actor + PL_TARGET_YAW, lyaw);
 
         if reset_airborne {
-            let wflags = read_u8(actor + PL_WEAPON_DRAWN);
-            let was_airborne = (wflags & PL_AIRBORNE_BIT) != 0;
-            let grp = read_u16(actor + PL_ACTION_GROUP);
-            let slt = read_u16(actor + PL_ACTION_SLOT);
-            write_u8(actor + PL_WEAPON_DRAWN, wflags & !PL_AIRBORNE_BIT);
-            if was_airborne || grp != 1 || slt != 0 {
-                // Non-SDK Rastas need temporary `isLocal = 1` so `change_action` & `set_cmd(1000)`
-                // are honored when `place_near_local` runs inside `think()`.
-                // `HunterPartyV1` simulated actors NEVER acquire `PL_FLAGS |= 1`.
-                let prev_flags = read_u32(actor + PL_FLAGS);
-                let need_temp_local = !sdk_simulated && (prev_flags & 1) == 0;
-                if need_temp_local {
-                    write_u32(actor + PL_FLAGS, prev_flags | 1);
-                }
-                let finish: unsafe extern "C" fn(u32) =
-                    core::mem::transmute((base + OFF_FINISH_WEAPON_STATE) as usize);
-                finish(actor);
-                // Force-exit frozen cliff-jump, climb, or jump-to-zone-exit actions (`grp == 1 && slt >= 80`,
-                // e.g. Volcanic Hollow ledges) cleanly back to Standing Idle `(1, 0)`.
-                if was_airborne || grp != 1 || slt >= 80 {
-                    let change_act: unsafe extern "C" fn(u32, u32, u32, u32) -> u32 =
-                        core::mem::transmute((base + OFF_CHANGE_ACTION) as usize);
-                    let _ = change_act(actor, 1, 0, 0);
-                }
-                let set_cmd: unsafe extern "C" fn(u32, u32, u32) =
-                    core::mem::transmute((base + OFF_SET_CMD_TABLE) as usize);
-                set_cmd(actor, 1000, 0);
-                if need_temp_local {
-                    let cur_flags = read_u32(actor + PL_FLAGS);
-                    write_u32(actor + PL_FLAGS, cur_flags & !1);
-                }
-            }
+            reset_stuck_action_in_place(base, actor);
         }
     }
 }

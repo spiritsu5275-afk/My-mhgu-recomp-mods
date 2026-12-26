@@ -12,26 +12,24 @@ include!("../target/assets/routes.rs");
 const ROUTES: &[u8] = include_bytes!("../target/assets/routes.bin");
 static FX: Bank = Bank::new(cr"effect\xr_ax\particles", ROUTES);
 // 8 owners * 4 slots: owners 0..4 for controlled hunters (local + simulated), 4..8 for remote peers.
-static ACTION_UNITS: TrackedUnits<32> = TrackedUnits::new();
+static UNITS: TrackedUnits<32> = TrackedUnits::new();
 
 extern "C" fn on_unit_released(unit: u32) {
-    ACTION_UNITS.forget(unit);
+    UNITS.forget(unit);
 }
 
 pub fn bind(style_id: u32) -> bool {
-    ACTION_UNITS.bind(style_id, on_unit_released)
+    UNITS.bind(style_id, on_unit_released)
 }
 
 pub unsafe fn preload() {
     unsafe { FX.preload() };
 }
 
-/// Charge uses the three dorsal vents on the weapon root.
+/// Charge flames attach to the weapon root; action effects follow the hunter.
 unsafe fn resolve_anchor(actor: u32, route: Route) -> Option<Anchor> {
     let (parent, resolved_joint) = match route {
-        Route::BurnerNormal | Route::BurnerFullAccel => {
-            (unsafe { hunter::weapon_parent(actor)? }, 0)
-        }
+        Route::BurnerNormal | Route::BurnerFullAccel => (unsafe { hunter::weapon_parent(actor)? }, 0),
         _ => (unsafe { Character::from_raw(actor)?.particle_parent()? }, -1),
     };
     Some(Anchor::JointPose {
@@ -54,8 +52,8 @@ unsafe fn tracked(actor: u32, route: Route, slot: usize) -> bool {
         return false;
     };
     unsafe {
-        ACTION_UNITS.stop_slots(slot..slot + 1);
-        ACTION_UNITS.emit_layers(&FX, route as usize, anchor, 1, slot) == 0
+        UNITS.stop_slots(slot..slot + 1);
+        UNITS.emit_layers(&FX, route as usize, anchor, 1, slot) == 0
     }
 }
 
@@ -76,7 +74,7 @@ pub unsafe fn wake(actor: u32, owner: usize, active: u8, wanted: u8) -> u8 {
             continue;
         }
         if wanted & bit == 0 {
-            unsafe { ACTION_UNITS.stop_slots(slot..slot + 1) };
+            unsafe { UNITS.stop_slots(slot..slot + 1) };
             live &= !bit;
         } else if unsafe { tracked(actor, route, slot) } {
             live |= bit;
@@ -100,7 +98,7 @@ pub unsafe fn start_peer(actor: u32, route: Route, peer_index: usize) {
 pub unsafe fn stop_peer(peer_index: usize) {
     if peer_index < 4 {
         let slot = 16 + 4 * peer_index;
-        unsafe { ACTION_UNITS.stop_slots(slot..slot + 4) };
+        unsafe { UNITS.stop_slots(slot..slot + 4) };
     }
 }
 
@@ -108,23 +106,41 @@ pub unsafe fn stop_peer(peer_index: usize) {
 pub unsafe fn stop_for(actor: u32) {
     let owner = crate::party::slot_of(actor);
     let base = 4 * owner;
-    unsafe { ACTION_UNITS.stop_slots(base..base + 4) };
+    unsafe { UNITS.stop_slots(base..base + 4) };
+}
+
+/// Stop this controlled hunter's action/flash VFX (slots 0, 2, 3) while keeping slot 1
+/// (dorsal charge burner flame) alive across charged attack release until natural fade-out!
+pub unsafe fn stop_for_keep_slot1(actor: u32) {
+    let owner = crate::party::slot_of(actor);
+    let base = 4 * owner;
+    unsafe {
+        UNITS.stop_slots(base..base + 1);
+        UNITS.stop_slots(base + 2..base + 4);
+    }
+}
+
+/// Stop only this controlled hunter's dorsal charge burner (slot 1) so live particles fade out smoothly.
+pub unsafe fn stop_burner(actor: u32) {
+    let owner = crate::party::slot_of(actor);
+    let base = 4 * owner;
+    unsafe { UNITS.stop_slots(base + 1..base + 2) };
 }
 
 /// Stop a controlled VFX slice by explicit slot index (`0..4`), safe even after actor retirement.
 pub unsafe fn stop_slot(owner: usize) {
     if owner < 4 {
         let base = 4 * owner;
-        unsafe { ACTION_UNITS.stop_slots(base..base + 4) };
+        unsafe { UNITS.stop_slots(base..base + 4) };
     }
 }
 
 /// Stop only the local slot 0 action, including deferred emitters.
 pub unsafe fn stop_local() {
-    unsafe { ACTION_UNITS.stop_slots(0..4) };
+    unsafe { UNITS.stop_slots(0..4) };
 }
 
 /// Release every owner when a new hunt begins.
 pub unsafe fn stop_all() {
-    unsafe { ACTION_UNITS.stop() };
+    unsafe { UNITS.stop() };
 }

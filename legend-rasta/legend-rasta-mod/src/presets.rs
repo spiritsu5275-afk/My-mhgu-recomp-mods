@@ -4,6 +4,8 @@
 //! MHF-Z Legend Rastas can be overridden via `legend_rasta.ini` or later swapped
 //! directly for main-game hunters without changing the spawning/AI core.
 
+use crate::styles::StyleChoice;
+
 /// Behavioral archetype modeled after MHF-Z Legend Rasta roles.
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub enum RastaRole {
@@ -87,6 +89,14 @@ pub struct RastaLoadout {
     pub ext_weapon_id: u16,
     /// Optional `0-mhgu-sdk` registered style ID (`0` = native style or independent weapon's style).
     pub ext_style_id: u16,
+    /// Selected Hunting Style override (`Auto` = preset default, or Guild..Hagyoku).
+    pub style_choice: StyleChoice,
+    /// Equipped MHGU Hunter Art IDs (`1..=190`, `0` = empty/unused slot).
+    pub hunter_arts: [u16; 3],
+    /// Low 3 bits mark Hunter Art slots I/II/III as SP Arts.
+    pub hunter_arts_sp: u8,
+    /// True when this slot spawns the player's Custom Legend Rasta (`custom::CustomRastaProfile`).
+    pub is_custom_rasta: bool,
 }
 
 impl RastaLoadout {
@@ -111,6 +121,10 @@ impl RastaLoadout {
             body_appearance: None,
             ext_weapon_id: 0,
             ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
         }
     }
 
@@ -166,6 +180,10 @@ pub const PRESET_FLORA: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 2. Edward (爱德华) — Iconic MHF-Z LS Legend Rasta (Vanguard / Spirit Combos)
@@ -190,6 +208,10 @@ pub const PRESET_EDWARD: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 3. Frau (芙劳) — Iconic MHF-Z DB Legend Rasta (Rush / Demon Flurry)
@@ -214,6 +236,10 @@ pub const PRESET_FRAU: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 4. Reira (蕾拉) — Iconic MHF-Z GS Legend Rasta (Heavy / Draw Charge)
@@ -238,6 +264,10 @@ pub const PRESET_REIRA: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 5. Gineru (吉内鲁) — Iconic MHF-Z Lance Legend Rasta (Tank / Guard Poke)
@@ -262,6 +292,10 @@ pub const PRESET_GINERU: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 6. Chilka (奇尔卡) — Iconic MHF-Z HH Legend Rasta (Horn / Buff + Support)
@@ -286,6 +320,10 @@ pub const PRESET_CHILKA: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 7. Taizo (泰藏) — Iconic MHF-Z Hammer Legend Rasta (KO / Charge Uppercut)
@@ -310,6 +348,10 @@ pub const PRESET_TAIZO: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 8. Keith (基斯) — Official MHF-Z Gunlance Legend Rasta (Gunlance / Shelling & Full Burst)
@@ -334,6 +376,10 @@ pub const PRESET_KEITH: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 9. Chloe (克洛艾) — Official MHF-Z Switch Axe Legend Rasta (Switch Axe / Sword Morph)
@@ -358,6 +404,10 @@ pub const PRESET_CHLOE: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 10. Tiala (蒂亚拉) — Official MHF-Z Light Bowgun Legend Rasta (Gunner / Mobile Rapid Fire)
@@ -382,6 +432,10 @@ pub const PRESET_TIALA: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 11. Yuwel (尤维尔) — Official MHF-Z Heavy Bowgun Legend Rasta (Gunner / Heavy Firepower)
@@ -406,6 +460,10 @@ pub const PRESET_YUWEL: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 12. Natasha (娜塔莎) — Official MHF-Z Bow Legend Rasta (Archer / Rapid Charge & Power Shot)
@@ -430,6 +488,10 @@ pub const PRESET_NATASHA: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 13. Leila (莱拉) — Official MHF-Z Tonfa Legend Rasta (Aerial Tonfa / Dual-Hand Vault Flurry)
@@ -454,6 +516,10 @@ pub const PRESET_LEILA: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 22013, // w17 Leila's signature Tonfa (via HunterPartyV1 + 1-frontier-weapons)
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 14. Graham (格拉汉姆) — Official MHF-Z Magnet Spike Legend Rasta (Heavy Magnet Slams & KO)
@@ -478,6 +544,10 @@ pub const PRESET_GRAHAM: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 22014, // w16 Graham's signature Magnet Spike (via HunterPartyV1 + 1-frontier-weapons)
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 15. Taunie Li (李翔) — MHXR Accel Axe Companion Hunter (Jet Slashes, Burst Charge & Full Burst)
@@ -511,6 +581,10 @@ pub const PRESET_TAUNIE_LI: RastaLoadout = RastaLoadout {
     }),
     ext_weapon_id: 22015, // w18 Expedition Special Accel Axe (via HunterPartyV1 + 4-xr-weapons)
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 16. Master Utsushi (倪泰) — MHRise Sunbreak Follower Charge Blade Hunter
@@ -535,6 +609,10 @@ pub const PRESET_UTSUSHI: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 /// 17. Nero (尼禄) — DMC4 Special Edition Insect Glaive Hunter
@@ -559,6 +637,10 @@ pub const PRESET_NERO: RastaLoadout = RastaLoadout {
     body_appearance: None,
     ext_weapon_id: 0,
     ext_style_id: 0,
+    style_choice: StyleChoice::Auto,
+    hunter_arts: [0; 3],
+    hunter_arts_sp: 0,
+    is_custom_rasta: false,
 };
 
 pub fn preset_by_name(name: &str) -> Option<RastaLoadout> {

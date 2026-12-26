@@ -144,6 +144,7 @@ fn register() -> Result<(), RegisterError> {
             STYLE_ID,
             &hit::HitHooks {
                 expand: Some(media::expand),
+                on_resolved: Some(battle::on_hit_resolved),
                 on_strike: Some(gauge::on_hit),
                 physical: Some(&battle::PHYSICAL_POWER),
                 ..Default::default()

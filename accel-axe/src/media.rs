@@ -31,8 +31,25 @@ pub const SHAPE_RISING_SHOT: usize = 12;
 pub const SHAPE_HEAVY_SHOT: usize = 13;
 pub const SHAPE_DIVE: usize = 14;
 pub const SHAPE_SLAM: usize = 15;
+pub const SHAPE_FB_SWING2: usize = 16;
+pub const SHAPE_SPIN_BURST_LOOP: usize = 17;
+pub const SHAPE_SPIN_BURST_FIN: usize = 18;
+pub const SHAPE_FB_SWING1: usize = 19;
+pub const SHAPE_FB_SWING3: usize = 20;
+pub const SHAPE_RISING_MELEE: usize = 21;
+pub const SHAPE_SPIN_CRESCENT: usize = 22;
+pub const SHAPE_X3_HEAVY: usize = 23;
+pub const SHAPE_AXE_M1_HALF: usize = 24;
+pub const SHAPE_X2_SWEEP: usize = 25;
+pub const SHAPE_AXE_M3_HALF: usize = 26;
+pub const SHAPE_AXE_SHOT_HALF: usize = 27;
+pub const SHAPE_AXE_HEAVY_HALF: usize = 28;
+pub const SHAPE_AXE_M1_120: usize = 29;
+pub const SHAPE_A1_SHOT_135: usize = 30;
+pub const SHAPE_AXE_HEAVY_135: usize = 31;
+pub const SHAPE_RISING_BALL: usize = 32;
 
-static SHAPES: [CachedHitShape; 16] = [
+static SHAPES: [CachedHitShape; 33] = [
     CachedHitShape::new(cr"player\hit\xr_ax\melee_1"),
     CachedHitShape::new(cr"player\hit\xr_ax\melee_2"),
     CachedHitShape::new(cr"player\hit\xr_ax\melee_3"),
@@ -49,6 +66,23 @@ static SHAPES: [CachedHitShape; 16] = [
     CachedHitShape::new(cr"player\hit\xr_ax\heavy"),
     CachedHitShape::new(cr"player\hit\xr_ax\dive"),
     CachedHitShape::new(cr"player\hit\xr_ax\slam"),
+    CachedHitShape::new(cr"player\hit\xr_ax\fb_swing2"),
+    CachedHitShape::new(cr"player\hit\xr_ax\spin_loop"),
+    CachedHitShape::new(cr"player\hit\xr_ax\spin_fin"),
+    CachedHitShape::new(cr"player\hit\xr_ax\fb_swing1"),
+    CachedHitShape::new(cr"player\hit\xr_ax\fb_swing3"),
+    CachedHitShape::new(cr"player\hit\xr_ax\rising_melee"),
+    CachedHitShape::new(cr"player\hit\xr_ax\spin_crescent"),
+    CachedHitShape::new(cr"player\hit\xr_ax\x3_heavy"),
+    CachedHitShape::new(cr"player\hit\xr_ax\axe_m1_half"),
+    CachedHitShape::new(cr"player\hit\xr_ax\x2_sweep"),
+    CachedHitShape::new(cr"player\hit\xr_ax\axe_m3_half"),
+    CachedHitShape::new(cr"player\hit\xr_ax\axe_shot_half"),
+    CachedHitShape::new(cr"player\hit\xr_ax\axe_heavy_half"),
+    CachedHitShape::new(cr"player\hit\xr_ax\axe_m1_120"),
+    CachedHitShape::new(cr"player\hit\xr_ax\a1_shot_135"),
+    CachedHitShape::new(cr"player\hit\xr_ax\axe_heavy_135"),
+    CachedHitShape::new(cr"player\hit\xr_ax\rising_ball"),
 ];
 
 static WEAPON_SE: Bank = Bank::new(cr"sound\se\pl\xr_ax\weapon");
@@ -155,7 +189,13 @@ unsafe fn serial(hit: u32) -> u16 {
 unsafe fn blast_center(actor: u32, shape: usize) -> Option<[f32; 3]> {
     let joint = match shape {
         SHAPE_SHOT => 5,
-        SHAPE_RISING_SHOT | SHAPE_HEAVY_SHOT => 4,
+        SHAPE_RISING_SHOT => {
+            // Edition 2: Anchor A2 Hit 2 at the forward rising nozzle/tip (joint 5 + 35cm up)
+            // at f28 so it sits close above/ahead of Hit 1 without overlapping it!
+            let pose = unsafe { hunter::weapon_joint_pose(actor, 5)? };
+            return Some([pose[12], pose[13] + 35.0, pose[14]]);
+        }
+        SHAPE_HEAVY_SHOT => 4,
         SHAPE_DIVE => return unsafe { Character::from_raw(actor) }?.direct_joint_position(2),
         SHAPE_SLAM => {
             let [x, y, z] = unsafe { Character::from_raw(actor) }?.position();
@@ -188,11 +228,25 @@ pub unsafe extern "C" fn expand(actor: u32, hit: u32) -> u32 {
         return 0;
     }
     if let Some(radius) = strike.radius {
-        // Sample after animation, then leave the explosion at that world point.
+        // Sample after animation, then leave the explosion at that world point —
+        // EXCEPT `SHAPE_RISING_SHOT` (v1.4: drifts very slowly toward axe body joint 4 across f28..41!).
         if strike.center.is_none() {
             strike.center = unsafe { blast_center(actor, strike.shape) }
                 .filter(|point| point.iter().all(|v| v.is_finite()));
             ACTIVE.with(|table| table[owner][index] = Some(strike));
+        } else if strike.shape == SHAPE_RISING_SHOT
+            && let Some(mut cur) = strike.center
+            && let Some(pose) = unsafe { hunter::weapon_joint_pose(actor, 4) }
+        {
+            let target = [pose[12], pose[13], pose[14]];
+            if target.iter().all(|v| v.is_finite()) {
+                const DRIFT: f32 = 0.025;
+                cur[0] += (target[0] - cur[0]) * DRIFT;
+                cur[1] += (target[1] - cur[1]) * DRIFT;
+                cur[2] += (target[2] - cur[2]) * DRIFT;
+                strike.center = Some(cur);
+                ACTIVE.with(|table| table[owner][index] = Some(strike));
+            }
         }
         return u32::from(
             strike
@@ -208,9 +262,12 @@ pub unsafe extern "C" fn expand(actor: u32, hit: u32) -> u32 {
                 | battle::ACT_COMBO_2_FROM_DASH
                 | battle::ACT_COMBO_2_FROM_BURST,
             ),
-            SHAPE_MELEE_1 | SHAPE_MELEE_4,
+            SHAPE_MELEE_1 | SHAPE_MELEE_4 | SHAPE_X2_SWEEP,
         ) => (1402, false),
-        (Some(battle::ACT_RISING_SLASH), SHAPE_MELEE_2 | SHAPE_MELEE_5) => (1405, true),
+        (
+            Some(battle::ACT_RISING_SLASH),
+            SHAPE_MELEE_2 | SHAPE_MELEE_5 | SHAPE_RISING_MELEE | SHAPE_RISING_BALL,
+        ) => (1405, true),
         _ => return 0,
     };
     let right = motion::right_hand(clip, unsafe { MotionFrame::sample(actor) });
@@ -234,6 +291,35 @@ pub unsafe fn submit_strike(
     hitstop: u8,
     is_blast: bool,
 ) {
+    unsafe {
+        submit_strike_tagged(
+            actor,
+            shape_idx,
+            motion_value,
+            bonus_pct,
+            delay,
+            duration,
+            stun,
+            hitstop,
+            is_blast,
+            0,
+        );
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub unsafe fn submit_strike_tagged(
+    actor: u32,
+    shape_idx: usize,
+    motion_value: u16,
+    bonus_pct: u8,
+    delay: f32,
+    duration: f32,
+    stun: u8,
+    hitstop: u8,
+    is_blast: bool,
+    tag: u16,
+) {
     let Some(shape) = SHAPES.get(shape_idx).and_then(|s| unsafe { s.load() }) else {
         return;
     };
@@ -256,7 +342,11 @@ pub unsafe fn submit_strike(
     };
     let blades = BLADE_CONTACT_OFFSETS.map(|off| actor + off);
     let previous = blades.map(|hit| unsafe { serial(hit) });
-    if !mhgu_sdk::combat::hit::HitPolicy::DEFAULT.strike(actor, &strike, &shape) {
+    let policy = mhgu_sdk::combat::hit::HitPolicy {
+        tag,
+        ..mhgu_sdk::combat::hit::HitPolicy::DEFAULT
+    };
+    if !policy.strike(actor, &strike, &shape) {
         return;
     }
     // GU chooses a free slot and may reuse either one for the next segment.

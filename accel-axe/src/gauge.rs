@@ -28,8 +28,9 @@ pub const ACCEL_MAX: f32 = 100.0;
 const FUEL_REGEN_PER_FRAME: f32 = 2.0 / 60.0;
 const CHARGED_DASH_FUEL_DRAIN_PER_FRAME: f32 = 2.0 / 60.0;
 const CHARGED_DASH_ACCEL_GAIN_PER_FRAME: f32 = 1.0 / 60.0;
-const ACCEL_DECAY_NORMAL_PER_FRAME: f32 = 0.8 / 60.0;
-const ACCEL_HOLD_FRAMES: f32 = 20.0 * 60.0;
+const ACCEL_DECAY_NORMAL_PER_FRAME: f32 = 1.65 / 60.0;
+const ACCEL_HOLD_FRAMES: f32 = 10.0 * 60.0;
+const FA_DECAY_PAUSE_FRAMES: f32 = 1.0 * 60.0;
 const ACCEL_FULL_GRACE_FRAMES: f32 = 6.0 * 60.0;
 
 // Overheat (贷款释放): 15s lock, early clear at Fuel >= 30, 0.5s smooth fade-out!
@@ -82,6 +83,7 @@ struct GaugeState {
     accel: f32,
     full_accel: bool,
     accel_decay_hold: f32,
+    fa_decay_pause: f32,
     full_grace_frames: f32,
     overheat_frames: f32,
     overheat_fade_frames: f32,
@@ -97,6 +99,7 @@ const EMPTY: GaugeState = GaugeState {
     accel: 0.0,
     full_accel: false,
     accel_decay_hold: 0.0,
+    fa_decay_pause: 0.0,
     full_grace_frames: 0.0,
     overheat_frames: 0.0,
     overheat_fade_frames: 0.0,
@@ -334,8 +337,13 @@ pub fn tick_charged_dash(raw_dt: f32) -> bool {
                     g.full_grace_frames = ACCEL_FULL_GRACE_FRAMES;
                 }
             }
-            if !g.full_accel {
-                g.accel_decay_hold = g.accel_decay_hold.max(ACCEL_FULL_GRACE_FRAMES);
+            if g.full_accel {
+                // v1.4 Edition 2: During Full Accel, recovering Accel pauses decay for 2s (NON-refreshable!).
+                if g.fa_decay_pause <= 0.0 {
+                    g.fa_decay_pause = FA_DECAY_PAUSE_FRAMES;
+                }
+            } else {
+                g.accel_decay_hold = ACCEL_HOLD_FRAMES;
             }
         }
         g.fuel > 0.01
@@ -406,7 +414,11 @@ pub fn tick_special_charge(raw_dt: f32, stage: u8, reverse_y: bool) -> (bool, bo
                     if g.overburn_frames <= 0.0 {
                         let prev = g.accel;
                         g.accel = (g.accel + raw_dt * accel_rate).min(ACCEL_MAX);
-                        if !g.full_accel {
+                        if g.full_accel {
+                            if g.fa_decay_pause <= 0.0 {
+                                g.fa_decay_pause = FA_DECAY_PAUSE_FRAMES;
+                            }
+                        } else {
                             g.accel_decay_hold = ACCEL_HOLD_FRAMES;
                             if prev < 99.5 && g.accel >= 99.5 {
                                 g.full_grace_frames = ACCEL_FULL_GRACE_FRAMES;
@@ -464,6 +476,7 @@ pub fn activate_full_accel() -> bool {
             g.full_accel = true;
             g.accel = ACCEL_MAX;
             g.accel_decay_hold = 0.0;
+            g.fa_decay_pause = 0.0;
             g.full_grace_frames = 0.0;
             true
         } else {
@@ -479,7 +492,8 @@ pub fn deactivate_full_accel_keep_gauge() -> bool {
     with_active(|slot, g| {
         let ok = if g.full_accel {
             g.full_accel = false;
-            g.accel_decay_hold = ACCEL_HOLD_FRAMES;
+            g.accel_decay_hold = 0.0;
+            g.fa_decay_pause = 0.0;
             g.full_grace_frames = 0.0;
             true
         } else {
@@ -502,6 +516,7 @@ pub fn spend_spinning_burst_accel(allow_activate_from_full: bool) -> SpinSpendOu
                 g.full_accel = true;
                 g.accel = ACCEL_MAX;
                 g.accel_decay_hold = 0.0;
+                g.fa_decay_pause = 0.0;
                 g.full_grace_frames = 0.0;
                 sync_snap(slot, g);
                 return SpinSpendOutcome::ActivatedFree;
@@ -513,6 +528,7 @@ pub fn spend_spinning_burst_accel(allow_activate_from_full: bool) -> SpinSpendOu
             if g.accel <= 0.001 {
                 g.accel = 0.0;
                 g.full_accel = false;
+                g.fa_decay_pause = 0.0;
             }
             sync_snap(slot, g);
             SpinSpendOutcome::Normal
@@ -521,6 +537,7 @@ pub fn spend_spinning_burst_accel(allow_activate_from_full: bool) -> SpinSpendOu
             g.accel = 0.0;
             g.full_accel = false;
             g.accel_decay_hold = 0.0;
+            g.fa_decay_pause = 0.0;
             g.full_grace_frames = 0.0;
             g.overburn_frames = OVERBURN_DURATION_FRAMES;
             sync_snap(slot, g);
@@ -599,20 +616,20 @@ pub fn speed_rate() -> f32 {
     })
 }
 
-/// Full Accel 4-tier Accel decay rate (per 60 Hz frame):
-/// - `>= 90`: `-4.8/s`
-/// - `70..90`: `-3.2/s`
-/// - `40..70`: `-2.4/s`
-/// - `< 40`: `-1.6/s`
+/// Full Accel 4-tier Accel decay rate (per 60 Hz frame, Item 14):
+/// - `>= 90`: `-6.6/s`
+/// - `70..90`: `-4.95/s`
+/// - `40..70`: `-3.3/s`
+/// - `< 40`: `-1.65/s`
 fn fa_decay_per_frame(accel: f32) -> f32 {
     if accel >= 90.0 {
-        4.8 / 60.0
+        6.6 / 60.0
     } else if accel >= 70.0 {
-        3.2 / 60.0
+        4.95 / 60.0
     } else if accel >= 40.0 {
-        2.4 / 60.0
+        3.3 / 60.0
     } else {
-        1.6 / 60.0
+        1.65 / 60.0
     }
 }
 
@@ -660,19 +677,24 @@ pub fn tick(
             g.fuel = (g.fuel + raw_dt * FUEL_REGEN_PER_FRAME).min(FUEL_MAX);
         }
 
-        // Accel Gauge decay rules (paused completely during ANY Charge or Dash, even in Full Accel!)
+        // Accel Gauge decay rules (paused completely during Charge, Special Charge, Dash, Charged Dash, Jet Jump!):
+        // - Non-FA: 1.65/s decay once 10s refreshable post-recovery hold expires (cleared on FA entry).
+        // - Full Accel: 2s non-refreshable decay pause triggered on ANY Accel recovery!
         if !pause_accel_decay {
             if g.full_accel {
-                let decay = fa_decay_per_frame(g.accel);
-                g.accel = (g.accel - raw_dt * decay).max(0.0);
-                if g.accel <= 0.001 {
-                    g.accel = 0.0;
-                    g.full_accel = false;
-                    g.accel_decay_hold = 0.0;
-                    g.full_grace_frames = 0.0;
+                if g.fa_decay_pause > 0.0 {
+                    g.fa_decay_pause = (g.fa_decay_pause - raw_dt).max(0.0);
+                } else {
+                    let decay = fa_decay_per_frame(g.accel);
+                    g.accel = (g.accel - raw_dt * decay).max(0.0);
+                    if g.accel <= 0.001 {
+                        g.accel = 0.0;
+                        g.full_accel = false;
+                        g.accel_decay_hold = 0.0;
+                        g.fa_decay_pause = 0.0;
+                        g.full_grace_frames = 0.0;
+                    }
                 }
-            } else if g.accel >= 99.5 {
-                g.accel = ACCEL_MAX;
             } else if g.accel > 0.0 {
                 if g.accel_decay_hold > 0.0 {
                     g.accel_decay_hold = (g.accel_decay_hold - raw_dt).max(0.0);
@@ -713,6 +735,10 @@ pub extern "C" fn on_hit(
             if g.full_accel {
                 // beta3.5: Full Accel grants 1.5x Accel recovery on attacks that recover Accel!
                 g.accel = (g.accel + prof.accel_per_hit * 1.5).min(ACCEL_MAX);
+                // v1.4 Edition 2: 2s non-refreshable Full Accel decay pause on Accel recovery!
+                if g.fa_decay_pause <= 0.0 {
+                    g.fa_decay_pause = FA_DECAY_PAUSE_FRAMES;
+                }
             } else {
                 g.accel = (g.accel + prof.accel_per_hit).min(ACCEL_MAX);
                 if g.accel >= 99.5 {

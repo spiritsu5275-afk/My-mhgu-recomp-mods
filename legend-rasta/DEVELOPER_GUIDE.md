@@ -1,7 +1,7 @@
 # MHGU-Recomp 传奇赖狩人 (`z-legend-rasta`) 下游开发者指南
 
 > **原作者 / Original Author**: `zeph`  
-> **当前版本**: `v1.4`（17 位内置协助猎人，覆盖 MHGU 14 原生武器 + 穿龙棍 / 磁斩锤 / 爆速斧 3 把扩展武器）  
+> **当前版本**: `v2.0`（17 位内置协助猎人 + 1 位完整自定义赖狩人，覆盖 MHGU 14 原生武器 + 穿龙棍 / 磁斩锤 / 爆速斧；支持原生 6 大风格 + 边境极之型 + 霸玉风格独立 AI 与全狩技自动施放 + 原生道具箱捏脸/选装备 + Forge ImGui 可视化工作台）  
 > **目标平台**: MHGU-Recomp（Switch 1.4.0 ARMv7 重编译版，`mhgu-forge` NRO 插件）  
 > **SDK 上游参考**: 凡涉及 `0-mhgu-sdk`（`HunterPartyV1`、`GroundHoldV1`、装备注册、武器风格与运行时钩子等），请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/`、`plugins/mhgu-sdk-runtime/docs/hunter-party.md` 与 `CHANGELOG.md`）。
 
@@ -23,15 +23,18 @@ z-legend-rasta-src-1.2/
 │   ├── .cargo/config.toml      # build-std = ["core", "alloc"]
 │   ├── link/switch32.ld
 │   └── src/
-│       ├── lib.rs              # 插件入口、16个引擎 Hook、任务生命周期与状态隔离
-│       ├── ai.rs               # 6状态机 AI、17种武器连招脚本、粉尘支援、卡死脱困看门狗
-│       ├── box_menu.rs         # 原生道具箱二级菜单（家里 + 准备区域，与 0-mhgu-sdk 共存）
+│       ├── lib.rs              # 插件入口、19个引擎 Hook、Forge ImGui 注册、任务生命周期与状态隔离
+│       ├── ai.rs               # 6状态机 AI、17种武器 + 8种风格专属 AI（含极之型/霸玉）与狩技自动施放
+│       ├── box_menu.rs         # 原生道具箱多级菜单（选人 + 风格子菜单 + 一键同步自机配装/捏脸）
 │       ├── config.rs           # no_std INI 解析器 + 存档目录持久化 (legend_rasta_squad.ini)
-│       ├── equip.rs            # 武器归档预加载、cEquip 构造、动态攻击力分档、原生/SDK 召唤
+│       ├── custom.rs           # 自定义赖狩人数据结构、本地 cEquip 配装/捏脸抓拍与 savedata 持久化
+│       ├── equip.rs            # 武器归档预加载、cEquip 构造、狩技/SP 安装、原生/SDK 召唤
 │       ├── hud.rs              # 左侧队友血条与头顶中文名 HUD 挂载
+│       ├── imgui_ui.rs         # Forge ImGui 面板（编队/风格/狩技下拉配置 + 自定义赖狩人工作室）
 │       ├── offsets.rs          # MHGU Switch 1.4.0 函数地址、结构体偏移与内存安全读写
 │       ├── party.rs            # 零依赖 0-mhgu-sdk `mhgu::HunterPartyV1` FFI 客户端
-│       └── presets.rs          # 17位内置角色配置（外观、防具/武器ID、体型颜色、AI角色）
+│       ├── presets.rs          # 17位内置角色配置（外观、防具/武器ID、体型颜色、AI角色）
+│       └── styles.rs           # 风格注册表（原生6风格 + 极之型 10..=15 + 霸玉 50033..=50036）与 190 狩技表
 ├── rasta-asset-port/           # [可选工具] 资产移植脚本（仅需重做/新增模型时使用）
 │   ├── Cargo.toml              # 依赖本地 mhgu-resource / mhf-resource（见下方说明）
 │   └── src/

@@ -6,13 +6,13 @@
 
 MHGU-Recomp（《怪物猎人 XX / GU》PC 重编译版）开源模组源码仓库，包含以下 **6 套**核心插件与开发文档：
 
-1. **[legend-rasta/](legend-rasta/)** — **传奇赖狩人 (`z-legend-rasta` v1.4)**  
-   为 MHGU-Recomp 单人任务加入《怪物猎人：边境 Z》(MHF-Z) 风格的 AI 协助猎人系统，内置 17 位可选同伴（14 位官方传奇赖狩人 + 李翔爆速斧 + 倪泰盾斧 + 尼禄操虫棍），支持原生道具箱二级选人菜单、等待玩家先开怪、仇恨开关、无猫车倒地恢复、生命粉尘支援，以及通过 `0-mhgu-sdk` (`mhgu::HunterPartyV1`) 驱动扩展武器。
+1. **[legend-rasta/](legend-rasta/)** — **传奇赖狩人 (`z-legend-rasta` v2.0)**  
+   为 MHGU-Recomp 单人任务加入《怪物猎人：边境 Z》(MHF-Z) 风格的 AI 协助猎人系统，内置 17 位可选同伴（14 位官方传奇赖狩人 + 李翔爆速斧 + 倪泰盾斧 + 尼禄操虫棍）+ **完全独立自定义赖狩人**（自由捏脸/肤色发色 RGB/语音试听、原生系统键盘改名、原生管理装备选装支持所有原版与 `0-mhgu-sdk` 扩展武器），全槽位支持**任意风格（6 大原版风格 + 极之型 + 霸玉）与对应狩技**、原生道具箱二级选人菜单、等待玩家先开怪、仇恨开关、无猫车倒地恢复、真实粉尘回血支援，以及通过 `0-mhgu-sdk`（`HunterPartyV1` + `EquipmentManagerV1`）驱动扩展武器。
    - 下游开发指南：[legend-rasta/DEVELOPER_GUIDE.md](legend-rasta/DEVELOPER_GUIDE.md)
    - 玩家使用说明书：[legend-rasta/使用说明书.txt](legend-rasta/使用说明书.txt) / [legend-rasta/README_EN.txt](legend-rasta/README_EN.txt)
 
-2. **[accel-axe/](accel-axe/)** — **爆速斧 (`accel-axe` v1.3)**  
-   将《怪物猎人：探险》(MHXR) 独占武器「爆速斧 (Accel Axe)」移植至 MHGU-Recomp，包含完整能量条、喷射冲刺、爆发斩、动作值与特效系统，支持 `0-mhgu-sdk` `HunterPartyV1` 协议。
+2. **[accel-axe/](accel-axe/)** — **爆速斧 (`accel-axe` v2.0 / crate v1.4.0)**  
+   将《怪物猎人：探险》(MHXR) 独占武器「爆速斧 (Accel Axe)」移植至 MHGU-Recomp，包含完整燃料槽/爆速槽/Full Accel/过热贷款/过燃机制、喷射冲刺、蓄力喷射、大回旋爆破斩、空中骑乘判定、动作值与特效系统，完整支持 `0-mhgu-sdk` `HunterPartyV1` 多猎人并发协议（自机与 AI 队友同场独立使用）。
    - 武器与开发文档：[accel-axe/README.md](accel-axe/README.md) / [accel-axe/docs/使用与操作指南.md](accel-axe/docs/使用与操作指南.md) / [accel-axe/docs/爆速斧动作值与能量循环表.md](accel-axe/docs/爆速斧动作值与能量循环表.md)
 
 3. **[cyan-sharpness/](cyan-sharpness/)** — **边境空斩 / 青斩 (`cyan_sharpness` + `smithy_cyan_fix`)**  
@@ -39,8 +39,8 @@ MHGU-Recomp（《怪物猎人 XX / GU》PC 重编译版）开源模组源码仓�
 My-mhgu-recomp-mods/
 ├── LICENSE                         # CC BY-NC-SA 4.0 许可协议
 ├── README.md
-├── legend-rasta/                   # 传奇赖狩人 v1.4（插件源码 + 资产导入工具 + 配置/JSON）
-├── accel-axe/                      # 爆速斧 v1.3（插件源码 + 动作值/指南 + 测试脚本）
+├── legend-rasta/                   # 传奇赖狩人 v2.0（插件源码 + 资产导入工具 + 配置/JSON）
+├── accel-axe/                      # 爆速斧 v2.0（v1.4.0 插件源码 + 动作值/指南 + 测试脚本）
 ├── cyan-sharpness/
 │   ├── cyan-sharpness-mod/         # 空斩（青斩 Tier 7）主插件 + patch_kireaji.py
 │   └── smithy-cyan-fix-mod/        # 铁匠铺空斩条显示修复插件

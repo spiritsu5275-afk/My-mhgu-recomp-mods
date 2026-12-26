@@ -1,5 +1,5 @@
 ================================================================================
-   MHGU-Recomp MHF-Z Legend Rasta Mod v1.4 (English) - README
+   MHGU-Recomp MHF-Z Legend Rasta Mod v2.0 (English) - README
    Author: zeph
 ================================================================================
 
@@ -56,10 +56,40 @@ Insect Glaive):
    native 2-level squad menu (every change saves automatically to savedata):
 
 [Level 1: Squad Overview]
-  - 1: / 2: / 3:           : Press [A] to open the scrollable roster picker;
-                             or press [Left / Right] to quick-cycle a slot.
-                             All Legend Rastas wear their signature default
-                             armor sets with progression-scaled attack/defense.
+  - 1: / 2: / 3:           : Press [A] to open the scrollable roster picker
+                             (including "Custom Rasta"); or press [Left / Right]
+                             to quick-cycle a slot. Built-in Rastas wear their
+                             signature armor with progression-scaled stats.
+  - Style Settings >       : Press [A] to open the per-slot Style submenu:
+                             * All 6 native MHGU styles: Guild (2 Arts),
+                               Striker (3 Arts), Aerial (1 Art), Adept (1 Art),
+                               Valor (1 Art), Alchemy (3 SP Arts)
+                             * Frontier Extreme Style (SDK): GS/DB/LS/SA/SnS/GL
+                               (requires `1-frontier-weapons`)
+                             * Hagyoku Style (SDK): Lance/HBG/CB/Bow
+                               (requires `霸玉风格` Hagyoku plugins)
+                             * Every style drives unique combat AI (Aerial vaults,
+                               Adept evades/guards & counters, Valor Sheathe
+                               cancels, Striker aggression, Extreme & Hagyoku
+                               combos) and casts ready Lv3 Hunter Arts automatically!
+  - Custom Rasta: Face >   : Press [A] to sculpt your Custom Rasta directly in
+                             MHGU's native Item Box with LIVE 3D preview (zero
+                             Forge ImGui required!):
+                             * Name: Press [A] to open MHGU's real native system
+                               keyboard and type ANY arbitrary UTF-8 name (or
+                               press [Left / Right] to cycle quick presets);
+                             * Gender, Face (1-18), Hair (1-30), Features (1-18),
+                               Innerwear (1-8), Voice (1-20), Eye Color (1-16),
+                               plus Skin / Hair / Makeup / Clothing presets AND
+                               full 0-255 R/G/B fine tuning!
+  - Custom Rasta: Equip >  : Press [A] to open MHGU's real native "Manage
+                             Equipment" (`Change Equipment`) screen directly for
+                             your Custom Rasta! Pick any weapon, 5 armor pieces,
+                             talisman, decorations, transmog, pigments, or SDK
+                             extended weapon with live 3D Custom Rasta preview —
+                             identical to normal equipping. Closing the screen
+                             auto-saves to your Custom Rasta and restores your
+                             own hunter's gear untouched!
   - Aggro: Draw Aggro /    : Press [A] or [Left / Right] to toggle:
     Aggro: No Aggro          * Draw Aggro (Default): Monsters target both you
                                and AI Rastas naturally like multiplayer.
@@ -70,15 +100,29 @@ Insect Glaive):
   - Bench All Rastas       : Press [A] to set all 3 slots to Off immediately.
   - Back to Box            : Press [A] or [B] to return to the Item Box menu.
 
+[Forge ImGui Visual Studio (NEW in v2.0)]
+  - Open the MHGU-Recomp / Forge plugin menu and expand "Legend Rasta v2.0" for
+    full visual editing anywhere (Village, House, Hub, Prep Area, or Quest):
+    1) Squad, Styles & Hunter Arts: Pick companions, switch styles (Native 6 +
+       Extreme + Hagyoku), and override individual Hunter Arts I/II/III & SP.
+    2) Custom Rasta Studio: Edit a live UTF-8 hunter name (shown directly in the
+       roster & HUD), unrestricted face sculpting (Gender / Face / Hair / Makeup
+       / Innerwear / Voice / Eye Color), full 24-bit RGB color pickers (Skin /
+       Hair / Makeup / Clothing + 5-piece Armor Pigments), and a Live 3D Preview
+       toggle in Village/House/Hub (auto-restores your hunter on quest start).
+    * Auto-saved to savedata (`legend_rasta_squad.ini` + `legend_rasta_custom.bin`)
+      and synced both ways with the Item Box menu!
+
   * Capture Quest Protection: On active Capture Quests, Rastas automatically
     sheathe and hold fire once the target drops to <= 26% HP.
-  * Solo Gathering Hub Compatibility: All 17 Rastas spawn via `0-mhgu-sdk`
+  * Solo Gathering Hub Compatibility: All companions spawn via `0-mhgu-sdk`
     `HunterPartyV1` (`Role::Simulated`), keeping host Magnet Spike Magnetic Bind
     (`GroundHoldV1`) fully functional in solo Hub hunts.
 
 [Level 2: Scrollable Roster Picker (press A on any slot)]
-  - Displays 9 visible rows scrolling smoothly across all 19 entries
-    (Off + 17 Companion Hunters + Custom INI):
+  - Displays 9 visible rows scrolling smoothly across all 20 entries
+    (Off + 17 Companion Hunters + Custom INI + Custom Rasta at the end, showing
+    your custom name):
       * `* ` marks the currently equipped choice for this slot
       * `[P]` marks a Rasta already assigned to another slot (duplicates blocked)
   - [Up / Down]    : Scroll row by row (wraps around)
@@ -140,9 +184,13 @@ Insect Glaive):
      recovery (~15s invulnerable recovery to full HP) and NEVER consume quest
      carts.
 
-4) Lifepowder Support:
-   - Flora and Chilka trigger party-wide Lifepowder heals (+35 HP) when any
-     hunter drops below 60% HP (28s personal cooldown, 12s team-wide stagger).
+4) Real Lifepowder & Dust of Life Support (Native Animations & VFX):
+   - Flora and Chilka sheathe and use real MHGU Lifepowder (+50 HP at <= 50% HP)
+     or Dust of Life (+80 HP at <= 32% HP) with the authentic raise-and-crush
+     animation, sparkling dust cloud VFX, SFX, and green heal sparkles on every
+     teammate (zero consumption of your own item pouch).
+   - Balanced 50s personal cooldown & 22s team-wide stagger (native heal values
+     & no artificial cap).
 
 
 6. ADVANCED CONFIGURATION (legend_rasta.ini)
@@ -152,8 +200,8 @@ Reloaded automatically on every quest start (no game restart needed):
   - damage_taken_pct = 75      Damage multiplier taken by Rastas (0 = invuln)
   - no_cart = 1                Intercept fatal hits into downed recovery
   - recover_sec = 15.0         Downed recovery duration in seconds
-  - support_heal_pct = 60      HP% threshold for Lifepowder healing
-  - support_heal_amount = 35   HP restored per Lifepowder
+  - support_heal_pct = 50      HP% threshold for Lifepowder / Dust of Life
+  - support_heal_amount = 50   Lifepowder HP restored (Dust of Life = 80)
   - auto_sharpness = 1         Auto-maintain melee sharpness
 
 To replace any slot with a custom MHGU hunter, set that slot to "Custom (INI)"

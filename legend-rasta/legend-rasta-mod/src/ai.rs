@@ -10,9 +10,10 @@
 //! - `RecoverDown`: MHF-Z no-cart recovery state after absorbing a lethal hit.
 
 use crate::config::GlobalConfig;
-use crate::equip::place_near_local;
+use crate::equip::{place_near_local, reset_stuck_action_in_place};
 use crate::offsets::*;
 use crate::presets::{RastaLoadout, RastaRole};
+use crate::styles::StyleChoice;
 
 /// Full stick tilt required by `getStickTier (0x27e608)` to return tier 2 (`> 109`),
 /// which `Idle -> Run (0x2b95d8)` requires (`cmp r0, #1; bgt`).
@@ -252,6 +253,12 @@ pub struct RastaSlotBrain {
     /// Optional 3D monster aim target passed to `HunterPartyV1::Sample` (e.g. Magnet Spike pin).
     pub has_target_aim: bool,
     pub target_aim: [f32; 3],
+    /// Low 3 bits: Hunter Art I/II/III trigger request passed to `HunterPartyV1::Sample.arts`
+    /// and `PL_ARTS_REQ` (`actor + 0x143c`).
+    pub pending_arts: u32,
+    pub art_hold_frames: u8,
+    pub art_cooldown: f32,
+    pub art_rotate_idx: usize,
 
     // Timers (all in 30Hz MHGU scene frames)
     pub state_timer: f32,
@@ -265,6 +272,10 @@ pub struct RastaSlotBrain {
     pub charge_hold_frames: f32,
     pub demon_toggled: bool,
     pub support_did_heal: bool,
+    pub support_item_id: u16,
+    pub support_anim_started: bool,
+    pub support_anim_timer: f32,
+    pub support_local_hp_before: i16,
     pub placed_after_init: bool,
     pub following_active: bool,
     pub far_idle_timer: f32,
@@ -276,6 +287,11 @@ pub struct RastaSlotBrain {
     pub cliff_action_frames: f32,
     pub stuck_timer: f32,
     pub stuck_anchor: [f32; 3],
+    pub no_cmd_frames: f32,
+    pub action_stall_frames: f32,
+    pub last_act_key: u32,
+    pub last_y: f32,
+    pub post_drop_frames: f32,
     pub tick_counter: u32,
 
     // Natural out-of-combat random roaming state
@@ -300,6 +316,10 @@ impl RastaSlotBrain {
             last_cam_yaw: 0,
             has_target_aim: false,
             target_aim: [0.0; 3],
+            pending_arts: 0,
+            art_hold_frames: 0,
+            art_cooldown: 0.0,
+            art_rotate_idx: 0,
             state_timer: 0.0,
             combo_timer: 0.0,
             combo_step: 0,
@@ -311,6 +331,10 @@ impl RastaSlotBrain {
             charge_hold_frames: 0.0,
             demon_toggled: false,
             support_did_heal: false,
+            support_item_id: 0,
+            support_anim_started: false,
+            support_anim_timer: 0.0,
+            support_local_hp_before: 0,
             placed_after_init: false,
             following_active: false,
             far_idle_timer: 0.0,
@@ -322,6 +346,11 @@ impl RastaSlotBrain {
             cliff_action_frames: 0.0,
             stuck_timer: 0.0,
             stuck_anchor: [0.0; 3],
+            no_cmd_frames: 0.0,
+            action_stall_frames: 0.0,
+            last_act_key: 0,
+            last_y: 0.0,
+            post_drop_frames: 0.0,
             tick_counter: 0,
             rng_state: 0x1357_9BDFu32.wrapping_add(slot.wrapping_mul(0x9E37_79B9)),
             wander_anchor: [0.0, 0.0],
@@ -348,17 +377,25 @@ impl RastaSlotBrain {
         self.last_cam_yaw = 0;
         self.has_target_aim = false;
         self.target_aim = [0.0; 3];
+        self.pending_arts = 0;
+        self.art_hold_frames = 0;
+        self.art_cooldown = 45.0;
+        self.art_rotate_idx = (self.slot as usize) % 3;
         self.state_timer = 0.0;
         self.combo_timer = 0.0;
         self.combo_step = 0;
         self.evade_cooldown = 0.0;
-        self.support_cooldown = 180.0; // wait 6s after quest start before first Lifepowder
-        self.self_heal_cooldown = 120.0;
+        self.support_cooldown = 360.0; // wait 12s after quest start before first Lifepowder
+        self.self_heal_cooldown = 180.0;
         self.area_diff_timer = 0.0;
         self.recover_timer = 0.0;
         self.charge_hold_frames = 0.0;
         self.demon_toggled = false;
         self.support_did_heal = false;
+        self.support_item_id = 0;
+        self.support_anim_started = false;
+        self.support_anim_timer = 0.0;
+        self.support_local_hp_before = 0;
         self.placed_after_init = false;
         self.following_active = false;
         self.far_idle_timer = 0.0;
@@ -370,6 +407,11 @@ impl RastaSlotBrain {
         self.cliff_action_frames = 0.0;
         self.stuck_timer = 0.0;
         self.stuck_anchor = [0.0; 3];
+        self.no_cmd_frames = 0.0;
+        self.action_stall_frames = 0.0;
+        self.last_act_key = 0;
+        self.last_y = 0.0;
+        self.post_drop_frames = 0.0;
         self.tick_counter = 0;
         self.rng_state = (0x9E37_79B9u32.wrapping_mul(self.slot + 1) ^ actor) | 1;
         self.wander_anchor = [0.0, 0.0];
@@ -399,6 +441,9 @@ impl RastaSlotBrain {
         self.prev_held = 0;
         self.has_target_aim = false;
         self.target_aim = [0.0; 3];
+        self.pending_arts = 0;
+        self.art_hold_frames = 0;
+        self.art_cooldown = 0.0;
         self.recover_timer = 0.0;
         self.area_diff_timer = 0.0;
         self.far_leash_timer = 0.0;
@@ -409,6 +454,14 @@ impl RastaSlotBrain {
         self.cliff_action_frames = 0.0;
         self.stuck_timer = 0.0;
         self.stuck_anchor = [0.0; 3];
+        self.no_cmd_frames = 0.0;
+        self.action_stall_frames = 0.0;
+        self.last_act_key = 0;
+        self.last_y = 0.0;
+        self.post_drop_frames = 0.0;
+        self.support_item_id = 0;
+        self.support_anim_started = false;
+        self.support_anim_timer = 0.0;
     }
 
     pub fn enter_recover_down(&mut self, cfg: &GlobalConfig) {
@@ -456,6 +509,17 @@ impl RastaSlotBrain {
         }
         if self.rescue_cooldown > 0.0 {
             self.rescue_cooldown = (self.rescue_cooldown - dt).max(0.0);
+        }
+        if self.art_cooldown > 0.0 {
+            self.art_cooldown = (self.art_cooldown - dt).max(0.0);
+        }
+        if self.art_hold_frames > 0 {
+            self.art_hold_frames -= 1;
+            if self.art_hold_frames == 0 {
+                self.pending_arts = 0;
+            }
+        } else {
+            self.pending_arts = 0;
         }
 
         // Read live Switch control bindings so sprinting, guard, Spirit/Demon/Hammer charge,
@@ -590,29 +654,130 @@ impl RastaSlotBrain {
             self.airborne_frames = 0.0;
         }
 
-        // Detect stuck climb / cliff-jump / jump-zone-exit actions (`group == 1, slot >= 80`,
-        // e.g. Volcanic Hollow ledges) that hang when the Rasta cannot cross an area boundary.
-        if act_grp == 1 && act_slt >= 80 && player_dist > 180.0 {
-            self.cliff_action_frames += dt;
-        } else {
-            self.cliff_action_frames = 0.0;
+        // Detect significant cliff drop-off (`cur_y` dropped rapidly) so post-landing freeze
+        // recovery responds within ~1s even right next to the player or monster!
+        if !pos_invalid {
+            if self.last_y.is_finite() && (self.last_y - cur_y) > 40.0 {
+                self.post_drop_frames = 120.0; // watch closely for 4 seconds after any cliff drop
+            }
+            self.last_y = cur_y;
+        }
+        if self.post_drop_frames > 0.0 {
+            self.post_drop_frames = (self.post_drop_frames - dt).max(0.0);
         }
 
-        // General stuck-motion watchdog: if trying to move (`stick_strength > 0`) outside an
-        // attack (`act_grp < 3`) and barely moving (< 25 units) for 3.5s, rescue cleanly.
-        if !pos_invalid && self.pad.stick_strength > 0 && act_grp < 3 && player_dist > 220.0 {
+        // Check whether the human player is safely on solid ground before allowing any rescue
+        // teleport toward them — warping onto a player mid-jump off a 2000-unit cliff drops all
+        // 3 Rastas into mid-air (`y_sep=2093`, `act=(4,0)`), causing repeat air-lock loops!
+        let local_floor = unsafe { read_f32(local_actor + PL_FLOOR_Y) };
+        let local_air_flag = (unsafe { read_u8(local_actor + PL_WEAPON_DRAWN) } & PL_AIRBORNE_BIT) != 0;
+        let local_grounded = local_y.is_finite()
+            && (!local_floor.is_finite() || (local_y - local_floor).abs() <= 85.0)
+            && !local_air_flag;
+
+        let act_key = ((act_grp as u32) << 16) | (act_slt as u32);
+        let active_cmd_tbl = unsafe { read_u32(actor + PL_ACTIVE_CMD_TBL) };
+        // MHGU legitimately clears `PL_ACTIVE_CMD_TBL` (`0`) during weapon attacks (`group == 16`,
+        // e.g. GS Charge / combos / SDK attacks), airborne states (`group == 4`), and hit/roar
+        // reactions (`group == 64`) until cancel windows open. Only treat `cmd == 0` as a broken
+        // stuck state during ordinary ground locomotion/idle/cliff states (`group <= 2`)!
+        if active_cmd_tbl == 0 && act_grp <= 2 {
+            self.no_cmd_frames += dt;
+        } else {
+            self.no_cmd_frames = 0.0;
+        }
+
+        // Universal action-stall & movement-stuck watchdog (works at ANY distance, including right
+        // next to the player or monster after jumping down a cliff!):
+        // IMPORTANT: `act=(1, 161)` & `(1, 162)` are normal weapon-drawn walk/jog (`0x2cdb38`, e.g.
+        // Charge Blade / Lance) — NEVER count `cliff_action_frames` unless the actor `barely_moved`!
+        let trying_to_act = self.pad.stick_strength > 0
+            || self.pad.held != 0
+            || matches!(self.state, AiState::Combat | AiState::Approach);
+        let mut barely_moved = false;
+        if !pos_invalid && trying_to_act && act_grp != 64 {
             let sdx = cur_x - self.stuck_anchor[0];
             let sdy = cur_y - self.stuck_anchor[1];
             let sdz = cur_z - self.stuck_anchor[2];
-            if sdx * sdx + sdy * sdy + sdz * sdz < 25.0 * 25.0 {
-                self.stuck_timer += dt;
+            barely_moved = sdx * sdx + sdy * sdy + sdz * sdz < 20.0 * 20.0;
+            if barely_moved && act_key == self.last_act_key {
+                self.action_stall_frames += dt;
             } else {
+                self.action_stall_frames = 0.0;
+            }
+            if barely_moved && act_grp < 3 && player_dist > 220.0 {
+                self.stuck_timer += dt;
+            } else if !barely_moved {
                 self.stuck_anchor = [cur_x, cur_y, cur_z];
                 self.stuck_timer = 0.0;
             }
         } else if !pos_invalid {
             self.stuck_anchor = [cur_x, cur_y, cur_z];
             self.stuck_timer = 0.0;
+            self.action_stall_frames = 0.0;
+        }
+        self.last_act_key = act_key;
+
+        if barely_moved && act_grp == 1 && act_slt >= 35 && act_slt != 161 && act_slt != 162 {
+            self.cliff_action_frames += dt;
+        } else {
+            self.cliff_action_frames = 0.0;
+        }
+
+        // Fast in-place recovery if a cliff landing / ledge drop / area-exit lock left the command
+        // table null or froze the hunter in Standing Idle `(1, 0)` or a stuck non-combat frame.
+        let stall_limit = if act_grp == 16 {
+            150.0 // Allow full charged attacks / Hunter Arts / Accel Axe bursts without false resets
+        } else if self.post_drop_frames > 0.0 || (act_grp == 1 && act_slt == 0) {
+            42.0
+        } else {
+            85.0
+        };
+        let cliff_in_place_limit = if self.post_drop_frames > 0.0 { 42.0 } else { 75.0 };
+        let need_in_place_unstick = !pos_invalid
+            && act_grp != 64
+            && self.rescue_cooldown <= 0.0
+            && (self.no_cmd_frames >= 24.0
+                || self.action_stall_frames >= stall_limit
+                || (self.cliff_action_frames >= cliff_in_place_limit && player_dist <= 320.0));
+        if need_in_place_unstick {
+            let f2514 = unsafe { read_u32(actor + PL_ACT_FLAGS_HI) };
+            let env1068 = unsafe { read_u32(actor + PL_ENV_FLAGS) };
+            let drawn_b = unsafe { read_u8(actor + PL_WEAPON_DRAWN) };
+            let lock24e0 = unsafe { read_f32(actor + PL_CMD_LOCK_TIMER) };
+            let rest28a0 = unsafe { read_f32(actor + PL_RESTRICT_CMD_TIMER) };
+            forge::log::prelude::error!(
+                "[legend_rasta] in-place post-cliff/stall reset slot {} '{}' (no_cmd={:.0} stall={:.0} cliff={:.0} drop={:.0} act=({},{}) dist={:.0} cmd={:#x} f2514={:#x} env={:#x} wflags={:#x} l24e0={:.1} r28a0={:.1})",
+                self.slot,
+                self.loadout.name_str(),
+                self.no_cmd_frames,
+                self.action_stall_frames,
+                self.cliff_action_frames,
+                self.post_drop_frames,
+                act_grp,
+                act_slt,
+                player_dist,
+                active_cmd_tbl,
+                f2514,
+                env1068,
+                drawn_b,
+                lock24e0,
+                rest28a0
+            );
+            unsafe { reset_stuck_action_in_place(base, actor) };
+            self.no_cmd_frames = 0.0;
+            self.action_stall_frames = 0.0;
+            self.cliff_action_frames = 0.0;
+            self.airborne_frames = 0.0;
+            self.post_drop_frames = 0.0;
+            self.rescue_cooldown = 45.0;
+            self.demon_toggled = false;
+            self.combo_step = 0;
+            self.combo_timer = 0.0;
+            self.pending_arts = 0;
+            self.art_hold_frames = 0;
+            self.commit_pad(0, 0, 0);
+            return 0;
         }
 
         // Allow high-mobility SDK aerial attacks (Accel Axe Jet Jump / Tonfa Air Dance) up to 5s
@@ -649,14 +814,17 @@ impl RastaSlotBrain {
         // freezes MHGU's transition action permanently -> always rescue immediately on `hit_blocked_drop`!
         let need_immediate_rescue = pos_invalid || hit_blocked_drop;
         let need_soft_rescue = self.rescue_cooldown <= 0.0
+            && local_grounded
             && (self.airborne_frames >= air_limit
                 || self.vert_sep_frames >= y_limit_frames
                 || self.far_leash_timer >= 120.0
                 || self.cliff_action_frames >= 90.0
                 || self.stuck_timer >= 105.0);
         if need_immediate_rescue || need_soft_rescue {
+            let f2514 = unsafe { read_u32(actor + PL_ACT_FLAGS_HI) };
+            let env1068 = unsafe { read_u32(actor + PL_ENV_FLAGS) };
             forge::log::prelude::error!(
-                "[legend_rasta] rescued slot {} '{}' (nan={} edge={} air={:.0} cliff={:.0} stuck={:.0} dist={:.0} y_sep={:.0} act=({},{}) sdk_sim={})",
+                "[legend_rasta] rescued slot {} '{}' (nan={} edge={} air={:.0} cliff={:.0} stuck={:.0} dist={:.0} y_sep={:.0} act=({},{}) cmd={:#x} f2514={:#x} env={:#x} sdk_sim={})",
                 self.slot,
                 self.loadout.name_str(),
                 pos_invalid,
@@ -668,6 +836,9 @@ impl RastaSlotBrain {
                 y_sep,
                 act_grp,
                 act_slt,
+                active_cmd_tbl,
+                f2514,
+                env1068,
                 self.sdk_simulated
             );
             unsafe {
@@ -712,12 +883,13 @@ impl RastaSlotBrain {
             }
         }
 
-        // 4. Support / Lifepowder party heal (Flora & Chilka primarily; staggered team-wide so
-        //    two healers take turns instead of double-healing on the exact same frame).
+        // 4. Support / REAL MHGU Lifepowder (0x1f) & Dust of Life (0x20) item use:
+        //    Flora & Chilka primarily (+ emergency slot 1 fallback), staggered team-wide so
+        //    two healers never throw powder on the same frame.
         let is_healer = matches!(self.loadout.role, RastaRole::Support | RastaRole::Horn);
         if self.state == AiState::Support {
             return unsafe {
-                self.tick_support(base, splayer, local_actor, cfg, party_heal_lockout)
+                self.tick_support(base, splayer, local_actor, cfg, dt, party_heal_lockout)
             };
         }
         if self.support_cooldown <= 0.0
@@ -727,15 +899,23 @@ impl RastaSlotBrain {
             let threshold = if is_healer {
                 cfg.support_heal_pct
             } else {
-                // Non-healer slot 1 fallback only triggers at emergency <= 38%
-                core::cmp::min(cfg.support_heal_pct, 38)
+                // Non-healer slot 1 fallback only triggers at critical emergency <= 34%
+                core::cmp::min(cfg.support_heal_pct, 34)
             };
             if unsafe { needs_party_heal(base, splayer, local_actor, my_area, threshold) } {
-                // Reserve team-wide Lifepowder slot immediately so no sibling healer triggers too!
+                let critical = unsafe { needs_party_heal(base, splayer, local_actor, my_area, 32) };
                 *party_heal_lockout = cfg.party_heal_stagger_frames;
                 self.state = AiState::Support;
                 self.state_timer = 0.0;
                 self.support_did_heal = false;
+                self.support_anim_started = false;
+                self.support_anim_timer = 0.0;
+                self.support_item_id = if critical {
+                    ITEM_DUST_OF_LIFE
+                } else {
+                    ITEM_LIFEPOWDER
+                };
+                self.support_local_hp_before = unsafe { read_i16(local_actor + PL_HEALTH) };
                 self.commit_pad(0, 0, 0);
                 return 0;
             }
@@ -845,37 +1025,86 @@ impl RastaSlotBrain {
         splayer: u32,
         local_actor: u32,
         cfg: &GlobalConfig,
+        dt: f32,
         party_heal_lockout: &mut f32,
     ) -> i32 {
         let actor = self.actor;
         let drawn = unsafe { (read_u8(actor + PL_WEAPON_DRAWN) & 1) != 0 };
+        let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
+        let act_slt = unsafe { read_u16(actor + PL_ACTION_SLOT) };
+        let using_item = unsafe { read_u16(actor + PL_ITEM_USE_ID) };
         let mut held = 0u32;
         let mut heal_local = 0i32;
 
-        // Brief sheathe / Lifepowder animation pause (~0.5s) then apply party heal.
-        if self.state_timer < 12.0 && drawn {
-            if (self.tick_counter % 8) == 0 {
+        // Stage 1: Sheathe weapon first so MHGU's native item-use command (`Y`) triggers cleanly
+        // for all weapon classes (including Bowgun/Bow/CB/IG/Extended weapons).
+        if drawn && !self.support_anim_started {
+            if (self.tick_counter % 8) < 3 {
                 held = BTN_Y;
             }
-        } else if !self.support_did_heal && self.state_timer >= 14.0 {
+            self.commit_pad(held, 0, 0);
+            if self.state_timer >= 60.0 {
+                self.support_item_id = 0;
+                self.state = AiState::IdleFollow;
+                self.state_timer = 0.0;
+            }
+            return 0;
+        }
+
+        // Stage 2: Point the Rasta's item bar (`actor + 0x3298`) at virtual pouch slot 0
+        // (returning real `ITEM_LIFEPOWDER` 0x1f or `ITEM_DUST_OF_LIFE` 0x20) and press `BTN_Y`
+        // to trigger the authentic MHGU raise-and-crush powder animation + sparkling cloud VFX!
+        if !self.support_anim_started {
+            unsafe { write_u16(actor + PL_ITEM_POUCH_SLOT, 0) };
+            let entered_item_act = using_item == self.support_item_id
+                || (act_grp == 1 && act_slt != 0 && self.state_timer >= 6.0);
+            if entered_item_act {
+                self.support_anim_started = true;
+                self.support_anim_timer = 0.0;
+                self.support_local_hp_before = unsafe { read_i16(local_actor + PL_HEALTH) };
+            } else {
+                // Tap Y cleanly from Standing Idle to invoke MHGU's native `0x2eb424` Use Item!
+                if (self.tick_counter % 6) < 2 {
+                    held = BTN_Y;
+                }
+            }
+            self.commit_pad(held, 0, 0);
+            if self.state_timer >= 55.0 {
+                // Fallback if interrupted by monster roar/knockback before animation could start
+                self.support_anim_started = true;
+                self.support_anim_timer = 20.0;
+            }
+            return 0;
+        }
+
+        // Stage 3: Let the real Lifepowder / Dust of Life animation play out; at the exact
+        // dust-cloud crush peak (~frame 22), ensure the local player and same-area AI teammates
+        // receive the heal + native green healing sparkle VFX (`vtable[0x5c0](actor, 11)`) in
+        // offline solo quests (where network item broadcasts have no remote peers).
+        self.support_anim_timer += dt;
+        if !self.support_did_heal && self.support_anim_timer >= 22.0 {
             self.support_did_heal = true;
             *party_heal_lockout = cfg.party_heal_stagger_frames;
             let my_area = unsafe { read_u8(actor + PL_AREA) };
-            let heal = cfg.support_heal_amount;
+            let heal = if self.support_item_id == ITEM_DUST_OF_LIFE {
+                core::cmp::max(cfg.support_heal_amount, 80)
+            } else {
+                cfg.support_heal_amount
+            };
 
-            // Request deferred native `modifyHealth` on local player (plays HUD green bar gain!).
+            // Only apply local player heal if GU's own native item effect didn't already heal them.
             if unsafe { read_u8(local_actor + PL_AREA) } == my_area {
-                let lhp = unsafe { read_i16(local_actor + PL_HEALTH) } as i32;
-                let lmax = unsafe { read_i16(local_actor + PL_MAX_HEALTH) } as i32;
-                if lhp > 0 && lhp < lmax {
+                let lhp = unsafe { read_i16(local_actor + PL_HEALTH) };
+                let lmax = unsafe { read_i16(local_actor + PL_MAX_HEALTH) };
+                if lhp > 0 && lhp < lmax && lhp <= self.support_local_hp_before {
                     heal_local = heal;
                 }
             }
 
-            // Heal all same-area AI teammates.
+            // Heal all other same-area AI teammates and trigger native green sparkle VFX on each!
             for s in 1..4u32 {
                 let mate = unsafe { get_player_slot(base, splayer, s) };
-                if mate != 0 && unsafe { read_u8(mate + PL_AREA) } == my_area {
+                if mate != 0 && mate != actor && unsafe { read_u8(mate + PL_AREA) } == my_area {
                     let hp = unsafe { read_i16(mate + PL_HEALTH) } as i32;
                     let max_hp = unsafe { read_i16(mate + PL_MAX_HEALTH) } as i32;
                     if hp > 0 && hp < max_hp {
@@ -883,6 +1112,15 @@ impl RastaSlotBrain {
                         unsafe {
                             write_i16(mate + PL_HEALTH, next);
                             write_i16(mate + PL_RED_HEALTH, next);
+                            let vtbl = read_u32(mate);
+                            if vtbl != 0 {
+                                let vfx_fn_addr = read_u32(vtbl + 0x5c0);
+                                if vfx_fn_addr != 0 {
+                                    let vfx_fn: unsafe extern "C" fn(u32, u32) =
+                                        core::mem::transmute(vfx_fn_addr as usize);
+                                    vfx_fn(mate, VFX_HEAL_SPARKLE);
+                                }
+                            }
                         }
                     }
                 }
@@ -891,9 +1129,14 @@ impl RastaSlotBrain {
             self.support_cooldown = cfg.support_heal_cooldown_frames;
         }
 
-        self.commit_pad(held, 0, 0);
+        self.commit_pad(0, 0, 0);
 
-        if self.state_timer >= 26.0 {
+        let anim_done = self.support_did_heal
+            && ((act_grp == 1 && act_slt == 0 && self.support_anim_timer >= 34.0)
+                || self.support_anim_timer >= 68.0);
+        if anim_done || self.state_timer >= 115.0 {
+            self.support_item_id = 0;
+            self.support_anim_started = false;
             self.state = AiState::IdleFollow;
             self.state_timer = 0.0;
         }
@@ -920,8 +1163,12 @@ impl RastaSlotBrain {
         let player_dist = sqrtf(pdx * pdx + pdz * pdz);
 
         // Anti-cliff-stuck catch-up: if separated very far away in the same area (e.g. stuck behind
-        // a Base Camp ledge), warp smoothly back behind the player after ~3.5 seconds.
-        if player_dist > 1500.0 {
+        // a Base Camp ledge), warp smoothly back behind the player once they are safely on solid ground.
+        let ly = unsafe { read_f32(local_actor + PL_POS_Y) };
+        let lfloor = unsafe { read_f32(local_actor + PL_FLOOR_Y) };
+        let l_air = (unsafe { read_u8(local_actor + PL_WEAPON_DRAWN) } & PL_AIRBORNE_BIT) != 0;
+        let l_grounded = ly.is_finite() && (!lfloor.is_finite() || (ly - lfloor).abs() <= 85.0) && !l_air;
+        if player_dist > 1500.0 && l_grounded {
             self.far_idle_timer += dt;
             if self.far_idle_timer >= 105.0 {
                 unsafe {
@@ -1131,8 +1378,27 @@ impl RastaSlotBrain {
         if !drawn {
             self.demon_toggled = false;
             self.charge_hold_frames = 0.0;
-            let press = if (self.tick_counter % 10) < 3 { BTN_X } else { 0 };
+            self.pending_arts = 0;
+            self.art_hold_frames = 0;
+            let press = if (self.tick_counter % 10) < 3 {
+                if self.sdk_ext_controller
+                    && self.loadout.role == RastaRole::AccelAxe
+                    && target.dist > 195.0
+                {
+                    BTN_R | BTN_X // Draw Lunge Slash (`ACT_DASH_SLASH`) gap-closer!
+                } else {
+                    BTN_X
+                }
+            } else {
+                0
+            };
             self.commit_pad(press, stick_to_monster, STICK_FULL);
+            return;
+        }
+
+        // Trigger a ready Hunter Art (slot 0..2) whenever its gauge is full (`cur >= max`).
+        // Works across ALL styles (Guild / Striker / Aerial / Adept / Valor / Alchemy / Extreme / Hagyoku).
+        if self.try_trigger_ready_hunter_art(actor, stick_to_monster) {
             return;
         }
 
@@ -1153,8 +1419,8 @@ impl RastaSlotBrain {
             return;
         }
 
-        // Dedicated extended weapon AI when running via `HunterPartyV1`!
-        if self.sdk_ext_controller {
+        // Dedicated extended weapon AI when running an independent extended weapon (`w16/w17/w18`).
+        if self.sdk_ext_controller && self.loadout.ext_weapon_id != 0 {
             match self.loadout.role {
                 RastaRole::Tonfa => {
                     self.combat_tonfa_sdk(stick_to_monster, target.dist);
@@ -1174,6 +1440,78 @@ impl RastaSlotBrain {
                 }
                 _ => {}
             }
+        }
+
+        // Style-specific AI dispatch (Native 6 Styles + Frontier Extreme + Hagyoku Style).
+        let eff_style = self
+            .loadout
+            .style_choice
+            .effective(self.loadout.style, self.loadout.ext_style_id);
+        match eff_style {
+            StyleChoice::Extreme if self.sdk_ext_controller => {
+                self.combat_extreme_style(stick_to_monster, target.dist, r_btn);
+                return;
+            }
+            StyleChoice::Hagyoku if self.sdk_ext_controller => {
+                self.combat_hagyoku_style(
+                    actor,
+                    dx,
+                    dz,
+                    cam_yaw,
+                    target.dist,
+                    r_btn,
+                    bow_ctrl,
+                );
+                return;
+            }
+            StyleChoice::Extreme | StyleChoice::Hagyoku => {}
+            StyleChoice::Aerial => {
+                self.combat_aerial_style(
+                    actor,
+                    dx,
+                    dz,
+                    cam_yaw,
+                    target.dist,
+                    r_btn,
+                    bow_ctrl,
+                );
+                return;
+            }
+            StyleChoice::Adept => {
+                self.combat_adept_style(
+                    actor,
+                    dx,
+                    dz,
+                    cam_yaw,
+                    target.dist,
+                    r_btn,
+                    bow_ctrl,
+                );
+                return;
+            }
+            StyleChoice::Valor => {
+                self.combat_valor_style(
+                    actor,
+                    dx,
+                    dz,
+                    cam_yaw,
+                    target.dist,
+                    r_btn,
+                    bow_ctrl,
+                );
+                return;
+            }
+            StyleChoice::Striker => {
+                // Striker Style: aggressive art-building pace (~20% faster combo cycling -> rapid 3-Art rotation).
+                self.combo_timer += 0.22;
+            }
+            StyleChoice::Alchemy => {
+                // Alchemy Style: steady SP-charging combat rhythm; slightly quicker team heal cadence.
+                if self.support_cooldown > 120.0 {
+                    self.support_cooldown -= 0.18;
+                }
+            }
+            StyleChoice::Guild | StyleChoice::Auto => {}
         }
 
         // Weapon-specific combat rhythm (30Hz frame-based input scripts).
@@ -1607,17 +1945,20 @@ impl RastaSlotBrain {
     }
 
     fn combat_accel_axe_sdk(&mut self, stick: u16, dist: f32) {
-        // Real MHXR Accel Axe (`w18`, `accel_axe.nro` via `HunterPartyV1` — Taunie Li / 李翔):
-        // X-X-X slash combos (builds Fuel & Accel), A Burst/Rising slashes, R+X Ground Dash Slash
-        // gap-closer, R+X+A Spinning Burst, Hold X+A Burst Charge -> Full Burst release, and
-        // controlled R+B Jet Jump -> mid-air A Burst Fall Dive Slam (avoiding stray back-flips)!
+        // Real MHXR Accel Axe v1.4 (`w18`, `accel_axe.nro` via `HunterPartyV1` — Taunie Li / Custom Rasta):
+        // - X -> X -> X slash combos (builds Fuel & Accel, works even during Overheat!)
+        // - A Burst Combo A1 / Rising Slash A2 (20F / 15F)
+        // - R + X Ground Dash Slash (`1453`, 10F) gap-closer
+        // - R + X + A Linked Spinning Combo (`ACT_HYPER_DASH_SLASH`, 36f i-frames!)
+        // - ZL + ZR Special Charge -> Full Burst (`ACT_FULL_BURST`) release!
+        // - R + B Jet Jump -> mid-air A Burst Fall Dive Slam (controlled when closing in)
         let beat = (self.combo_timer as u32) % 14;
         if beat == 0 {
             self.combo_step = self.combo_step.wrapping_add(1);
         }
         let held = match self.combo_step % 11 {
             0 | 1 | 2 => if beat < 3 { BTN_X } else { 0 },              // X-X-X slash chain (builds Fuel + Accel)
-            3 => if beat < 4 { BTN_A } else { 0 },                      // Burst Combo / Rising Slash
+            3 => if beat < 4 { BTN_A } else { 0 },                      // Burst Combo A1 / Rising Slash A2
             4 => {
                 if dist > 175.0 && beat < 4 {
                     BTN_R | BTN_X                                       // Ground Dash Slash gap-closer
@@ -1627,9 +1968,9 @@ impl RastaSlotBrain {
                     0
                 }
             }
-            5 => if beat < 4 { BTN_R | BTN_X | BTN_A } else { 0 },      // Spinning Burst Combo!
-            6 => if beat < 11 { BTN_X | BTN_A } else { 0 },             // Hold X+A Burst Charge!
-            7 => if beat < 10 { BTN_X | BTN_A } else { 0 },             // Release -> Full Burst!
+            5 => if beat < 4 { BTN_R | BTN_X | BTN_A } else { 0 },      // Linked Spinning Combo!
+            6 => if beat < 10 { BTN_ZL | BTN_ZR } else { 0 },           // Special Charge (`L2+R2`) startup!
+            7 => if beat < 4 { BTN_X } else { 0 },                      // Release / follow-up slash!
             8 => if beat < 4 { BTN_A } else { 0 },                      // Follow-up burst slash
             9 => {
                 // Only Jet Jump when closing in; never spam Back Avoid out of the arena!
@@ -1732,6 +2073,574 @@ impl RastaSlotBrain {
             0
         };
         self.commit_pad(held, stick, STICK_FULL);
+    }
+
+    // ========================================================================
+    // Hunter Arts Triggering & Style-Specific AI (Aerial / Adept / Valor /
+    // Frontier Extreme / Hagyoku Style)
+    // ========================================================================
+
+    /// Checks live Hunter Art gauges (`PL_ART_GAUGE_CUR` vs `PL_ART_GAUGE_MAX`) and requests
+    /// the next ready Hunter Art (rotating across slots 0..=2) through `HunterPartyV1::Sample.arts`
+    /// and `PL_ARTS_REQ`.
+    fn try_trigger_ready_hunter_art(&mut self, actor: u32, stick: u16) -> bool {
+        if self.art_hold_frames > 0 {
+            self.commit_pad(0, stick, STICK_FULL);
+            return true;
+        }
+        if self.art_cooldown > 0.0 {
+            return false;
+        }
+        let queued = unsafe { read_u8(actor + PL_ART_QUEUED) };
+        if queued != 3 {
+            return false;
+        }
+        for offset in 0..3usize {
+            let slot = (self.art_rotate_idx + offset) % 3;
+            let cur = unsafe { read_i16(actor + PL_ART_GAUGE_CUR + (slot as u32) * 2) };
+            let max = unsafe { read_i16(actor + PL_ART_GAUGE_MAX + (slot as u32) * 2) };
+            if max > 0 && cur >= max {
+                self.pending_arts = 1u32 << (slot as u32);
+                self.art_hold_frames = 4;
+                self.art_cooldown = 54.0;
+                self.art_rotate_idx = (slot + 1) % 3;
+                self.commit_pad(0, stick, STICK_FULL);
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Aerial Style AI: chains forward Aerial Vaults (`B`) into mid-air weapon slams/volleys,
+    /// tailored per weapon (GS aerial charge, Hammer/CB aerial smash, SA aerial morph, Gunner/Bow
+    /// aerial volley, DB Demon vault, IG long vault).
+    fn combat_aerial_style(
+        &mut self,
+        actor: u32,
+        dx: f32,
+        dz: f32,
+        cam_yaw: u16,
+        dist: f32,
+        r_btn: u32,
+        bow_ctrl: u8,
+    ) {
+        let stick = stick_angle_for_dir(dx, dz, cam_yaw);
+        let wt = self.loadout.weapon_type;
+
+        // Aerial Bowgun: reload on empty, otherwise mix forward Aerial Vault (B -> A air shot) with bursts.
+        if matches!(wt, 4 | 6) {
+            let loaded = unsafe { read_u8(actor + PL_BOWGUN_LOADED) };
+            if loaded == 0 {
+                self.combat_bowgun(dx, dz, cam_yaw, dist);
+                return;
+            }
+            let beat = (self.combo_timer as u32) % 14;
+            if beat == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            let (held, strength) = match self.combo_step % 6 {
+                0 if dist < 340.0 => if beat < 4 { (BTN_B, STICK_FULL) } else { (0, STICK_FULL) },
+                1 if dist < 380.0 => if beat < 5 { (BTN_A, 0) } else { (0, 0) }, // Mid-air downward volley!
+                2 | 3 | 4 => if beat >= 4 && beat < 7 { (BTN_A, 0) } else { (0, STICK_FULL) },
+                _ => if beat < 3 { (BTN_X, 0) } else { (0, 0) },
+            };
+            self.commit_pad(held, stick, strength);
+            return;
+        }
+
+        // Aerial Bow: respects bow control type; mixes Aerial Vault + mid-air downwards shot with Lv3 charges.
+        if wt == 10 {
+            let charge_btn = if bow_ctrl == 1 { r_btn } else { BTN_X };
+            let phase = (self.combo_timer as u32) % 36;
+            if phase == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            if (self.combo_step % 3) == 0 && dist < 310.0 {
+                let held = if phase < 4 {
+                    BTN_B // Aerial Vault off monster!
+                } else if (12..18).contains(&phase) {
+                    charge_btn // Mid-air downward arrow volley!
+                } else {
+                    0
+                };
+                self.commit_pad(held, stick, STICK_FULL);
+                return;
+            }
+            self.combat_bow(actor, dx, dz, cam_yaw, dist, r_btn, bow_ctrl);
+            return;
+        }
+
+        // Aerial Dual Blades: Demon Mode + nonstop Aerial Vault spin slashes.
+        if wt == 11 {
+            self.combat_tonfa_aerial(stick, dist, r_btn);
+            return;
+        }
+
+        // Aerial Great Sword: Vault (B) -> Hold X mid-air Charge Slash -> landing follow-up!
+        if wt == 0 {
+            let phase = (self.combo_timer as u32) % 44;
+            if phase == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            let held = if phase < 4 {
+                BTN_B // Aerial Vault!
+            } else if (10..28).contains(&phase) {
+                BTN_X // Mid-air Aerial Charge Slash!
+            } else if (34..37).contains(&phase) {
+                BTN_A // Landing Wide Sweep
+            } else {
+                0
+            };
+            self.commit_pad(held, stick, STICK_FULL);
+            return;
+        }
+
+        // General Aerial Melee (SnS / Hammer / Lance / LS / SA / GL / HH / IG / CB):
+        // Vault (B) -> Air Attack (X / A / R) -> Landing combo chain -> repeat!
+        let beat = (self.combo_timer as u32) % 12;
+        if beat == 0 {
+            self.combo_step = self.combo_step.wrapping_add(1);
+        }
+        let held = if beat < 4 {
+            match self.combo_step % 7 {
+                0 => BTN_B, // Aerial Vault!
+                1 => match wt {
+                    8 => r_btn,        // Aerial SA mid-air Sword Morph Slash!
+                    14 => BTN_X | BTN_A, // Aerial CB mid-air AED burst!
+                    9 => BTN_A,        // Aerial GL mid-air Full Burst slam!
+                    7 => r_btn,        // Aerial LS mid-air Spirit Slash!
+                    _ => BTN_X,        // Mid-air mounting slash/slam!
+                },
+                2 | 3 => BTN_X, // Landing combo
+                4 => match wt {
+                    7 | 8 | 12 => r_btn,
+                    14 => r_btn | BTN_A, // Phial load
+                    _ => BTN_A,
+                },
+                5 => BTN_B, // Second Aerial Vault!
+                _ => BTN_X, // Mid-air finisher!
+            }
+        } else {
+            0
+        };
+        self.commit_pad(held, stick, STICK_FULL);
+    }
+
+    /// Adept (Bushido) Style AI: weaves aggressive Adept Evades (`B`) or Adept Guards (`R` for
+    /// Lance/GL/CB) directly into monster proximity followed immediately by counter bursts!
+    fn combat_adept_style(
+        &mut self,
+        actor: u32,
+        dx: f32,
+        dz: f32,
+        cam_yaw: u16,
+        dist: f32,
+        r_btn: u32,
+        bow_ctrl: u8,
+    ) {
+        let stick = stick_angle_for_dir(dx, dz, cam_yaw);
+        let wt = self.loadout.weapon_type;
+
+        // Adept Bow: quick Adept Evade -> instant Lv3 charge shot + Power Shot!
+        if wt == 10 {
+            let charge_btn = if bow_ctrl == 1 { r_btn } else { BTN_X };
+            let phase = (self.combo_timer as u32) % 36;
+            if phase == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            if (self.combo_step % 3) == 0 {
+                let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
+                let held = if phase < 4 {
+                    BTN_B // Adept Evade trigger!
+                } else if (12..22).contains(&phase) {
+                    charge_btn // Instant Adept Lv3 charge!
+                } else if (25..29).contains(&phase) && act_grp >= 3 {
+                    BTN_A // Power Shot follow-up!
+                } else {
+                    0
+                };
+                self.commit_pad(held, stick, STICK_FULL);
+                return;
+            }
+            self.combat_bow(actor, dx, dz, cam_yaw, dist, r_btn, bow_ctrl);
+            return;
+        }
+
+        // Adept Bowgun: Adept Evade -> Power Reload (X) -> Rapid/Power Dash shots!
+        if matches!(wt, 4 | 6) {
+            let loaded = unsafe { read_u8(actor + PL_BOWGUN_LOADED) };
+            if loaded == 0 {
+                self.combat_bowgun(dx, dz, cam_yaw, dist);
+                return;
+            }
+            let beat = (self.combo_timer as u32) % 13;
+            if beat == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            let held = match self.combo_step % 7 {
+                0 => if beat < 4 { BTN_B } else { 0 }, // Adept Evade!
+                1 => if beat < 4 { BTN_X } else { 0 }, // Adept Power Reload!
+                2 | 3 | 4 | 5 => if beat >= 3 && beat < 6 { BTN_A } else { 0 },
+                _ => 0,
+            };
+            self.commit_pad(held, stick, if (self.combo_step % 7) == 0 { STICK_FULL } else { 0 });
+            return;
+        }
+
+        // Adept Guard weapons (Lance, Gunlance, Charge Blade): timed Guard (R) -> instant Counter (X)!
+        if matches!(wt, 3 | 9 | 14) {
+            let beat = (self.combo_timer as u32) % 13;
+            if beat == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            let held = match self.combo_step % 7 {
+                0 => if beat < 6 { r_btn } else { 0 },         // Timed Adept Guard window!
+                1 => if beat < 4 { BTN_X } else { 0 },         // Instant Adept Cross-Sweep / Full Reload / Counter!
+                2 | 3 => if beat < 3 { BTN_A } else { 0 },     // High thrust / Shell / ED follow-up
+                4 => if beat < 4 { BTN_X | BTN_A } else { 0 }, // Slam / AED
+                5 => if beat < 5 { r_btn } else { 0 },         // Second Adept Guard weave!
+                _ => if beat < 3 { BTN_X } else { 0 },
+            };
+            self.commit_pad(held, stick, STICK_FULL);
+            return;
+        }
+
+        // Adept Evade melee (GS, SnS, Hammer, LS, SA, DB, HH, IG):
+        // Weave Adept Evade (B) -> run-in counter (X / R Spirit / Charge X / Adept Demon Dash)!
+        let beat = (self.combo_timer as u32) % 13;
+        if beat == 0 {
+            self.combo_step = self.combo_step.wrapping_add(1);
+        }
+        if wt == 11 && !self.demon_toggled {
+            self.demon_toggled = true;
+            self.commit_pad(r_btn, stick, STICK_FULL);
+            return;
+        }
+        let held = match self.combo_step % 7 {
+            0 => if beat < 4 { BTN_B } else { 0 }, // Adept Evade!
+            1 => match wt {
+                0 => if beat < 11 { BTN_X } else { 0 },       // Adept Running Charge Slash!
+                2 => if beat < 10 { r_btn } else { 0 },       // Adept Hammer Strong Charge!
+                7 => if beat < 4 { BTN_X } else { 0 },        // Adept Rising Slash ->
+                _ => if beat < 4 { BTN_X } else { 0 },        // Adept Counter Rush!
+            },
+            2 => match wt {
+                7 => if beat < 4 { r_btn } else { 0 },        // Adept Spirit Finisher (instant gauge level up)!
+                8 => if beat < 4 { r_btn } else { 0 },        // Adept Morph Double Slash!
+                12 => if beat < 4 { r_btn } else { 0 },       // Adept Fast Recital!
+                _ => if beat < 3 { BTN_A } else { 0 },
+            },
+            3 | 4 => if beat < 3 { BTN_X } else { 0 },
+            5 => if beat < 3 { BTN_A } else { 0 },
+            _ => if beat < 4 { BTN_B } else { 0 },
+        };
+        self.commit_pad(held, stick, STICK_FULL);
+    }
+
+    /// Valor (Brave) Style AI: weaves authentic Valor Sheathe (`Y` hold -> `X`/`A`/`R` Valor
+    /// Sheathe Cancel) to charge Valor State rapidly, then unleashes fast Valor bursts (Valor LS
+    /// R Guard-Point Counter, Valor GS strong charge, Valor DB guard-dash, Valor Bowgun Siege,
+    /// Valor Bow double Power Shot, Valor CB ED chains).
+    fn combat_valor_style(
+        &mut self,
+        actor: u32,
+        dx: f32,
+        dz: f32,
+        cam_yaw: u16,
+        dist: f32,
+        r_btn: u32,
+        bow_ctrl: u8,
+    ) {
+        let stick = stick_angle_for_dir(dx, dz, cam_yaw);
+        let wt = self.loadout.weapon_type;
+
+        // Valor Bowgun: Valor Sheathe Reload (Y -> X) + rapid crouch/siege fire bursts (A)!
+        if matches!(wt, 4 | 6) {
+            let loaded = unsafe { read_u8(actor + PL_BOWGUN_LOADED) };
+            if loaded == 0 {
+                // Valor Reload: hold Y briefly + press X!
+                let beat = (self.combo_timer as u32) % 16;
+                let held = if beat < 4 {
+                    BTN_Y
+                } else if beat < 8 {
+                    BTN_Y | BTN_X
+                } else {
+                    0
+                };
+                self.commit_pad(held, stick, 0);
+                return;
+            }
+            let beat = (self.combo_timer as u32) % 12;
+            if beat == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            let held = match self.combo_step % 8 {
+                0 => if beat < 4 { BTN_Y } else if beat < 7 { BTN_Y | BTN_A } else { 0 }, // Valor Sheathe Shot!
+                1 => if wt == 4 && beat < 4 { BTN_X | BTN_A } else if beat < 4 { BTN_A } else { 0 }, // Siege / Rapid!
+                2 | 3 | 4 | 5 => if beat < 4 { BTN_A } else { 0 },
+                6 => if beat < 4 { BTN_B } else { 0 }, // Valor Run/Slide reposition!
+                _ => 0,
+            };
+            self.commit_pad(held, stick, if (self.combo_step % 8) == 6 { STICK_FULL } else { 0 });
+            return;
+        }
+
+        // Valor Bow: fast charge + double Power Shot (never neutral A melee!).
+        if wt == 10 {
+            let charge_btn = if bow_ctrl == 1 { r_btn } else { BTN_X };
+            let phase = (self.combo_timer as u32) % 44;
+            if phase == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
+            let held = if phase < 4 {
+                BTN_Y // Valor Sheathe charge stance!
+            } else if phase < 22 {
+                charge_btn // Fast Valor Charge!
+            } else if phase < 26 {
+                0 // Release Volley!
+            } else if phase < 30 && act_grp >= 3 {
+                BTN_A // Power Shot 1!
+            } else if phase >= 34 && phase < 38 && act_grp >= 3 {
+                BTN_A // Valor Double Power Shot 2!
+            } else {
+                0
+            };
+            self.commit_pad(held, stick, STICK_FULL);
+            return;
+        }
+
+        // Valor Melee: Valor Sheathe Cancel (`Y` -> `X`/`A`/`R`) every cycle + Valor State combos!
+        let beat = (self.combo_timer as u32) % 14;
+        if beat == 0 {
+            self.combo_step = self.combo_step.wrapping_add(1);
+        }
+        let held = match self.combo_step % 9 {
+            // Valor Sheathe Cancel startup: hold Y briefly, then tap X/R to build huge Valor gauge!
+            0 => if beat < 5 { BTN_Y } else if beat < 9 { BTN_Y | BTN_X } else { 0 },
+            1 => if beat < 4 { BTN_X } else { 0 },
+            2 => match wt {
+                7 => if beat < 4 { r_btn } else { 0 },         // Valor LS Guard-Point Spirit Counter!
+                11 => if beat < 5 { r_btn } else { 0 },        // Valor DB Guard-Point Dash!
+                0 => if beat < 12 { BTN_X } else { 0 },        // Valor GS Fast Strong Charge!
+                2 => if beat < 10 { r_btn } else { 0 },        // Valor Hammer Charge Chain!
+                8 => if beat < 4 { r_btn } else { 0 },         // Valor SA Double Morph!
+                14 => if beat < 4 { r_btn | BTN_A } else { 0 }, // Valor CB Phial Load!
+                _ => if beat < 4 { BTN_A } else { 0 },
+            },
+            3 | 4 => match wt {
+                7 => if beat < 3 { r_btn } else { 0 }, // Valor Spirit Combo II/III!
+                14 => if beat < 3 { BTN_A } else { 0 }, // Valor CB ED II/III loop!
+                _ => if beat < 3 { BTN_X } else { 0 },
+            },
+            5 => if beat < 4 { BTN_A } else { 0 },
+            6 => if beat < 5 { BTN_Y } else if beat < 9 { BTN_Y | BTN_A } else { 0 }, // Second Valor Sheathe Cancel!
+            7 => if dist < 210.0 && beat < 4 { BTN_X | BTN_A } else if beat < 3 { BTN_X } else { 0 },
+            _ => if beat < 3 { BTN_B } else { 0 }, // Valor Step!
+        };
+        self.commit_pad(held, stick, STICK_FULL);
+    }
+
+    /// Frontier Extreme Style (`极之型`, `1-frontier-weapons` SDK Style IDs `10..=15`) AI:
+    /// Tailored for all 6 Extreme Style weapons (GS/SnS/LS/SA/GL/DB) using Extreme Run (`R`),
+    /// Extreme Guard/Counter (`R`/`ZR`), Light Blade / Burst finishers (`X+A`), and rapid chains.
+    fn combat_extreme_style(&mut self, stick: u16, dist: f32, r_btn: u32) {
+        let wt = self.loadout.weapon_type;
+        let beat = (self.combo_timer as u32) % 13;
+        if beat == 0 {
+            self.combo_step = self.combo_step.wrapping_add(1);
+        }
+        let held = match wt {
+            // Extreme Great Sword (10): Extreme Dash -> Guard Slash -> Heavy Charge X -> Upward Finisher!
+            0 => match self.combo_step % 8 {
+                0 => if dist > 160.0 && beat < 8 { r_btn } else if beat < 4 { BTN_X } else { 0 },
+                1 | 2 => if beat < 11 { BTN_X } else { 0 },      // Hold X Extreme Charge!
+                3 => if beat < 4 { BTN_A } else { 0 },           // Wide Guard/Side Slash
+                4 => if beat < 4 { BTN_X | BTN_A } else { 0 },   // Extreme Rising/Heavy Finisher
+                5 => if beat < 6 { r_btn } else { 0 },           // Guard Slash parry stance
+                6 => if beat < 3 { BTN_X } else { 0 },
+                _ => if beat < 3 { BTN_B } else { 0 },
+            },
+            // Extreme Sword & Shield (14): Rapid X-X-A + Extreme Dash Rush + Shield Thrust + X+A Finisher!
+            1 => match self.combo_step % 8 {
+                0 | 1 => if beat < 3 { BTN_X } else { 0 },
+                2 | 3 => if beat < 3 { BTN_A } else { 0 },
+                4 => if beat < 4 { BTN_X | BTN_A } else { 0 },   // Extreme Lunging/Sliding Slash!
+                5 => if beat < 5 { r_btn | BTN_X } else { 0 },   // Extreme Guard Slash!
+                6 => if beat < 3 { BTN_A } else { 0 },
+                _ => if beat < 3 { BTN_B } else { 0 },
+            },
+            // Extreme Long Sword (12): Spirit Build -> Extreme Counter (`R`/`X+A`) -> Extreme Spirit Release!
+            7 => match self.combo_step % 9 {
+                0 | 1 => if beat < 3 { BTN_X } else { 0 },
+                2 => if beat < 3 { BTN_A } else { 0 },
+                3 => if beat < 4 { BTN_X | BTN_A } else { 0 },   // Extreme Fade/Counter!
+                4 | 5 | 6 | 7 => if beat < 4 { r_btn } else { 0 }, // Extreme Spirit Combo chain!
+                _ => if beat < 3 { BTN_B } else { 0 },
+            },
+            // Extreme Switch Axe (13): Sword Mode Guard + Double Slash + Light Blade Discharge (`X+A`)!
+            8 => match self.combo_step % 9 {
+                0 => if beat < 4 { r_btn } else { 0 },           // Morph / Guard Parry!
+                1 | 2 => if beat < 3 { BTN_X } else { 0 },
+                3 | 4 => if beat < 3 { BTN_A } else { 0 },
+                5 => if beat < 5 { BTN_X | BTN_A } else { 0 },   // Extreme Light Blade Discharge!
+                6 => if beat < 4 { r_btn } else { 0 },           // Morph Slash!
+                7 => if beat < 3 { BTN_X } else { 0 },
+                _ => if beat < 3 { BTN_B } else { 0 },
+            },
+            // Extreme Gunlance (15): Extreme Dash -> Thrust + Blast Shelling + Wyvern / Full Burst!
+            9 => match self.combo_step % 8 {
+                0 | 1 => if beat < 3 { BTN_X } else { 0 },
+                2 => if beat < 4 { BTN_A } else { 0 },           // Blast Shelling!
+                3 => if beat < 4 { BTN_X | BTN_A } else { 0 },   // Extreme Slam / Wyvern!
+                4 => if beat < 4 { BTN_A } else { 0 },           // Full Burst!
+                5 => if beat < 5 { r_btn | BTN_A } else { 0 },   // Quick Reload!
+                6 => if beat < 5 { r_btn } else { 0 },           // Extreme Guard!
+                _ => if beat < 3 { BTN_B } else { 0 },
+            },
+            // Extreme Dual Blades (11): True Demon Mode -> Extreme Dash Spin + Aerial/Demon Flurry!
+            11 => {
+                if !self.demon_toggled {
+                    self.demon_toggled = true;
+                    self.commit_pad(r_btn, stick, STICK_FULL);
+                    return;
+                }
+                match self.combo_step % 7 {
+                    0 | 1 => if beat < 3 { BTN_X } else { 0 },
+                    2 => if beat < 3 { BTN_A } else { 0 },
+                    3 => if beat < 4 { BTN_X | BTN_A } else { 0 }, // Extreme Demon Flurry!
+                    4 => if beat < 4 { r_btn | BTN_X } else { 0 }, // Extreme Dash Spin!
+                    5 => if beat < 3 { BTN_X } else { 0 },
+                    _ => if beat < 3 { BTN_B } else { 0 },
+                }
+            }
+            _ => if beat < 3 { BTN_X } else { 0 },
+        };
+        self.commit_pad(held, stick, STICK_FULL);
+    }
+
+    /// Hagyoku Style (`霸玉风格`, `mods/霸玉风格` SDK Style IDs `50033..=50036`) AI:
+    /// Dedicated combat routines for all 4 Hagyoku weapons:
+    /// - Lance (`50033`): Aggressive Guard-Advance + High-Thrust + Shield-Rush Counter loop
+    /// - HBG (`50034`): Mobile Power Shot / Siege bursts + clean virtual-pouch reload
+    /// - Charge Blade (`50035`): Rapid Charged Double Slash -> Phials -> Morph Axe -> AED/SAED
+    /// - Bow (`50036`): Kite + Hagyoku Fast Charge Volley + Power Shot (zero neutral melee)
+    fn combat_hagyoku_style(
+        &mut self,
+        actor: u32,
+        dx: f32,
+        dz: f32,
+        cam_yaw: u16,
+        dist: f32,
+        r_btn: u32,
+        bow_ctrl: u8,
+    ) {
+        let stick = stick_angle_for_dir(dx, dz, cam_yaw);
+        match self.loadout.weapon_type {
+            // Hagyoku Lance (50033)
+            3 => {
+                let beat = (self.combo_timer as u32) % 13;
+                if beat == 0 {
+                    self.combo_step = self.combo_step.wrapping_add(1);
+                }
+                let held = match self.combo_step % 8 {
+                    0 => if beat < 5 { r_btn | BTN_X } else { 0 }, // Guard Advance / Shield Rush!
+                    1 | 2 => if beat < 3 { BTN_A } else { 0 },     // High Thrust I-II
+                    3 => if beat < 4 { BTN_X | BTN_A } else { 0 }, // Hagyoku Charge / Wide Sweep!
+                    4 => if beat < 5 { r_btn | BTN_A } else { 0 }, // Counter-Thrust Guard!
+                    5 | 6 => if beat < 3 { BTN_X } else { 0 },
+                    _ => if beat < 3 { BTN_B } else { 0 },         // Side/Back Step
+                };
+                self.commit_pad(held, stick, STICK_FULL);
+            }
+            // Hagyoku Heavy Bowgun (50034)
+            4 => {
+                let loaded = unsafe { read_u8(actor + PL_BOWGUN_LOADED) };
+                if loaded == 0 {
+                    self.combat_bowgun(dx, dz, cam_yaw, dist);
+                    return;
+                }
+                if dist < 210.0 && self.evade_cooldown <= 0.0 {
+                    let away_yaw = world_dir_to_yaw(-dx, -dz).wrapping_add(0x1800);
+                    let (ax, az) = sin_cos_yaw(away_yaw);
+                    let away_stick = stick_angle_for_dir(ax, az, cam_yaw);
+                    self.evade_cooldown = 36.0;
+                    self.commit_pad(BTN_B, away_stick, STICK_FULL);
+                    return;
+                }
+                let beat = (self.combo_timer as u32) % 13;
+                if beat == 0 {
+                    self.combo_step = self.combo_step.wrapping_add(1);
+                }
+                let (held, strength) = match self.combo_step % 7 {
+                    0 => if beat < 4 { (BTN_X | BTN_A, 0) } else { (0, STICK_FULL) }, // Hagyoku Stance / Siege burst
+                    1 | 2 | 3 | 4 => if beat >= 3 && beat < 6 { (BTN_A, 0) } else { (0, STICK_FULL) }, // Fire bursts!
+                    5 => if beat < 4 { (r_btn, 0) } else { (0, 0) },                  // Aim / Hagyoku special
+                    _ => if beat < 3 { (BTN_B, STICK_FULL) } else { (0, 0) },         // Evade slide
+                };
+                self.commit_pad(held, stick, strength);
+            }
+            // Hagyoku Charge Blade (50035)
+            14 => {
+                let beat = (self.combo_timer as u32) % 14;
+                if beat == 0 {
+                    self.combo_step = self.combo_step.wrapping_add(1);
+                }
+                let cycle = self.combo_step / 10;
+                let held = match self.combo_step % 10 {
+                    0 => if beat < 3 { BTN_X } else { 0 },
+                    1 => if beat < 10 { BTN_A } else { 0 },            // Fast Charged Double Slash
+                    2 => if beat < 5 { r_btn | BTN_A } else { 0 },     // Load Phials
+                    3 => if beat < 4 { r_btn | BTN_X } else { 0 },     // Morph to Axe
+                    4 | 5 => if beat < 3 { BTN_A } else { 0 },         // ED I / ED II
+                    6 => {
+                        if beat < 4 {
+                            BTN_X | BTN_A                              // Hagyoku AED / SAED!
+                        } else if (cycle & 1) == 0 && (7..11).contains(&beat) {
+                            r_btn                                      // Shield Boost cancel
+                        } else {
+                            0
+                        }
+                    }
+                    7 => if beat < 4 { BTN_X } else { 0 },             // Follow-up Axe chop
+                    8 => if beat < 4 { r_btn } else { 0 },             // Morph back to Sword GP
+                    _ => if beat < 3 { BTN_B } else { 0 },
+                };
+                self.commit_pad(held, stick, STICK_FULL);
+            }
+            // Hagyoku Bow (50036)
+            10 => {
+                let charge_btn = if bow_ctrl == 1 { r_btn } else { BTN_X };
+                if dist < 190.0 && self.evade_cooldown <= 0.0 {
+                    let away_yaw = world_dir_to_yaw(-dx, -dz).wrapping_add(0x2000);
+                    let (ax, az) = sin_cos_yaw(away_yaw);
+                    let away_stick = stick_angle_for_dir(ax, az, cam_yaw);
+                    self.evade_cooldown = 36.0;
+                    self.commit_pad(BTN_B, away_stick, STICK_FULL);
+                    return;
+                }
+                let phase = (self.combo_timer as u32) % 38;
+                if phase == 0 {
+                    self.combo_step = self.combo_step.wrapping_add(1);
+                }
+                let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
+                let (held, strength) = if phase < 3 {
+                    (0, STICK_FULL)
+                } else if phase < 22 {
+                    (charge_btn, STICK_FULL) // Hagyoku Rapid Charge!
+                } else if phase < 26 {
+                    (0, 0) // Release Volley!
+                } else if phase < 30 && act_grp >= 3 {
+                    (BTN_A, 0) // Power Shot follow-up!
+                } else if phase >= 32 && phase < 35 && act_grp >= 3 {
+                    (BTN_B, STICK_FULL) // Charge-step evade!
+                } else {
+                    (0, STICK_FULL)
+                };
+                self.commit_pad(held, stick, strength);
+            }
+            _ => self.combat_generic_melee(stick),
+        }
     }
 
     #[inline]
