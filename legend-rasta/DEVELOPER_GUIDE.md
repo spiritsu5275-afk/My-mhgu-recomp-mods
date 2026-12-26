@@ -1,7 +1,7 @@
 # MHGU-Recomp 传奇赖狩人 (`z-legend-rasta`) 下游开发者指南
 
 > **原作者 / Original Author**: `zeph`  
-> **当前版本**: `v2.0`（17 位内置协助猎人 + 1 位完整自定义赖狩人，覆盖 MHGU 14 原生武器 + 穿龙棍 / 磁斩锤 / 爆速斧；支持原生 6 大风格 + 边境极之型 + 霸玉风格独立 AI 与全狩技自动施放 + 原生道具箱捏脸/选装备 + Forge ImGui 可视化工作台）  
+> **当前版本**: `v2.1`（17 位内置协助猎人 + 1 位完整自定义赖狩人，覆盖 MHGU 14 原生武器 + 穿龙棍 / 磁斩锤 / 爆速斧；支持三档强度平衡预设与全武器通用 AI 伤害缩放、防多人同时撒粉互斥与粉尘次数上限、原生 6 大风格 + 边境极之型 + 霸玉风格独立 AI 与全狩技自动施放 + 原生道具箱捏脸/选装备 + Forge ImGui 可视化工作台）  
 > **目标平台**: MHGU-Recomp（Switch 1.4.0 ARMv7 重编译版，`mhgu-forge` NRO 插件）  
 > **SDK 上游参考**: 凡涉及 `0-mhgu-sdk`（`HunterPartyV1`、`GroundHoldV1`、装备注册、武器风格与运行时钩子等），请直接查阅 superwzk 的 GitHub 仓库：<https://github.com/super-wzk/mhgu-mods>（重点参考 `crates/mhgu-sdk/docs/`、`plugins/mhgu-sdk-runtime/docs/hunter-party.md` 与 `CHANGELOG.md`）。
 

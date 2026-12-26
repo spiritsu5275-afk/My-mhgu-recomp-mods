@@ -25,7 +25,7 @@ use crate::offsets::*;
 use crate::styles::{StyleChoice, is_art_valid_for_weapon};
 
 const HOME_VISIBLE_ROWS: u32 = 9;
-const OVERVIEW_ROWS: u32 = 9;
+const OVERVIEW_TOTAL_ROWS: usize = 10;
 const STYLE_MENU_ROWS: u32 = 4;
 const FACE_MENU_ROWS: usize = 13;
 const COLOR_RGB_ROWS: u32 = 4;
@@ -223,7 +223,8 @@ enum SubPage {
 struct RastaSubMenu {
     squad: SquadSelection,
     custom_prof: CustomRastaProfile,
-    overview_row: usize, // 0..OVERVIEW_ROWS
+    overview_row: usize,    // 0..OVERVIEW_TOTAL_ROWS
+    overview_scroll: usize, // top visible overview row (0..=OVERVIEW_TOTAL_ROWS - 9)
     page: SubPage,
     flash_row: Option<usize>,
     row_bufs: [[u8; 64]; HOME_VISIBLE_ROWS as usize],
@@ -235,10 +236,19 @@ impl RastaSubMenu {
     }
 
     fn new_at(squad: SquadSelection, custom_prof: CustomRastaProfile, overview_row: usize) -> Self {
+        let vis = HOME_VISIBLE_ROWS as usize;
+        let max_scroll = OVERVIEW_TOTAL_ROWS.saturating_sub(vis);
+        let row = core::cmp::min(overview_row, OVERVIEW_TOTAL_ROWS - 1);
+        let scroll = if row >= vis {
+            core::cmp::min(row + 1 - vis, max_scroll)
+        } else {
+            0
+        };
         Self {
             squad,
             custom_prof,
-            overview_row,
+            overview_row: row,
+            overview_scroll: scroll,
             page: SubPage::Overview,
             flash_row: None,
             row_bufs: [[0u8; 64]; HOME_VISIBLE_ROWS as usize],
@@ -257,7 +267,7 @@ impl RastaSubMenu {
 
     fn visible_rows(&self) -> u32 {
         match self.page {
-            SubPage::Overview => OVERVIEW_ROWS,
+            SubPage::Overview => HOME_VISIBLE_ROWS,
             SubPage::Picker { .. } => HOME_VISIBLE_ROWS,
             SubPage::StyleMenu { .. } => STYLE_MENU_ROWS,
             SubPage::FaceMenu { .. } => HOME_VISIBLE_ROWS,
@@ -267,7 +277,7 @@ impl RastaSubMenu {
 
     fn selected_visible_row(&self) -> u32 {
         match self.page {
-            SubPage::Overview => self.overview_row as u32,
+            SubPage::Overview => self.overview_row.saturating_sub(self.overview_scroll) as u32,
             SubPage::Picker { row, scroll, .. } => row.saturating_sub(scroll) as u32,
             SubPage::StyleMenu { row } => row as u32,
             SubPage::FaceMenu { row, scroll } => row.saturating_sub(scroll) as u32,
@@ -322,17 +332,17 @@ impl RastaSubMenu {
         };
 
         let available: u8 = match self.page {
-            SubPage::Overview => match vis_idx {
-                0..=2 => {
-                    let c = self.squad.choices[vis_idx];
-                    push(SLOT_PREFIXES[vis_idx]);
+            SubPage::Overview => match self.overview_scroll + vis_idx {
+                slot_i @ 0..=2 => {
+                    let c = self.squad.choices[slot_i];
+                    push(SLOT_PREFIXES[slot_i]);
                     if c == SlotChoice::CustomRasta {
                         push(self.custom_prof.name_str().as_bytes());
                     } else {
                         push(c.short_label().as_bytes());
                     }
                     let (wt, is_indep) = c.weapon_profile(&self.custom_prof);
-                    let st = self.squad.styles[vis_idx];
+                    let st = self.squad.styles[slot_i];
                     if c != SlotChoice::Off
                         && !is_indep
                         && st.is_compatible(wt, is_indep)
@@ -368,6 +378,10 @@ impl RastaSubMenu {
                     1
                 }
                 6 => {
+                    push(self.squad.power_tier.box_label());
+                    1
+                }
+                7 => {
                     if self.squad.draw_aggro {
                         push(TXT_AGGRO_ON);
                     } else {
@@ -375,7 +389,7 @@ impl RastaSubMenu {
                     }
                     1
                 }
-                7 => {
+                8 => {
                     let any_active = self.squad.choices.iter().any(|&c| c != SlotChoice::Off);
                     push(TXT_BENCH_ALL);
                     if any_active { 1 } else { 0 }
@@ -953,13 +967,31 @@ unsafe fn update_rasta_submenu(
 
     match sub.page {
         SubPage::Overview => {
-            let total = OVERVIEW_ROWS as usize;
+            let total = OVERVIEW_TOTAL_ROWS;
+            let vis = HOME_VISIBLE_ROWS as usize;
+            let max_scroll = total.saturating_sub(vis);
             if (nav & UI_BTN_UP) != 0 {
-                sub.overview_row = (sub.overview_row + total - 1) % total;
+                if sub.overview_row == 0 {
+                    sub.overview_row = total - 1;
+                    sub.overview_scroll = max_scroll;
+                } else {
+                    sub.overview_row -= 1;
+                    if sub.overview_row < sub.overview_scroll {
+                        sub.overview_scroll = sub.overview_row;
+                    }
+                }
                 sub.flash_row = None;
                 unsafe { ui_play_sfx(base, 4) };
             } else if (nav & UI_BTN_DOWN) != 0 {
-                sub.overview_row = (sub.overview_row + 1) % total;
+                if sub.overview_row + 1 >= total {
+                    sub.overview_row = 0;
+                    sub.overview_scroll = 0;
+                } else {
+                    sub.overview_row += 1;
+                    if sub.overview_row >= sub.overview_scroll + vis {
+                        sub.overview_scroll = sub.overview_row + 1 - vis;
+                    }
+                }
                 sub.flash_row = None;
                 unsafe { ui_play_sfx(base, 4) };
             } else if (nav & UI_BTN_LEFT) != 0 {
@@ -975,6 +1007,11 @@ unsafe fn update_rasta_submenu(
                         unsafe { ui_play_sfx(base, 4) };
                     }
                     6 => {
+                        sub.squad.power_tier = sub.squad.power_tier.prev();
+                        sub.save_now(base);
+                        unsafe { ui_play_sfx(base, 4) };
+                    }
+                    7 => {
                         sub.squad.draw_aggro = !sub.squad.draw_aggro;
                         sub.save_now(base);
                         unsafe { ui_play_sfx(base, 4) };
@@ -994,6 +1031,11 @@ unsafe fn update_rasta_submenu(
                         unsafe { ui_play_sfx(base, 4) };
                     }
                     6 => {
+                        sub.squad.power_tier = sub.squad.power_tier.next();
+                        sub.save_now(base);
+                        unsafe { ui_play_sfx(base, 4) };
+                    }
+                    7 => {
                         sub.squad.draw_aggro = !sub.squad.draw_aggro;
                         sub.save_now(base);
                         unsafe { ui_play_sfx(base, 4) };
@@ -1026,11 +1068,16 @@ unsafe fn update_rasta_submenu(
                         }
                     }
                     6 => {
-                        sub.squad.draw_aggro = !sub.squad.draw_aggro;
+                        sub.squad.power_tier = sub.squad.power_tier.next();
                         sub.save_now(base);
                         unsafe { ui_play_sfx(base, 1) };
                     }
                     7 => {
+                        sub.squad.draw_aggro = !sub.squad.draw_aggro;
+                        sub.save_now(base);
+                        unsafe { ui_play_sfx(base, 1) };
+                    }
+                    8 => {
                         sub.squad.choices = [SlotChoice::Off; MAX_RASTA_SLOTS];
                         sub.save_now(base);
                         unsafe { ui_play_sfx(base, 1) };
@@ -1661,6 +1708,7 @@ unsafe fn item_box_update(ui: u32) -> u32 {
                     sub.custom_prof = custom::cached_profile();
                     sub.page = SubPage::Overview;
                     sub.overview_row = 4;
+                    sub.overview_scroll = 0;
                 }
             }
             SubAction::OpenNativeCustomEquip => {

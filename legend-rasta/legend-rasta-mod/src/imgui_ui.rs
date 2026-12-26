@@ -95,9 +95,9 @@ fn is_duplicate(squad: &SquadSelection, slot_idx: usize, cand: SlotChoice) -> bo
 
 pub fn render() {
     let root_label = if crate::LANG_EN {
-        c"Legend Rasta v2.0"
+        c"Legend Rasta v2.1"
     } else {
-        c"传奇赖狩人 v2.0"
+        c"传奇赖狩人 v2.1"
     };
     if !imgui::tree_node_ex(root_label, ImGuiTreeNodeFlags::Framed) {
         return;
@@ -161,6 +161,31 @@ fn render_squad_section(
     };
     if !imgui::collapsing_header(hdr, ImGuiTreeNodeFlags::DefaultOpen) {
         return;
+    }
+
+    let power_lbl = if crate::LANG_EN {
+        c"Power Tier"
+    } else {
+        c"强度档位"
+    };
+    let mut power_preview = CStrBuf::<96>::new();
+    power_preview.push_str(squad.power_tier.imgui_label());
+    imgui::set_next_item_width(340.0);
+    if imgui::begin_combo(power_lbl, power_preview.as_cstr(), ImGuiComboFlags::None) {
+        for &tier in &crate::config::PowerTier::ALL {
+            let mut opt = CStrBuf::<96>::new();
+            opt.push_str(tier.imgui_label());
+            if imgui::selectable(
+                opt.as_cstr(),
+                squad.power_tier == tier,
+                ImGuiSelectableFlags::None,
+                ImVec2::new(0.0, 0.0),
+            ) {
+                squad.power_tier = tier;
+                *dirty = true;
+            }
+        }
+        imgui::end_combo();
     }
 
     let aggro_lbl = if crate::LANG_EN {

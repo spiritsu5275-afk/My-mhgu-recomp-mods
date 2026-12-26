@@ -291,12 +291,140 @@ impl SlotChoice {
     }
 }
 
+/// Overall Legend Rasta balance & power preset selectable in the Item Box, Forge ImGui, and INI.
+///
+/// - `Follower` (default): Sunbreak Follower / MHF-Z balanced feel — dynamic party-scaled AI
+///   damage (`45%` for 1 Rasta, `35%` each for 2, `25%` each for 3), `100%` damage taken, `25s`
+///   no-cart down recovery, and `3` Lifepowders/Dusts per Rasta per quest.
+/// - `Standard`: `55%` AI damage, `85%` damage taken, `20s` down recovery, `5` powders/quest.
+/// - `Classic`: Uncapped `100%` AI damage, `75%` damage taken, `15s` recovery, unlimited powders.
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub enum PowerTier {
+    Follower,
+    Standard,
+    Classic,
+}
+
+impl PowerTier {
+    pub const ALL: [PowerTier; 3] = [PowerTier::Follower, PowerTier::Standard, PowerTier::Classic];
+
+    pub fn next(self) -> Self {
+        match self {
+            PowerTier::Follower => PowerTier::Standard,
+            PowerTier::Standard => PowerTier::Classic,
+            PowerTier::Classic => PowerTier::Follower,
+        }
+    }
+
+    pub fn prev(self) -> Self {
+        match self {
+            PowerTier::Follower => PowerTier::Classic,
+            PowerTier::Standard => PowerTier::Follower,
+            PowerTier::Classic => PowerTier::Standard,
+        }
+    }
+
+    pub fn key_str(self) -> &'static str {
+        match self {
+            PowerTier::Follower => "follower",
+            PowerTier::Standard => "standard",
+            PowerTier::Classic => "classic",
+        }
+    }
+
+    pub fn from_key(s: &str) -> Option<Self> {
+        if eq_ignore_ascii_case(s, "follower") || eq_ignore_ascii_case(s, "ally") || s == "0" {
+            Some(PowerTier::Follower)
+        } else if eq_ignore_ascii_case(s, "standard") || eq_ignore_ascii_case(s, "normal") || s == "1" {
+            Some(PowerTier::Standard)
+        } else if eq_ignore_ascii_case(s, "classic")
+            || eq_ignore_ascii_case(s, "unrestricted")
+            || eq_ignore_ascii_case(s, "legacy")
+            || s == "2"
+        {
+            Some(PowerTier::Classic)
+        } else {
+            None
+        }
+    }
+
+    pub fn box_label(self) -> &'static [u8] {
+        if crate::LANG_EN {
+            match self {
+                PowerTier::Follower => b"Power: Follower (45/35/25%)",
+                PowerTier::Standard => b"Power: Standard (55%)",
+                PowerTier::Classic => b"Power: Classic (100%)",
+            }
+        } else {
+            match self {
+                PowerTier::Follower => "强度：盟友(45/35/25%)".as_bytes(),
+                PowerTier::Standard => "强度：标准(55%)".as_bytes(),
+                PowerTier::Classic => "强度：无双(100%)".as_bytes(),
+            }
+        }
+    }
+
+    pub fn imgui_label(self) -> &'static str {
+        if crate::LANG_EN {
+            match self {
+                PowerTier::Follower => "Follower (45/35/25% DMG, 100% Taken, 25s Down, 3 Powders)",
+                PowerTier::Standard => "Standard (55% DMG, 85% Taken, 20s Down, 5 Powders)",
+                PowerTier::Classic => "Classic (100% DMG, 75% Taken, 15s Down, Unlimited Powders)",
+            }
+        } else {
+            match self {
+                PowerTier::Follower => "盟友模式 (45/35/25%伤害 / 100%受伤 / 25秒倒地 / 3粉尘)",
+                PowerTier::Standard => "标准模式 (55%伤害 / 85%受伤 / 20秒倒地 / 5粉尘)",
+                PowerTier::Classic => "无双模式 (100%伤害 / 75%受伤 / 15秒倒地 / 无限粉尘)",
+            }
+        }
+    }
+
+    pub fn damage_dealt_pct(self, active_count: usize) -> i32 {
+        match self {
+            PowerTier::Follower => match active_count {
+                0 | 1 => 45,
+                2 => 35,
+                _ => 25,
+            },
+            PowerTier::Standard => 55,
+            PowerTier::Classic => 100,
+        }
+    }
+
+    pub fn damage_taken_pct(self) -> i32 {
+        match self {
+            PowerTier::Follower => 100,
+            PowerTier::Standard => 85,
+            PowerTier::Classic => 75,
+        }
+    }
+
+    pub fn recover_frames(self) -> f32 {
+        match self {
+            PowerTier::Follower => 750.0, // 25.0 sec @ 30 Hz
+            PowerTier::Standard => 600.0, // 20.0 sec @ 30 Hz
+            PowerTier::Classic => 450.0,  // 15.0 sec @ 30 Hz
+        }
+    }
+
+    /// Per-Rasta Lifepowder/Dust of Life cap per quest (`0` = unlimited).
+    pub fn max_heals_per_quest(self) -> u8 {
+        match self {
+            PowerTier::Follower => 3,
+            PowerTier::Standard => 5,
+            PowerTier::Classic => 0,
+        }
+    }
+}
+
 /// Compact squad selection editable directly in the House & Prep Area Item Box
 /// and synchronized with the Forge ImGui panel.
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct SquadSelection {
     pub count: usize,
     pub draw_aggro: bool,
+    pub power_tier: PowerTier,
     pub choices: [SlotChoice; MAX_RASTA_SLOTS],
     pub styles: [StyleChoice; MAX_RASTA_SLOTS],
     /// Manual Hunter Art overrides per slot (`0` = auto curated default for weapon + style).
@@ -310,6 +438,7 @@ impl SquadSelection {
         Self {
             count: 0,
             draw_aggro: true,
+            power_tier: PowerTier::Follower,
             choices: [SlotChoice::Off; MAX_RASTA_SLOTS],
             styles: [StyleChoice::Auto; MAX_RASTA_SLOTS],
             arts: [[0; 3]; MAX_RASTA_SLOTS],
@@ -327,6 +456,7 @@ impl SquadSelection {
         let mut sel = Self {
             count: cfg.count,
             draw_aggro: cfg.draw_aggro,
+            power_tier: cfg.power_tier,
             choices,
             styles: cfg.slot_styles,
             arts: cfg.slot_arts,
@@ -368,6 +498,7 @@ impl SquadSelection {
             0
         };
         cfg.draw_aggro = dedup.draw_aggro;
+        cfg.power_tier = dedup.power_tier;
         cfg.slot_choices = dedup.choices;
         cfg.slot_styles = dedup.styles;
         cfg.slot_arts = dedup.arts;
@@ -480,9 +611,16 @@ pub struct GlobalConfig {
     pub count: usize,
     pub spawn_delay_frames: f32,
     pub auto_scale_level: bool,
-    pub damage_taken_pct: i32,
+    pub power_tier: PowerTier,
+    /// `0` = use `power_tier` (45/35/25%, 55%, or 100%); `1..=200` = explicit INI override.
+    pub damage_dealt_pct_override: i32,
+    /// `-1` = use `power_tier` (100/85/75%); `0..=200` = explicit INI override.
+    pub damage_taken_pct_override: i32,
     pub no_cart: bool,
-    pub recover_frames: f32,
+    /// `0.0` = use `power_tier` (25s/20s/15s); `>= 90.0` = explicit INI override.
+    pub recover_frames_override: f32,
+    /// `-1` = use `power_tier` (3/5/0); `0` = unlimited; `1..=99` = explicit per-Rasta cap.
+    pub max_heals_override: i32,
     pub support_heal_pct: i32,
     pub support_heal_amount: i32,
     pub support_heal_cooldown_frames: f32,
@@ -505,12 +643,15 @@ impl GlobalConfig {
             count: 0, // Off by default; enable in House/Prep Item Box ("传奇赖狩人") or legend_rasta.ini
             spawn_delay_frames: 60.0, // 2.0 sec @ 30 Hz
             auto_scale_level: true,
-            damage_taken_pct: 75, // Balanced durability (tanky enough for G-Rank, still killable)
+            power_tier: PowerTier::Follower,
+            damage_dealt_pct_override: 0,
+            damage_taken_pct_override: -1,
             no_cart: true,
-            recover_frames: 450.0, // 15.0 sec @ 30 Hz
+            recover_frames_override: 0.0,
+            max_heals_override: -1,
             support_heal_pct: 50,
             support_heal_amount: 50, // Authentic MHGU Lifepowder (+50 HP); Dust of Life heals +80 HP
-            support_heal_cooldown_frames: 1500.0, // 50.0 sec per-healer cooldown (weaker cadence, authentic item heal)
+            support_heal_cooldown_frames: 1500.0, // 50.0 sec per-healer cooldown (authentic item heal)
             party_heal_stagger_frames: 660.0, // 22.0 sec team-wide stagger
             auto_sharpness: true,
             area_follow_delay_frames: 75.0, // 2.5 sec @ 30 Hz
@@ -521,6 +662,39 @@ impl GlobalConfig {
             slot_styles: [StyleChoice::Auto; MAX_RASTA_SLOTS],
             slot_arts: [[0; 3]; MAX_RASTA_SLOTS],
             slot_sp_masks: [0; MAX_RASTA_SLOTS],
+        }
+    }
+
+    pub fn effective_damage_dealt_pct(&self, active_count: usize) -> i32 {
+        if self.damage_dealt_pct_override > 0 {
+            self.damage_dealt_pct_override.clamp(1, 200)
+        } else {
+            self.power_tier.damage_dealt_pct(active_count)
+        }
+    }
+
+    pub fn effective_damage_taken_pct(&self) -> i32 {
+        if self.damage_taken_pct_override >= 0 {
+            self.damage_taken_pct_override.clamp(0, 200)
+        } else {
+            self.power_tier.damage_taken_pct()
+        }
+    }
+
+    pub fn effective_recover_frames(&self) -> f32 {
+        if self.recover_frames_override >= 90.0 {
+            self.recover_frames_override
+        } else {
+            self.power_tier.recover_frames()
+        }
+    }
+
+    /// Maximum Lifepowder / Dust of Life throws per Rasta per quest (`0` = unlimited).
+    pub fn effective_max_heals(&self) -> u8 {
+        if self.max_heals_override >= 0 {
+            self.max_heals_override.clamp(0, 99) as u8
+        } else {
+            self.power_tier.max_heals_per_quest()
         }
     }
 }
@@ -554,7 +728,7 @@ pub unsafe fn load_config(base: u32) -> (GlobalConfig, bool) {
 
     // 2. Load Custom Rasta profile and overlay in-game saved squad selection if present in savedata
     let custom_prof = unsafe { custom::get_profile(base) };
-    if let Some(saved) = unsafe { load_saved_squad(base, cfg.draw_aggro) } {
+    if let Some(saved) = unsafe { load_saved_squad(base, cfg.draw_aggro, cfg.power_tier) } {
         set_cached_squad(saved);
         saved.apply_to(&mut cfg, &custom_prof);
         from_file = true;
@@ -569,7 +743,11 @@ pub unsafe fn load_config(base: u32) -> (GlobalConfig, bool) {
 }
 
 /// Reads `<savedata>:/legend_rasta_squad.ini` if present.
-pub unsafe fn load_saved_squad(base: u32, default_draw_aggro: bool) -> Option<SquadSelection> {
+pub unsafe fn load_saved_squad(
+    base: u32,
+    default_draw_aggro: bool,
+    default_power_tier: PowerTier,
+) -> Option<SquadSelection> {
     if !forge::fs::savedata::mount() {
         return None;
     }
@@ -579,7 +757,7 @@ pub unsafe fn load_saved_squad(base: u32, default_draw_aggro: bool) -> Option<Sq
         let mut buf = [0u8; 1024];
         unsafe { read_fs_file(base, path_buf.as_ptr(), &mut buf) }
             .and_then(|len| core::str::from_utf8(&buf[..len]).ok())
-            .and_then(|txt| parse_saved_squad(txt, default_draw_aggro))
+            .and_then(|txt| parse_saved_squad(txt, default_draw_aggro, default_power_tier))
     };
     forge::fs::savedata::unmount();
     res
@@ -666,12 +844,15 @@ fn format_saved_squad(sel: &SquadSelection, dst: &mut [u8; 768]) -> usize {
             pos += n;
         }};
     }
-    push_bytes!(b"# z-legend-rasta v2.0 by zeph\n");
+    push_bytes!(b"# z-legend-rasta v2.1 by zeph\n");
     push_bytes!(b"count=");
     let c = b'0' + (core::cmp::min(sel.count, MAX_RASTA_SLOTS) as u8);
     push_bytes!(&[c, b'\n']);
     push_bytes!(b"draw_aggro=");
     push_bytes!(if sel.draw_aggro { b"1\n" } else { b"0\n" });
+    push_bytes!(b"power_tier=");
+    push_bytes!(sel.power_tier.key_str().as_bytes());
+    push_bytes!(b"\n");
 
     for i in 0..MAX_RASTA_SLOTS {
         let d = b'1' + (i as u8);
@@ -710,10 +891,15 @@ fn parse_arts_csv(v: &str) -> [u16; 3] {
     out
 }
 
-fn parse_saved_squad(text: &str, default_draw_aggro: bool) -> Option<SquadSelection> {
+fn parse_saved_squad(
+    text: &str,
+    default_draw_aggro: bool,
+    default_power_tier: PowerTier,
+) -> Option<SquadSelection> {
     let mut sel = SquadSelection {
         count: 0,
         draw_aggro: default_draw_aggro,
+        power_tier: default_power_tier,
         choices: [SlotChoice::Off, SlotChoice::Off, SlotChoice::Off],
         styles: [StyleChoice::Auto; MAX_RASTA_SLOTS],
         arts: [[0; 3]; MAX_RASTA_SLOTS],
@@ -735,6 +921,11 @@ fn parse_saved_squad(text: &str, default_draw_aggro: bool) -> Option<SquadSelect
         } else if eq_ignore_ascii_case(k, "draw_aggro") {
             if let Some(b) = parse_bool(v) {
                 sel.draw_aggro = b;
+                any = true;
+            }
+        } else if eq_ignore_ascii_case(k, "power_tier") {
+            if let Some(pt) = PowerTier::from_key(v) {
+                sel.power_tier = pt;
                 any = true;
             }
         } else if eq_ignore_ascii_case(k, "slot1") {
@@ -892,14 +1083,22 @@ fn parse_ini(text: &str, cfg: &mut GlobalConfig) {
     if cfg.count > MAX_RASTA_SLOTS {
         cfg.count = MAX_RASTA_SLOTS;
     }
-    cfg.damage_taken_pct = cfg.damage_taken_pct.clamp(0, 200);
+    if cfg.damage_dealt_pct_override > 0 {
+        cfg.damage_dealt_pct_override = cfg.damage_dealt_pct_override.clamp(1, 200);
+    }
+    if cfg.damage_taken_pct_override >= 0 {
+        cfg.damage_taken_pct_override = cfg.damage_taken_pct_override.clamp(0, 200);
+    }
+    if cfg.recover_frames_override > 0.0 && cfg.recover_frames_override < 90.0 {
+        cfg.recover_frames_override = 90.0;
+    }
+    if cfg.max_heals_override >= 0 {
+        cfg.max_heals_override = cfg.max_heals_override.clamp(0, 99);
+    }
     cfg.support_heal_pct = cfg.support_heal_pct.clamp(10, 95);
     cfg.support_heal_amount = cfg.support_heal_amount.clamp(10, 150);
     if cfg.spawn_delay_frames < 15.0 {
         cfg.spawn_delay_frames = 15.0;
-    }
-    if cfg.recover_frames < 90.0 {
-        cfg.recover_frames = 90.0;
     }
     if cfg.support_heal_cooldown_frames < 150.0 {
         cfg.support_heal_cooldown_frames = 150.0;
@@ -931,17 +1130,37 @@ fn apply_general_kv(key: &str, val: &str, cfg: &mut GlobalConfig) {
         if let Some(b) = parse_bool(val) {
             cfg.auto_scale_level = b;
         }
+    } else if eq_ignore_ascii_case(key, "power_tier") {
+        if let Some(pt) = PowerTier::from_key(val) {
+            cfg.power_tier = pt;
+        }
+    } else if eq_ignore_ascii_case(key, "damage_dealt_pct") {
+        if eq_ignore_ascii_case(val, "auto") {
+            cfg.damage_dealt_pct_override = 0;
+        } else if let Some(n) = parse_u32(val) {
+            cfg.damage_dealt_pct_override = n as i32;
+        }
     } else if eq_ignore_ascii_case(key, "damage_taken_pct") {
-        if let Some(n) = parse_u32(val) {
-            cfg.damage_taken_pct = n as i32;
+        if eq_ignore_ascii_case(val, "auto") || val == "-1" {
+            cfg.damage_taken_pct_override = -1;
+        } else if let Some(n) = parse_u32(val) {
+            cfg.damage_taken_pct_override = n as i32;
         }
     } else if eq_ignore_ascii_case(key, "no_cart") {
         if let Some(b) = parse_bool(val) {
             cfg.no_cart = b;
         }
     } else if eq_ignore_ascii_case(key, "recover_sec") {
-        if let Some(s) = parse_f32(val) {
-            cfg.recover_frames = s * 30.0;
+        if eq_ignore_ascii_case(val, "auto") {
+            cfg.recover_frames_override = 0.0;
+        } else if let Some(s) = parse_f32(val) {
+            cfg.recover_frames_override = s * 30.0;
+        }
+    } else if eq_ignore_ascii_case(key, "max_heals_per_quest") {
+        if val == "-1" || eq_ignore_ascii_case(val, "auto") {
+            cfg.max_heals_override = -1;
+        } else if let Some(n) = parse_u32(val) {
+            cfg.max_heals_override = n as i32;
         }
     } else if eq_ignore_ascii_case(key, "support_heal_pct") {
         if let Some(n) = parse_u32(val) {

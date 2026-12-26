@@ -122,17 +122,21 @@ impl RastaManager {
     }
 
     fn sync_no_aggro_mask(&self) {
-        if self.cfg.draw_aggro {
-            RASTA_NO_AGGRO_MASK.store(0, Ordering::Relaxed);
-            return;
-        }
+        let mut active_count = 0usize;
         let mut mask = 0u8;
         for i in 0..MAX_RASTA_SLOTS {
-            if self.brains[i].actor != 0 {
-                mask |= 1u8 << (i + 1);
+            let a = self.brains[i].actor;
+            ACTIVE_RASTA_ACTORS[i].store(a, Ordering::Relaxed);
+            if a != 0 {
+                active_count += 1;
+                if !self.cfg.draw_aggro {
+                    mask |= 1u8 << (i + 1);
+                }
             }
         }
         RASTA_NO_AGGRO_MASK.store(mask, Ordering::Relaxed);
+        let dmg_pct = self.cfg.effective_damage_dealt_pct(active_count) as u32;
+        ACTIVE_RASTA_DMG_PCT.store(dmg_pct, Ordering::Relaxed);
     }
 
     unsafe fn reset_quest(&mut self, base: u32) {
@@ -143,11 +147,14 @@ impl RastaManager {
         self.party_heal_lockout = 0.0;
         self.next_spawn_idx = 0;
         self.spawn_phase = SpawnPhase::Idle;
-        for b in &mut self.brains {
-            b.clear();
+        for i in 0..MAX_RASTA_SLOTS {
+            self.brains[i].clear();
+            ACTIVE_RASTA_ACTORS[i].store(0, Ordering::Relaxed);
         }
         self.engagement.reset();
         HAS_ACTIVE_RASTAS.store(false, Ordering::Relaxed);
+        ACTIVE_RASTA_DMG_PCT.store(100, Ordering::Relaxed);
+        DISPATCH_RASTA_DAMAGE_PCT.store(100, Ordering::Relaxed);
         RASTA_NO_AGGRO_MASK.store(0, Ordering::Relaxed);
         RASTA_BLOCKED_TRANSITION_MASK.store(0, Ordering::Relaxed);
         LOCAL_QUEST_ACTOR.store(0, Ordering::Relaxed);
@@ -201,12 +208,20 @@ impl RastaManager {
                 return;
             }
 
+            let planned_count = (0..core::cmp::min(self.cfg.count, MAX_RASTA_SLOTS))
+                .filter(|&i| self.cfg.slots[i].enabled)
+                .count();
             self.spawn_phase = SpawnPhase::WaitingDelay;
             forge::log::prelude::error!(
-                "[legend_rasta] solo quest started (local={:#x}, ini={}, count={}, draw_aggro={}, auto_lvl={})",
+                "[legend_rasta] solo quest started (local={:#x}, ini={}, count={}, power={}, dmg_dealt={}%, dmg_taken={}%, recover={:.0}s, max_heals={}, draw_aggro={}, auto_lvl={})",
                 local_actor,
                 self.cfg_from_file,
-                self.cfg.count,
+                planned_count,
+                self.cfg.power_tier.key_str(),
+                self.cfg.effective_damage_dealt_pct(planned_count),
+                self.cfg.effective_damage_taken_pct(),
+                self.cfg.effective_recover_frames() / 30.0,
+                self.cfg.effective_max_heals(),
                 self.cfg.draw_aggro,
                 self.cfg.auto_scale_level
             );
@@ -361,6 +376,26 @@ static HAS_ACTIVE_RASTAS: AtomicBool = AtomicBool::new(false);
 static HAD_RASTAS_THIS_QUEST: AtomicBool = AtomicBool::new(false);
 /// Live local quest player pointer (cleared on quest reset).
 static LOCAL_QUEST_ACTOR: AtomicU32 = AtomicU32::new(0);
+/// Lock-free live AI Rasta actor pointers (`slots 1..=3`) for zero-overhead hit attribution.
+static ACTIVE_RASTA_ACTORS: [AtomicU32; MAX_RASTA_SLOTS] = [
+    AtomicU32::new(0),
+    AtomicU32::new(0),
+    AtomicU32::new(0),
+];
+/// Active AI Rasta damage multiplier percentage (`1..=200`, dynamically scaled by PowerTier & count).
+static ACTIVE_RASTA_DMG_PCT: AtomicU32 = AtomicU32::new(100);
+/// Scoped damage percentage active during the current `0x170968` hit-to-monster dispatch (`100` = untouched).
+static DISPATCH_RASTA_DAMAGE_PCT: AtomicU32 = AtomicU32::new(100);
+
+#[inline(always)]
+fn is_active_rasta_actor(actor: u32) -> bool {
+    if actor == 0 {
+        return false;
+    }
+    ACTIVE_RASTA_ACTORS[0].load(Ordering::Relaxed) == actor
+        || ACTIVE_RASTA_ACTORS[1].load(Ordering::Relaxed) == actor
+        || ACTIVE_RASTA_ACTORS[2].load(Ordering::Relaxed) == actor
+}
 /// Bitmask of AI Rasta slots (`bit 1..=3`) currently hidden from monster aggro/targeting (`draw_aggro = 0`).
 static RASTA_NO_AGGRO_MASK: AtomicU8 = AtomicU8::new(0);
 /// Bitmask of AI Rasta slots (`bit 1..=3`) that hit a blocked area/drop-off trigger (`0x50491c`).
@@ -647,6 +682,11 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                 }
                 let cfg_copy = mgr.cfg;
                 let mut lockout = mgr.party_heal_lockout;
+                let any_mate_supporting = (0..MAX_RASTA_SLOTS).any(|j| {
+                    j != idx
+                        && mgr.brains[j].actor != 0
+                        && mgr.brains[j].state == ai::AiState::Support
+                });
                 let heal = unsafe {
                     mgr.brains[idx].think(
                         base,
@@ -654,6 +694,7 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                         local_actor,
                         &cfg_copy,
                         &mut lockout,
+                        any_mate_supporting,
                         &mgr.engagement,
                     )
                 };
@@ -989,11 +1030,12 @@ unsafe fn u_player_quest_modify_health(actor: u32, delta: i32, flags: u32) -> u3
             None => HealthDecision::PassThrough,
             Some(idx) => {
                 let cfg = mgr.cfg;
+                let dmg_taken_pct = cfg.effective_damage_taken_pct();
                 if delta < 0 {
-                    if mgr.brains[idx].state == ai::AiState::RecoverDown || cfg.damage_taken_pct <= 0 {
+                    if mgr.brains[idx].state == ai::AiState::RecoverDown || dmg_taken_pct <= 0 {
                         HealthDecision::Block
                     } else {
-                        let mut adj = (delta * cfg.damage_taken_pct) / 100;
+                        let mut adj = (delta * dmg_taken_pct) / 100;
                         if adj == 0 {
                             adj = -1;
                         }
@@ -1513,6 +1555,92 @@ unsafe fn s_sound_calc_category(ssound: u32, req: u32, base_id: i32) -> i32 {
     out
 }
 
+/// 19a. `sHit::dispatchHunterToEnemy` (`0x170968`):
+///      Scopes AI Rasta damage scaling cleanly per monster hit (covers ALL 14 native weapons,
+///      Gunner ammo, Bow, Gunlance shells, CB phials, Hunter Arts, Tonfa, Magnet Spike, Accel Axe,
+///      and Custom Rasta builds while leaving the human player's damage 100% untouched!).
+#[forge::hook(offset = 0x170968)]
+unsafe fn s_hit_dispatch_enemy(
+    manager: u32,
+    hit: u32,
+    target: u32,
+    point: u32,
+    from: u32,
+    to: u32,
+    part: u32,
+    flags: u32,
+) -> u32 {
+    if !HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) || hit == 0 {
+        return original!(manager, hit, target, point, from, to, part, flags);
+    }
+    let base = forge::mem::text_addr();
+    if !unsafe { is_main_thread(base) } {
+        return original!(manager, hit, target, point, from, to, part, flags);
+    }
+    let pct = ACTIVE_RASTA_DMG_PCT.load(Ordering::Relaxed);
+    if pct == 100 {
+        return original!(manager, hit, target, point, from, to, part, flags);
+    }
+    let mut scope_pct = 100u32;
+    if unsafe { read_u8(hit + 109) } == 1 {
+        let owner = unsafe { read_u32(hit + 12) };
+        let local = LOCAL_QUEST_ACTOR.load(Ordering::Relaxed);
+        if is_active_rasta_actor(owner) {
+            scope_pct = pct;
+        } else if owner != 0 && owner != local {
+            let parent = unsafe { read_u32(owner + 48) };
+            if is_active_rasta_actor(parent) {
+                scope_pct = pct;
+            }
+        }
+    }
+    let prev = DISPATCH_RASTA_DAMAGE_PCT.swap(scope_pct, Ordering::Relaxed);
+    let out = original!(manager, hit, target, point, from, to, part, flags);
+    DISPATCH_RASTA_DAMAGE_PCT.store(prev, Ordering::Relaxed);
+    out
+}
+
+/// 19b. `sHit::resolveAffinity` (`0x17885c`):
+///      GU passes the exact resolved hunter `actor` for every melee/ranged/extended hit inside
+///      `0x170968`, guaranteeing shell/projectile/bowgun/bow/kinsect hits owned by a Rasta also
+///      receive the exact active AI damage multiplier (and human player hits always stay 100%).
+#[forge::hook(offset = 0x17885c)]
+unsafe fn s_hit_resolve_affinity(
+    manager: u32,
+    hit: u32,
+    target: u32,
+    part: u32,
+    actor: u32,
+    affinity: *mut f32,
+) -> u32 {
+    if HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) && actor != 0 {
+        let pct = ACTIVE_RASTA_DMG_PCT.load(Ordering::Relaxed);
+        if pct != 100 {
+            if is_active_rasta_actor(actor) {
+                DISPATCH_RASTA_DAMAGE_PCT.store(pct, Ordering::Relaxed);
+            } else if actor == LOCAL_QUEST_ACTOR.load(Ordering::Relaxed) {
+                DISPATCH_RASTA_DAMAGE_PCT.store(100, Ordering::Relaxed);
+            }
+        }
+    }
+    original!(manager, hit, target, part, actor, affinity)
+}
+
+/// 19c. `uEnemy::queueDamage` (`0x9d6f8`):
+///      Applies the active Rasta damage multiplier right before GU accumulates HP & part-flinch
+///      damage on the monster — scaling both HP damage and part stagger cleanly together!
+#[forge::hook(offset = 0x9d6f8)]
+unsafe fn u_enemy_queue_damage(enemy: u32, part: u32, amount: i32, mode: i32) -> i32 {
+    let mut adj = amount;
+    if amount > 0 && HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) {
+        let pct = DISPATCH_RASTA_DAMAGE_PCT.load(Ordering::Relaxed);
+        if pct != 100 {
+            adj = ((amount.saturating_mul(pct as i32) + 50) / 100).max(1);
+        }
+    }
+    original!(enemy, part, adj, mode)
+}
+
 #[forge::hook(offset = 0x518c08)]
 unsafe fn u_stage_move(unit: u32) -> u32 {
     let ret = original!(unit);
@@ -1563,6 +1691,9 @@ fn start() {
     forge::install_hook!(base, s_sound_req_player_3d);
     forge::install_hook!(base, s_sound_req_player_bone_3d);
     forge::install_hook!(base, s_sound_calc_category);
+    forge::install_hook!(base, s_hit_dispatch_enemy);
+    forge::install_hook!(base, s_hit_resolve_affinity);
+    forge::install_hook!(base, u_enemy_queue_damage);
     forge::install_hook!(base, u_stage_move);
     hud::install(base);
     box_menu::install(base);
@@ -1570,7 +1701,7 @@ fn start() {
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] v2.0 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (Style AI + Hunter Arts + Extreme/Hagyoku + Custom Rasta Studio)",
+        "[legend_rasta] v2.1 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (PowerTier Balance + Style AI + Hunter Arts + Custom Rasta Studio)",
         _wm
     );
 }

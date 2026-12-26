@@ -272,6 +272,7 @@ pub struct RastaSlotBrain {
     pub charge_hold_frames: f32,
     pub demon_toggled: bool,
     pub support_did_heal: bool,
+    pub support_heals_used: u8,
     pub support_item_id: u16,
     pub support_anim_started: bool,
     pub support_anim_timer: f32,
@@ -331,6 +332,7 @@ impl RastaSlotBrain {
             charge_hold_frames: 0.0,
             demon_toggled: false,
             support_did_heal: false,
+            support_heals_used: 0,
             support_item_id: 0,
             support_anim_started: false,
             support_anim_timer: 0.0,
@@ -392,6 +394,7 @@ impl RastaSlotBrain {
         self.charge_hold_frames = 0.0;
         self.demon_toggled = false;
         self.support_did_heal = false;
+        self.support_heals_used = 0;
         self.support_item_id = 0;
         self.support_anim_started = false;
         self.support_anim_timer = 0.0;
@@ -466,7 +469,7 @@ impl RastaSlotBrain {
 
     pub fn enter_recover_down(&mut self, cfg: &GlobalConfig) {
         self.state = AiState::RecoverDown;
-        self.recover_timer = cfg.recover_frames;
+        self.recover_timer = cfg.effective_recover_frames();
         self.state_timer = 0.0;
         self.combo_timer = 0.0;
         self.charge_hold_frames = 0.0;
@@ -483,6 +486,7 @@ impl RastaSlotBrain {
         local_actor: u32,
         cfg: &GlobalConfig,
         party_heal_lockout: &mut f32,
+        any_mate_supporting: bool,
         engagement: &EngagementTracker,
     ) -> i32 {
         let actor = self.actor;
@@ -884,22 +888,27 @@ impl RastaSlotBrain {
         }
 
         // 4. Support / REAL MHGU Lifepowder (0x1f) & Dust of Life (0x20) item use:
-        //    Flora & Chilka primarily (+ emergency slot 1 fallback), staggered team-wide so
-        //    two healers never throw powder on the same frame.
+        //    - Hard mutual exclusion (`!any_mate_supporting` + `*party_heal_lockout <= 0.0`) so
+        //      two or three Rastas can NEVER throw Lifepowder together and waste charges!
+        //    - Respects per-Rasta quest pouch cap (`cfg.effective_max_heals()`, default 3/quest).
         let is_healer = matches!(self.loadout.role, RastaRole::Support | RastaRole::Horn);
         if self.state == AiState::Support {
             return unsafe {
                 self.tick_support(base, splayer, local_actor, cfg, dt, party_heal_lockout)
             };
         }
-        if self.support_cooldown <= 0.0
+        let max_heals = cfg.effective_max_heals();
+        let has_powder_left = max_heals == 0 || self.support_heals_used < max_heals;
+        if has_powder_left
+            && !any_mate_supporting
+            && self.support_cooldown <= 0.0
             && *party_heal_lockout <= 0.0
-            && (is_healer || self.slot == 1)
         {
             let threshold = if is_healer {
                 cfg.support_heal_pct
             } else {
-                // Non-healer slot 1 fallback only triggers at critical emergency <= 34%
+                // Non-healer teammates only throw powder on critical emergency <= 34% HP
+                // (still strictly one-at-a-time via `any_mate_supporting` & `party_heal_lockout`).
                 core::cmp::min(cfg.support_heal_pct, 34)
             };
             if unsafe { needs_party_heal(base, splayer, local_actor, my_area, threshold) } {
@@ -1044,6 +1053,9 @@ impl RastaSlotBrain {
             }
             self.commit_pad(held, 0, 0);
             if self.state_timer >= 60.0 {
+                // Aborted sheathing before throwing: release party lockout so a teammate can heal
+                // and do NOT consume a Lifepowder charge!
+                *party_heal_lockout = 0.0;
                 self.support_item_id = 0;
                 self.state = AiState::IdleFollow;
                 self.state_timer = 0.0;
@@ -1084,6 +1096,7 @@ impl RastaSlotBrain {
         self.support_anim_timer += dt;
         if !self.support_did_heal && self.support_anim_timer >= 22.0 {
             self.support_did_heal = true;
+            self.support_heals_used = self.support_heals_used.saturating_add(1);
             *party_heal_lockout = cfg.party_heal_stagger_frames;
             let my_area = unsafe { read_u8(actor + PL_AREA) };
             let heal = if self.support_item_id == ITEM_DUST_OF_LIFE {

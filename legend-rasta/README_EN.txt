@@ -1,5 +1,5 @@
 ================================================================================
-   MHGU-Recomp MHF-Z Legend Rasta Mod v2.0 (English) - README
+   MHGU-Recomp MHF-Z Legend Rasta Mod v2.1 (English) - README
    Author: zeph
 ================================================================================
 
@@ -90,6 +90,19 @@ Insect Glaive):
                              identical to normal equipping. Closing the screen
                              auto-saves to your Custom Rasta and restores your
                              own hunter's gear untouched!
+  - Power: Follower /      : Press [A] or [Left / Right] to switch balance tier
+    Standard / Classic       (NEW in v2.1, auto-saved):
+                             * Follower (Default): Sunbreak Follower-inspired
+                               balance — universal AI damage & part-flinch
+                               scaling (45% for 1 Rasta, 35% each for 2, 25%
+                               each for 3 across ALL native + SDK extended
+                               weapons & Custom Rasta; player damage untouched),
+                               100% damage taken, 25s down recovery, max 3
+                               Lifepowders/Dusts per Rasta per quest.
+                             * Standard: 55% AI damage, 85% taken, 20s recovery,
+                               max 5 powders per Rasta per quest.
+                             * Classic: 100% uncapped AI damage, 75% taken, 15s
+                               recovery, unlimited powders.
   - Aggro: Draw Aggro /    : Press [A] or [Left / Right] to toggle:
     Aggro: No Aggro          * Draw Aggro (Default): Monsters target both you
                                and AI Rastas naturally like multiplayer.
@@ -100,10 +113,11 @@ Insect Glaive):
   - Bench All Rastas       : Press [A] to set all 3 slots to Off immediately.
   - Back to Box            : Press [A] or [B] to return to the Item Box menu.
 
-[Forge ImGui Visual Studio (NEW in v2.0)]
-  - Open the MHGU-Recomp / Forge plugin menu and expand "Legend Rasta v2.0" for
+[Forge ImGui Visual Studio (Updated in v2.1)]
+  - Open the MHGU-Recomp / Forge plugin menu and expand "Legend Rasta v2.1" for
     full visual editing anywhere (Village, House, Hub, Prep Area, or Quest):
-    1) Squad, Styles & Hunter Arts: Pick companions, switch styles (Native 6 +
+    1) Power Tier, Squad, Styles & Hunter Arts: Pick a balance tier (Follower /
+       Standard / Classic), choose companions, switch styles (Native 6 +
        Extreme + Hagyoku), and override individual Hunter Arts I/II/III & SP.
     2) Custom Rasta Studio: Edit a live UTF-8 hunter name (shown directly in the
        roster & HUD), unrestricted face sculpting (Gender / Face / Hair / Makeup
@@ -177,29 +191,37 @@ Insect Glaive):
    - They sprint to catch up if you run far ahead and follow you across area
      transitions after a ~2.5s delay.
 
-3) Scaling & Zero-Cart Recovery:
-   - Weapon attack dynamically scales to ~92% of your equipped weapon's true
-     raw across 12 progression tiers.
-   - Rastas take 75% damage by default; fatal hits trigger MHF-Z's downed
-     recovery (~15s invulnerable recovery to full HP) and NEVER consume quest
-     carts.
+3) Power Tiers, Universal AI Damage Scaling & Zero-Cart Recovery (NEW in v2.1):
+   - Weapon raw scales across 12 progression tiers, AND in the default
+     "Follower" tier every AI Rasta hit (melee, gunner, shells, phials, Hunter
+     Arts, Tonfa, Magnet Spike, Accel Axe, Custom Rasta) is scaled dynamically
+     by party size (45% / 35% / 25% for 1 / 2 / 3 Rastas) for both HP and part
+     flinch — keeping you the star of the hunt while still feeling lively.
+     Switch to "Standard" or "Classic" anytime in the Item Box or Forge ImGui.
+   - Fatal hits trigger MHF-Z's downed recovery (25s Follower / 20s Standard /
+     15s Classic invulnerable recovery to full HP) and NEVER consume quest carts.
 
-4) Real Lifepowder & Dust of Life Support (Native Animations & VFX):
+4) Real Lifepowder & Dust of Life Support (Anti-Simultaneous Lock + Pouch Cap):
    - Flora and Chilka sheathe and use real MHGU Lifepowder (+50 HP at <= 50% HP)
      or Dust of Life (+80 HP at <= 32% HP) with the authentic raise-and-crush
      animation, sparkling dust cloud VFX, SFX, and green heal sparkles on every
      teammate (zero consumption of your own item pouch).
-   - Balanced 50s personal cooldown & 22s team-wide stagger (native heal values
-     & no artificial cap).
+   - 50s personal cooldown, 22s team-wide stagger, AND a strict party-wide
+     mutual-exclusion lock so two or three Rastas NEVER throw powders at the
+     same time. Default "Follower" tier caps each Rasta at 3 powders per quest
+     (matching a real hunter's pouch; interrupted throws don't waste a charge).
 
 
 6. ADVANCED CONFIGURATION (legend_rasta.ini)
 --------------------------------------------------------------------------------
 Path: mods/z-legend-rasta/romfs/nativeNX/legend_rasta.ini
 Reloaded automatically on every quest start (no game restart needed):
-  - damage_taken_pct = 75      Damage multiplier taken by Rastas (0 = invuln)
+  - power_tier = follower      Balance tier (follower [default] / standard / classic)
+  - damage_dealt_pct = auto    Optional override: AI damage dealt % (1-200, auto = tier)
+  - damage_taken_pct = auto    Optional override: AI damage taken % (0 = invuln, auto = tier)
   - no_cart = 1                Intercept fatal hits into downed recovery
-  - recover_sec = 15.0         Downed recovery duration in seconds
+  - recover_sec = auto         Optional override: downed recovery sec (auto = tier)
+  - max_heals_per_quest = auto Optional override: max powders/quest/Rasta (0 = inf, auto = tier)
   - support_heal_pct = 50      HP% threshold for Lifepowder / Dust of Life
   - support_heal_amount = 50   Lifepowder HP restored (Dust of Life = 80)
   - auto_sharpness = 1         Auto-maintain melee sharpness
