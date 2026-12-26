@@ -1,0 +1,1003 @@
+{
+  "weapon": 18,
+  "archive": "arc\\xr\\accel_axe",
+  "equipments": [
+    {
+      "id": 4609,
+      "rarity": 8,
+      "price": 24000,
+      "name": "Eltalite Jet Axe",
+      "details": "A G-Rank Accel Axe forged from Eltalite Ore and heavy monster bones. Balanced raw power and generous slots make it an ideal foundation for elemental branches.",
+      "model": "weapon\\xr\\accel_axe\\acaxe001",
+      "forge_recipe": {
+        "materials": [
+          [
+            330,
+            4
+          ],
+          [
+            416,
+            3
+          ],
+          [
+            333,
+            2
+          ]
+        ]
+      },
+      "levels": [
+        {
+          "attack": 250,
+          "sharpness_type": 18,
+          "sharpness_level": 9,
+          "slots": 1,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                330,
+                5
+              ],
+              [
+                327,
+                2
+              ],
+              [
+                426,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 280,
+          "sharpness_type": 14,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                331,
+                4
+              ],
+              [
+                417,
+                3
+              ],
+              [
+                335,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 310,
+          "sharpness_type": 129,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                338,
+                2
+              ],
+              [
+                1775,
+                2
+              ],
+              [
+                441,
+                1
+              ],
+              [
+                474,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 340,
+          "sharpness_type": 129,
+          "sharpness_level": 11,
+          "slots": 3
+        }
+      ]
+    },
+    {
+      "id": 4610,
+      "rarity": 8,
+      "price": 32000,
+      "element": 1,
+      "name": "Rathalos Blaze Axe",
+      "details": "A Fire-element Accel Axe plated in G-Rank Rathalos cortex. Its combustion chamber ignites on every jet dash to sear targets with scorching shockwaves.",
+      "model": "weapon\\xr\\accel_axe\\acaxe002",
+      "forge_recipe": {
+        "materials": [
+          [
+            1204,
+            5
+          ],
+          [
+            1207,
+            4
+          ],
+          [
+            1210,
+            2
+          ],
+          [
+            330,
+            3
+          ]
+        ]
+      },
+      "derived_from": {
+        "from": 4609,
+        "level": 2,
+        "recipe": {
+          "materials": [
+            [
+              1204,
+              4
+            ],
+            [
+              1207,
+              3
+            ],
+            [
+              1210,
+              1
+            ]
+          ]
+        }
+      },
+      "levels": [
+        {
+          "attack": 260,
+          "element_value": 28,
+          "sharpness_type": 18,
+          "sharpness_level": 9,
+          "slots": 1,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1207,
+                5
+              ],
+              [
+                1212,
+                2
+              ],
+              [
+                335,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 290,
+          "affinity": 5,
+          "element_value": 35,
+          "sharpness_type": 14,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1217,
+                3
+              ],
+              [
+                1215,
+                1
+              ],
+              [
+                1841,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 320,
+          "affinity": 10,
+          "element_value": 42,
+          "sharpness_type": 129,
+          "sharpness_level": 11,
+          "slots": 2
+        }
+      ]
+    },
+    {
+      "id": 4611,
+      "rarity": 8,
+      "price": 32000,
+      "element": 3,
+      "name": "Astalos Volt Axe",
+      "details": "An agile Thunder-element Accel Axe wired with Astalos electro-membranes. High affinity and sharp emerald-green arcs tear through thunder-weak prey.",
+      "model": "weapon\\xr\\accel_axe\\acaxe003",
+      "forge_recipe": {
+        "materials": [
+          [
+            1271,
+            5
+          ],
+          [
+            1274,
+            4
+          ],
+          [
+            1280,
+            2
+          ],
+          [
+            1288,
+            3
+          ]
+        ]
+      },
+      "derived_from": {
+        "from": 4609,
+        "level": 2,
+        "recipe": {
+          "materials": [
+            [
+              1271,
+              4
+            ],
+            [
+              1274,
+              3
+            ],
+            [
+              1288,
+              2
+            ]
+          ]
+        }
+      },
+      "levels": [
+        {
+          "attack": 255,
+          "affinity": 10,
+          "element_value": 28,
+          "sharpness_type": 18,
+          "sharpness_level": 9,
+          "slots": 1,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1283,
+                2
+              ],
+              [
+                1285,
+                2
+              ],
+              [
+                331,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 285,
+          "affinity": 15,
+          "element_value": 35,
+          "sharpness_type": 14,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1291,
+                1
+              ],
+              [
+                1280,
+                3
+              ],
+              [
+                1841,
+                2
+              ],
+              [
+                474,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 310,
+          "affinity": 20,
+          "element_value": 42,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "slots": 2
+        }
+      ]
+    },
+    {
+      "id": 4865,
+      "rarity": 8,
+      "price": 32000,
+      "element": 5,
+      "name": "Barioth Frostfang Axe",
+      "details": "An Ice-element Accel Axe fitted with Barioth talons and cryogenic exhaust ducts. Combines strong frost output with crisp critical strikes.",
+      "model": "weapon\\xr\\accel_axe\\acaxe007",
+      "forge_recipe": {
+        "materials": [
+          [
+            1145,
+            5
+          ],
+          [
+            1147,
+            4
+          ],
+          [
+            1149,
+            3
+          ],
+          [
+            1152,
+            2
+          ]
+        ]
+      },
+      "derived_from": {
+        "from": 4609,
+        "level": 2,
+        "recipe": {
+          "materials": [
+            [
+              1145,
+              4
+            ],
+            [
+              1147,
+              3
+            ],
+            [
+              1149,
+              2
+            ]
+          ]
+        }
+      },
+      "levels": [
+        {
+          "attack": 250,
+          "affinity": 15,
+          "element_value": 28,
+          "sharpness_type": 18,
+          "sharpness_level": 9,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1154,
+                2
+              ],
+              [
+                1147,
+                5
+              ],
+              [
+                333,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 280,
+          "affinity": 20,
+          "element_value": 36,
+          "sharpness_type": 14,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1155,
+                3
+              ],
+              [
+                441,
+                1
+              ],
+              [
+                338,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 310,
+          "affinity": 25,
+          "element_value": 44,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "slots": 2
+        }
+      ]
+    },
+    {
+      "id": 30100,
+      "rarity": 8,
+      "price": 32000,
+      "name": "Nargacuga Nightflash Axe",
+      "details": "A razor-edged Accel Axe forged from Nargacuga cutwings. Trades raw bulk for natural purple sharpness and blistering 40% affinity.",
+      "model": "weapon\\xr\\accel_axe\\acaxe009",
+      "forge_recipe": {
+        "materials": [
+          [
+            1119,
+            5
+          ],
+          [
+            1122,
+            4
+          ],
+          [
+            1129,
+            2
+          ],
+          [
+            1132,
+            3
+          ]
+        ]
+      },
+      "derived_from": {
+        "from": 4609,
+        "level": 2,
+        "recipe": {
+          "materials": [
+            [
+              1119,
+              4
+            ],
+            [
+              1122,
+              3
+            ],
+            [
+              1129,
+              2
+            ]
+          ]
+        }
+      },
+      "levels": [
+        {
+          "attack": 250,
+          "affinity": 30,
+          "sharpness_type": 131,
+          "sharpness_level": 9,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1124,
+                2
+              ],
+              [
+                1129,
+                3
+              ],
+              [
+                417,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 275,
+          "affinity": 35,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1135,
+                1
+              ],
+              [
+                1841,
+                2
+              ],
+              [
+                474,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 300,
+          "affinity": 40,
+          "sharpness_type": 131,
+          "sharpness_level": 12,
+          "slots": 2
+        }
+      ]
+    },
+    {
+      "id": 4867,
+      "rarity": 9,
+      "price": 42000,
+      "element": 2,
+      "name": "Mizutsune Skyrend Axe",
+      "details": "An ornate Water-element Accel Axe draped in Mizutsune silkfins. Its pressurized hydro-thrusters unleash graceful, surging whirlwinds.",
+      "model": "weapon\\xr\\accel_axe\\acaxe005",
+      "forge_recipe": {
+        "materials": [
+          [
+            1322,
+            5
+          ],
+          [
+            1325,
+            4
+          ],
+          [
+            1328,
+            3
+          ],
+          [
+            1331,
+            2
+          ]
+        ]
+      },
+      "levels": [
+        {
+          "attack": 270,
+          "affinity": 10,
+          "element_value": 30,
+          "sharpness_type": 14,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1333,
+                2
+              ],
+              [
+                1331,
+                3
+              ],
+              [
+                331,
+                4
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 300,
+          "affinity": 15,
+          "element_value": 38,
+          "sharpness_type": 129,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1341,
+                3
+              ],
+              [
+                1339,
+                1
+              ],
+              [
+                1842,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 320,
+          "affinity": 15,
+          "element_value": 44,
+          "sharpness_type": 131,
+          "sharpness_level": 11,
+          "slots": 2
+        }
+      ]
+    },
+    {
+      "id": 30102,
+      "rarity": 9,
+      "price": 45000,
+      "element": 6,
+      "name": "Chameleos Mirage Axe",
+      "details": "A mystical Poison Accel Axe fashioned from Elder Dragon Chameleos hide. Releases dense noxious miasma with every jet discharge and offers three decoration slots.",
+      "model": "weapon\\xr\\accel_axe\\acaxe014",
+      "forge_recipe": {
+        "materials": [
+          [
+            1556,
+            5
+          ],
+          [
+            1559,
+            2
+          ],
+          [
+            1562,
+            3
+          ],
+          [
+            419,
+            3
+          ]
+        ]
+      },
+      "levels": [
+        {
+          "attack": 270,
+          "element_value": 30,
+          "sharpness_type": 14,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1564,
+                3
+              ],
+              [
+                1566,
+                2
+              ],
+              [
+                443,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 295,
+          "element_value": 38,
+          "sharpness_type": 129,
+          "sharpness_level": 10,
+          "slots": 3,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1567,
+                1
+              ],
+              [
+                1553,
+                1
+              ],
+              [
+                1775,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 315,
+          "element_value": 45,
+          "sharpness_type": 129,
+          "sharpness_level": 11,
+          "slots": 3
+        }
+      ]
+    },
+    {
+      "id": 30101,
+      "rarity": 9,
+      "price": 45000,
+      "element": 3,
+      "name": "Rajang Demonlord Axe",
+      "details": "A ferocious Thunder Accel Axe wrapped in golden Rajang pelts. Channels savage raw power and crackling lightning into devastating Full Burst finishers.",
+      "model": "weapon\\xr\\accel_axe\\acaxe013",
+      "forge_recipe": {
+        "materials": [
+          [
+            1492,
+            5
+          ],
+          [
+            1488,
+            2
+          ],
+          [
+            1490,
+            3
+          ],
+          [
+            1494,
+            3
+          ]
+        ]
+      },
+      "derived_from": {
+        "from": 4611,
+        "level": 2,
+        "recipe": {
+          "materials": [
+            [
+              1492,
+              4
+            ],
+            [
+              1488,
+              2
+            ],
+            [
+              1494,
+              2
+            ]
+          ]
+        }
+      },
+      "levels": [
+        {
+          "attack": 280,
+          "affinity": 10,
+          "element_value": 26,
+          "sharpness_type": 68,
+          "sharpness_level": 9,
+          "slots": 0,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1497,
+                3
+              ],
+              [
+                1503,
+                2
+              ],
+              [
+                417,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 310,
+          "affinity": 15,
+          "element_value": 32,
+          "sharpness_type": 68,
+          "sharpness_level": 10,
+          "slots": 1,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1505,
+                3
+              ],
+              [
+                1501,
+                1
+              ],
+              [
+                1842,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 330,
+          "affinity": 15,
+          "element_value": 36,
+          "sharpness_type": 129,
+          "sharpness_level": 11,
+          "slots": 1
+        }
+      ]
+    },
+    {
+      "id": 4866,
+      "rarity": 10,
+      "price": 56000,
+      "element": 4,
+      "name": "Valstrax Crimson Comet Axe",
+      "details": "An Elder Dragon Accel Axe powered by Valstrax dragon-energy vents. Unlocks long natural sharpness and searing crimson Dragon shockwaves.",
+      "model": "weapon\\xr\\accel_axe\\acaxe006",
+      "forge_recipe": {
+        "materials": [
+          [
+            1691,
+            5
+          ],
+          [
+            1693,
+            4
+          ],
+          [
+            1695,
+            3
+          ],
+          [
+            1699,
+            2
+          ]
+        ]
+      },
+      "derived_from": {
+        "from": 4610,
+        "level": 2,
+        "recipe": {
+          "materials": [
+            [
+              1691,
+              4
+            ],
+            [
+              1693,
+              3
+            ],
+            [
+              1699,
+              2
+            ]
+          ]
+        }
+      },
+      "levels": [
+        {
+          "attack": 290,
+          "affinity": 5,
+          "element_value": 34,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1697,
+                2
+              ],
+              [
+                1701,
+                3
+              ],
+              [
+                443,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 315,
+          "affinity": 10,
+          "element_value": 40,
+          "sharpness_type": 131,
+          "sharpness_level": 11,
+          "slots": 2,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1703,
+                1
+              ],
+              [
+                1553,
+                1
+              ],
+              [
+                1782,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 330,
+          "affinity": 10,
+          "element_value": 46,
+          "sharpness_type": 131,
+          "sharpness_level": 12,
+          "slots": 2
+        }
+      ]
+    },
+    {
+      "id": 30103,
+      "rarity": 10,
+      "price": 60000,
+      "name": "Ahtal-Ka Sovereign Jet Axe",
+      "details": "A gilded endgame Accel Axe woven from Ahtal-Ka silk and gleaming carapace. Features 3 decoration slots, +60 Defense, and regal purple sharpness.",
+      "model": "weapon\\xr\\accel_axe\\acaxe029",
+      "forge_recipe": {
+        "materials": [
+          [
+            1707,
+            5
+          ],
+          [
+            1708,
+            4
+          ],
+          [
+            1709,
+            3
+          ],
+          [
+            1710,
+            4
+          ]
+        ]
+      },
+      "levels": [
+        {
+          "attack": 300,
+          "defense": 40,
+          "sharpness_type": 131,
+          "sharpness_level": 10,
+          "slots": 3,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1711,
+                3
+              ],
+              [
+                1712,
+                4
+              ],
+              [
+                1714,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 320,
+          "defense": 50,
+          "sharpness_type": 131,
+          "sharpness_level": 11,
+          "slots": 3,
+          "upgrade_recipe": {
+            "materials": [
+              [
+                1713,
+                1
+              ],
+              [
+                1782,
+                2
+              ],
+              [
+                338,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "attack": 335,
+          "defense": 60,
+          "sharpness_type": 131,
+          "sharpness_level": 12,
+          "slots": 3
+        }
+      ]
+    }
+  ]
+}

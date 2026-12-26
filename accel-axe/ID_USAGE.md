@@ -29,18 +29,22 @@ Defined in `plugins/accel-axe/src/lib.rs`:
 Table path: `romfs/nativeNX/table/equipment/weapon/w18/accel_axe.json`  
 Custom `EquipmentId` range starts at `256` (`0x0100`).
 
-| `EquipmentId` | Hex | Rarity | Model (`arc\xr\accel_axe`) | EN Name | CN Name |
+| `EquipmentId` | Hex | Rarity | Model (`arc\xr\accel_axe`) | EN Name (G1–G4 Standalone) | Legacy CN Placeholder |
 |---:|---:|---:|---|---|---|
-| `4609` | `0x1201` | 1 | `weapon\xr\accel_axe\acaxe001` | Prototype Accel Axe | 试作型爆速斧 |
-| `4610` | `0x1202` | 4 | `weapon\xr\accel_axe\acaxe002` | Blaze Accel Axe | 豪火爆速斧 |
-| `4611` | `0x1203` | 6 | `weapon\xr\accel_axe\acaxe003` | Volt Accel Axe | 迅雷爆速斧 |
-| `4865` | `0x1301` | 7 | `weapon\xr\accel_axe\acaxe007` | Apex Frostfang Accel Axe | 霸玉･冰牙爆速斧 |
-| `4866` | `0x1302` | 10 | `weapon\xr\accel_axe\acaxe006` | Apex Hellfire Accel Axe | 霸玉･极炎爆速斧 |
-| `4867` | `0x1303` | 10 | `weapon\xr\accel_axe\acaxe005` | Apex Skyrend Accel Axe | 霸玉･天翔爆速斧 |
+| `4609` | `0x1201` | 8 | `weapon\xr\accel_axe\acaxe001` | Eltalite Jet Axe (G1→G4) | 试作型爆速斧（旧版） |
+| `4610` | `0x1202` | 8 | `weapon\xr\accel_axe\acaxe002` | Rathalos Blaze Axe (G2→G4) | 豪火爆速斧（旧版） |
+| `4611` | `0x1203` | 8 | `weapon\xr\accel_axe\acaxe003` | Astalos Volt Axe (G2→G4) | 迅雷爆速斧（旧版） |
+| `4865` | `0x1301` | 8 | `weapon\xr\accel_axe\acaxe007` | Barioth Frostfang Axe (G2→G4) | 霸玉･冰牙爆速斧（旧版） |
+| `4866` | `0x1302` | 10 | `weapon\xr\accel_axe\acaxe006` | Valstrax Crimson Comet Axe (G4) | 霸玉･极炎爆速斧（旧版） |
+| `4867` | `0x1303` | 9 | `weapon\xr\accel_axe\acaxe005` | Mizutsune Skyrend Axe (G3→G4) | 霸玉･天翔爆速斧（旧版） |
+| `30100` | `0x7594` | 8 | `weapon\xr\accel_axe\acaxe009` | Nargacuga Nightflash Axe (G2→G4) | *(EN standalone only)* |
+| `30101` | `0x7595` | 9 | `weapon\xr\accel_axe\acaxe013` | Rajang Demonlord Axe (G3→G4) | *(EN standalone only)* |
+| `30102` | `0x7596` | 9 | `weapon\xr\accel_axe\acaxe014` | Chameleos Mirage Axe (G3→G4) | *(EN standalone only)* |
+| `30103` | `0x7597` | 10 | `weapon\xr\accel_axe\acaxe029` | Ahtal-Ka Sovereign Jet Axe (G4) | *(EN standalone only)* |
 
 > **Distribution Note**:
-> - **EN Standalone Bundle**: All 6 IDs are active test weapons (Shop + Smithy forge/upgrade).
-> - **CN Release**: These 6 IDs are retained as retired 1-attack placeholders (no shop/forge/upgrade recipes) purely for old save compatibility; active weapons are supplied by the external XR weapon pack on `w18`.
+> - **EN Standalone Bundle (`equipment_en.json`)**: All 10 IDs form an authentic G1→G4 Smithy crafting, derivation, and upgrade progression using 100% native MHGU G-rank gathering & monster materials (no Potion recipes, no Weapon Shop cheat, no external XR monster mods required). Preserving `4609/4610/4611/4865/4866/4867` keeps existing EN saves compatible.
+> - **CN Release**: The original 6 IDs (`4609..4867`) are retained as retired 1-attack placeholders (no shop/forge/upgrade recipes) purely for old save compatibility; active weapons are supplied by the external XR weapon pack on `w18`.
 
 ---
 
