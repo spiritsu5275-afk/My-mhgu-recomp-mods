@@ -844,7 +844,7 @@ fn format_saved_squad(sel: &SquadSelection, dst: &mut [u8; 768]) -> usize {
             pos += n;
         }};
     }
-    push_bytes!(b"# z-legend-rasta v2.1 by zeph\n");
+    push_bytes!(b"# z-legend-rasta v2.2 by zeph\n");
     push_bytes!(b"count=");
     let c = b'0' + (core::cmp::min(sel.count, MAX_RASTA_SLOTS) as u8);
     push_bytes!(&[c, b'\n']);

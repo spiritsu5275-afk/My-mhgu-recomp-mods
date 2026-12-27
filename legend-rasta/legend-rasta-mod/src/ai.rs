@@ -563,6 +563,9 @@ impl RastaSlotBrain {
                 unsafe {
                     write_i16(actor + PL_HEALTH, full);
                     write_i16(actor + PL_RED_HEALTH, full);
+                    write_f32(actor + PL_MAX_STAMINA, 900.0);
+                    write_f32(actor + PL_STAMINA, 900.0);
+                    write_f32(actor + PL_HUNGER_TIMER, 21600.0);
                 }
                 self.state = AiState::IdleFollow;
                 self.state_timer = 0.0;

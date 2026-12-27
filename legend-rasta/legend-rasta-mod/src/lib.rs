@@ -784,7 +784,10 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
         }
 
         ACTIVE_RASTA_TICK.store(actor, Ordering::Relaxed);
-        unsafe { ensure_bowgun_ammo_ready(base, actor) };
+        unsafe {
+            ensure_rasta_stamina_ready(actor);
+            ensure_bowgun_ammo_ready(base, actor);
+        }
         let ret = original!(actor);
         ACTIVE_RASTA_TICK.store(0, Ordering::Relaxed);
         return ret;
@@ -854,7 +857,9 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                     );
                 }
             }
-            // Ensure Bowgun Rastas (LBG/HBG) have valid virtual ammo selected & loaded.
+            // Maintain full stamina (0x29de60 skips regen when isLocal==0 and AI cannot eat rations)
+            // and ensure Bowgun Rastas (LBG/HBG) have valid virtual ammo selected & loaded.
+            ensure_rasta_stamina_ready(actor);
             ensure_bowgun_ammo_ready(base, actor);
         }
 
@@ -1409,6 +1414,31 @@ unsafe fn s_hit_apply_hunter_hit(
     original!(manager, hit_raw, hunter, point, from, to)
 }
 
+/// Maintains full 150-bar stamina (`900.0`) and resets hunger decay (`21600.0`) for AI Rastas.
+///
+/// Root cause fixed in v2.2:
+/// - `HunterPartyV1` (`ActiveSdkSimulated`) runs `uPlayerQuest::move` with `isLocal == 0`, so GU's
+///   per-frame stamina regen (`0x29de60 -> 0x2a3e50`) bails out immediately at `0x2a3e64`, while
+///   sheathed sprinting inside `u_player_act_move` (`0x2e5810`) grants Scoped `isLocal` and drains
+///   `mStamina` (`actor + 0x13e0`) via `0x2e7358 -> 0x2a5ce4 -> 0x2a3e50` without ever regenerating,
+///   causing `0x2e73f4` to immediately drop Rastas into exhausted panting `(1, 26)` as soon as they
+///   sprint (and breaking `movement::has_stamina` / `guard.rs` stamina checks).
+#[inline]
+unsafe fn ensure_rasta_stamina_ready(actor: u32) {
+    if actor == 0 {
+        return;
+    }
+    unsafe {
+        if read_f32(actor + PL_MAX_STAMINA) < 900.0 {
+            write_f32(actor + PL_MAX_STAMINA, 900.0);
+        }
+        if read_f32(actor + PL_STAMINA) < 900.0 {
+            write_f32(actor + PL_STAMINA, 900.0);
+        }
+        write_f32(actor + PL_HUNGER_TIMER, 21600.0);
+    }
+}
+
 /// 17. `uPlayer::actMove` (`0x2e5810`, GU's native sheathed walk/jog/sprint/stop dispatcher):
 ///     GU's native sheathed locomotion checks `isLocal` (`0x27bcd0`) at `0x2e5ac0`, `0x2e61ac`,
 ///     `0x2e63fc`, `0x2e6444`, and `0x2e77c4` to steer and exit sprint `(2, 2)`. `0-mhgu-sdk`'s
@@ -1420,6 +1450,7 @@ unsafe fn s_hit_apply_hunter_hit(
 unsafe fn u_player_act_move(actor: u32) -> u32 {
     let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
     if active != 0 && active == actor {
+        unsafe { ensure_rasta_stamina_ready(actor) };
         let prev_flags = unsafe { read_u32(actor + PL_FLAGS) };
         if (prev_flags & 1) == 0 {
             unsafe { write_u32(actor + PL_FLAGS, prev_flags | 1) };
@@ -1701,7 +1732,7 @@ fn start() {
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] v2.1 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (PowerTier Balance + Style AI + Hunter Arts + Custom Rasta Studio)",
+        "[legend_rasta] v2.2 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (PowerTier Balance + Stamina Fix + Style AI + Hunter Arts + Custom Rasta Studio)",
         _wm
     );
 }

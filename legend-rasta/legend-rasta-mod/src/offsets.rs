@@ -204,6 +204,9 @@ pub const PL_LOAD_STATE: u32 = 0x13d0; // u32 (3=models loaded)
 pub const PL_HEALTH: u32 = 0x13d6; // i16
 pub const PL_MAX_HEALTH: u32 = 0x13d8; // i16
 pub const PL_RED_HEALTH: u32 = 0x13da; // i16
+pub const PL_STAMINA: u32 = 0x13e0; // f32 (5088: current stamina, 0.0..=900.0; 150 display = 900.0)
+pub const PL_MAX_STAMINA: u32 = 0x13e4; // f32 (5092: max stamina, 150.0..=900.0)
+pub const PL_HUNGER_TIMER: u32 = 0x13e8; // f32 (5096: hunger max-stamina decay timer, 21600.0 = 6 min)
 pub const PL_INPUT_LOCK_TIMER: u32 = 0x1464; // f32 (>0 blocks pollInput)
 pub const PL_ACTION_LOCK: u32 = 0x1470; // u32 (!=0 freezes 0x29b8e8 & pollInput)
 pub const PL_ARTS_REQ: u32 = 0x143c; // u32 (5180: low 3 bits trigger Hunter Arts I/II/III)

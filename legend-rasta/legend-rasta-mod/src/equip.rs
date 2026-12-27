@@ -720,11 +720,14 @@ pub unsafe fn build_and_spawn_rasta(
     // 7. Place actor in formation near the local player in the same area.
     unsafe {
         place_near_local(base, actor, local_actor, slot, false, sdk_ext_controller);
-        // Ensure full HP on spawn.
+        // Ensure full HP and full 150-bar stamina (900.0) on spawn.
         let max_hp = read_i16(actor + PL_MAX_HEALTH);
         let init_hp = if max_hp > 0 { max_hp } else { 150 };
         write_i16(actor + PL_HEALTH, init_hp);
         write_i16(actor + PL_RED_HEALTH, init_hp);
+        write_f32(actor + PL_MAX_STAMINA, 900.0);
+        write_f32(actor + PL_STAMINA, 900.0);
+        write_f32(actor + PL_HUNGER_TIMER, 21600.0);
     }
 
     (actor, sdk_simulated, sdk_ext_controller)
