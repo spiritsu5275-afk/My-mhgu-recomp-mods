@@ -1463,6 +1463,67 @@ unsafe fn u_player_act_move(actor: u32) -> u32 {
     original!(actor)
 }
 
+/// 17b. `uPlayerQuest::processPendingHit` (`0x2ee508`), `processEnvStatusHit` (`0x2cbb5c`), and
+///      `actDamage` (`0x2b99d4`, group 64 damage/knockback/roar/dizzy/get-up dispatcher):
+///      Root cause fixed in v2.3:
+///      `ActiveSdkSimulated` Rastas (`sdk_ext_controller == true` — Leila Tonfa, Graham Magnet Spike,
+///      Taunie Li Accel Axe, Extreme Style, Hagyoku Style, and Custom Rastas with SDK weapons/styles)
+///      intentionally keep `PL_FLAGS & 1 == 0` during `uPlayerQuest::move` so `0-mhgu-sdk`'s
+///      `HunterPartyV1` drives their weapon controllers cleanly. However, `0x2ee508` checks
+///      `isLocal(actor)` (`0x27bcd0`) at `0x2ee56c` and `0x2ee6ec` (jumping straight to `0x2ee698`
+///      and skipping ALL damage/guard/knockback when `isLocal == 0`), `0x2cbb5c` checks `isLocal`
+///      at `0x2cbb64`, and group-64 damage recovery (`0x2b99d4`) checks `isLocal` 89 times for
+///      knockdown landing and standing back up. Granting Scoped `isLocal` strictly inside these
+///      three functions fixes damage immunity on ALL SDK-simulated Rastas while keeping `0-mhgu-sdk`'s
+///      `guard::settle` (`0x2f0670`) working and never leaking `PL_FLAGS |= 1` to weapon controllers.
+#[forge::hook(offset = 0x2ee508)]
+unsafe fn u_player_process_pending_hit(actor: u32) -> u32 {
+    let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
+    if active != 0 && active == actor {
+        let prev_flags = unsafe { read_u32(actor + PL_FLAGS) };
+        if (prev_flags & 1) == 0 {
+            unsafe { write_u32(actor + PL_FLAGS, prev_flags | 1) };
+            let ret = original!(actor);
+            let cur_flags = unsafe { read_u32(actor + PL_FLAGS) };
+            unsafe { write_u32(actor + PL_FLAGS, cur_flags & !1) };
+            return ret;
+        }
+    }
+    original!(actor)
+}
+
+#[forge::hook(offset = 0x2cbb5c)]
+unsafe fn u_player_process_env_status_hit(actor: u32) -> u32 {
+    let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
+    if active != 0 && active == actor {
+        let prev_flags = unsafe { read_u32(actor + PL_FLAGS) };
+        if (prev_flags & 1) == 0 {
+            unsafe { write_u32(actor + PL_FLAGS, prev_flags | 1) };
+            let ret = original!(actor);
+            let cur_flags = unsafe { read_u32(actor + PL_FLAGS) };
+            unsafe { write_u32(actor + PL_FLAGS, cur_flags & !1) };
+            return ret;
+        }
+    }
+    original!(actor)
+}
+
+#[forge::hook(offset = 0x2b99d4)]
+unsafe fn u_player_act_damage(actor: u32) -> u32 {
+    let active = ACTIVE_RASTA_TICK.load(Ordering::Relaxed);
+    if active != 0 && active == actor {
+        let prev_flags = unsafe { read_u32(actor + PL_FLAGS) };
+        if (prev_flags & 1) == 0 {
+            unsafe { write_u32(actor + PL_FLAGS, prev_flags | 1) };
+            let ret = original!(actor);
+            let cur_flags = unsafe { read_u32(actor + PL_FLAGS) };
+            unsafe { write_u32(actor + PL_FLAGS, cur_flags & !1) };
+            return ret;
+        }
+    }
+    original!(actor)
+}
+
 /// 18. `uStage::move` (`0x518c08`, runs once per frame on the main game thread across Village,
 ///     House, Prep Area, Gathering Hub, and Quest):
 ///     Services deferred Forge ImGui save/capture requests and keeps the cached Squad & Custom
@@ -1718,6 +1779,9 @@ fn start() {
     forge::install_hook!(base, u_quest_camera_update);
     forge::install_hook!(base, s_hit_apply_hunter_hit);
     forge::install_hook!(base, u_player_act_move);
+    forge::install_hook!(base, u_player_process_pending_hit);
+    forge::install_hook!(base, u_player_process_env_status_hit);
+    forge::install_hook!(base, u_player_act_damage);
     forge::install_hook!(base, s_sound_req_player_2d);
     forge::install_hook!(base, s_sound_req_player_3d);
     forge::install_hook!(base, s_sound_req_player_bone_3d);
@@ -1732,7 +1796,7 @@ fn start() {
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] v2.2 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (PowerTier Balance + Stamina Fix + Style AI + Hunter Arts + Custom Rasta Studio)",
+        "[legend_rasta] v2.3 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (PowerTier Balance + Stamina & SDK-Damage Fix + Style AI + Hunter Arts + Custom Rasta Studio)",
         _wm
     );
 }

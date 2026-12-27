@@ -1,5 +1,5 @@
 ================================================================================
-   MHGU-Recomp MHF-Z Legend Rasta Mod v2.2 (English) - README
+   MHGU-Recomp MHF-Z Legend Rasta Mod v2.3 (English) - README
    Author: zeph
 ================================================================================
 
@@ -113,8 +113,8 @@ Insect Glaive):
   - Bench All Rastas       : Press [A] to set all 3 slots to Off immediately.
   - Back to Box            : Press [A] or [B] to return to the Item Box menu.
 
-[Forge ImGui Visual Studio (Updated in v2.2)]
-  - Open the MHGU-Recomp / Forge plugin menu and expand "Legend Rasta v2.2" for
+[Forge ImGui Visual Studio (Updated in v2.3)]
+  - Open the MHGU-Recomp / Forge plugin menu and expand "Legend Rasta v2.3" for
     full visual editing anywhere (Village, House, Hub, Prep Area, or Quest):
     1) Power Tier, Squad, Styles & Hunter Arts: Pick a balance tier (Follower /
        Standard / Classic), choose companions, switch styles (Native 6 +
