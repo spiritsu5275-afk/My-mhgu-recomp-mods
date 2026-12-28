@@ -95,9 +95,9 @@ fn is_duplicate(squad: &SquadSelection, slot_idx: usize, cand: SlotChoice) -> bo
 
 pub fn render() {
     let root_label = if crate::LANG_EN {
-        c"Legend Rasta v2.3"
+        c"Legend Rasta v2.4"
     } else {
-        c"传奇赖狩人 v2.3"
+        c"传奇赖狩人 v2.4"
     };
     if !imgui::tree_node_ex(root_label, ImGuiTreeNodeFlags::Framed) {
         return;

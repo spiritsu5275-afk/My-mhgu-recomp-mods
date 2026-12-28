@@ -2079,12 +2079,10 @@ extern "C" fn custom_equip_is_equipped_dispatch(save: u32, slot: u32) -> u64 {
     let is_native_physical =
         rec >= phys_start && rec < phys_end && ((rec - phys_start) % 44) == 0;
 
-    let equipped = if !is_native_physical {
-        if let Some((eq_id, upg, _, _)) = unsafe { resolve_sdk_box_weapon(base, rec) } {
-            u32::from(custom::session_active_sdk_weapon() == Some((eq_id, upg)))
-        } else {
-            0
-        }
+    let equipped = if !is_native_physical
+        && let Some((eq_id, upg, _, _)) = unsafe { resolve_sdk_box_weapon(base, rec) }
+    {
+        u32::from(custom::session_active_sdk_weapon() == Some((eq_id, upg)))
     } else {
         let cat = unsafe { read_u8(rec + 4) } & 31;
         if cat == 0 {
@@ -2266,18 +2264,24 @@ unsafe fn custom_equip_box_item(save: u32, index: u32, refresh: u32) -> u32 {
             return 1;
         }
         let cand44 = unsafe { read_u32(rec + 44) };
-        forge::log::prelude::error!(
-            "[legend_rasta] Custom Rasta failed to resolve SDK box row: index={} rec={:#x} cand44={}",
-            index,
-            rec,
-            cand44
-        );
-        unsafe { ui_play_sfx(base, 3) };
-        return 0;
+        let cat_reserve = unsafe { read_u8(rec + 4) } & 31;
+        if !(1..=21).contains(&cat_reserve) {
+            forge::log::prelude::error!(
+                "[legend_rasta] Custom Rasta failed to resolve SDK box row: index={} rec={:#x} cand44={} cat={}",
+                index,
+                rec,
+                cand44,
+                cat_reserve
+            );
+            unsafe { ui_play_sfx(base, 3) };
+            return 0;
+        }
+        // Native weapon/armor/talisman stored in `0-mhgu-sdk`'s Expanded Box (`reserve` Row.record):
+        // falls through to the native equip path below using the virtual `index`.
     }
 
-    let phys_idx = (rec - phys_start) / 44;
     let cat = unsafe { read_u8(rec + 4) } & 31;
+    let eq_id = unsafe { read_u16(rec + 6) };
     if cat == 0 {
         return 0;
     }
@@ -2287,6 +2291,13 @@ unsafe fn custom_equip_box_item(save: u32, index: u32, refresh: u32) -> u32 {
         custom::on_session_armor_or_talisman_selected();
     }
 
+    // CRITICAL FIX (v2.4): Pass the virtual `index` (NOT `(rec - phys_start) / 44`!) to
+    // `OFF_CEQUIP_EQUIP_FROM_BOX` (`0x26eaa8`). Inside `0x26eaa8` at `0x26eb00`, GU calls
+    // `0x143894(save, 0, box_idx)` which is hooked by `0-mhgu-sdk`'s `grid::selection` virtual
+    // box mapper! Previously passing `phys_idx` caused `0x143894` to remap `phys_idx` a SECOND
+    // time through the virtual grid, equipping whatever completely random item happened to sit at
+    // virtual slot `phys_idx`! Passing `index` resolves through `grid::selection` exactly once
+    // (working cleanly for both physical slots 0..1999 AND Expanded Box reserve items).
     unsafe {
         if refresh == 1 {
             let prep: unsafe extern "C" fn(u32, u32) =
@@ -2299,11 +2310,18 @@ unsafe fn custom_equip_box_item(save: u32, index: u32, refresh: u32) -> u32 {
             core::mem::transmute((base + OFF_CEQUIP_INIT) as usize);
         let cequip_recalc: unsafe extern "C" fn(u32) -> u32 =
             core::mem::transmute((base + OFF_CEQUIP_RECALC) as usize);
-        equip_from_box(eq, phys_idx & 0xffff, 1);
+        equip_from_box(eq, index & 0xffff, 1);
         let _ = cequip_init(eq, 1);
         let _ = cequip_recalc(eq);
         custom::sync_hub_room_cequip(base, eq);
     }
+    forge::log::prelude::error!(
+        "[legend_rasta] Custom Rasta picked native item in box: index={} cat={} id={} physical={}",
+        index,
+        cat,
+        eq_id,
+        is_native_physical
+    );
     1
 }
 

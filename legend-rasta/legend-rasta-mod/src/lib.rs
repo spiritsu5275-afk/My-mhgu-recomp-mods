@@ -1796,7 +1796,7 @@ fn start() {
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] v2.3 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (PowerTier Balance + Stamina & SDK-Damage Fix + Style AI + Hunter Arts + Custom Rasta Studio)",
+        "[legend_rasta] v2.4 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (PowerTier Balance + Stamina/SDK-Damage/EquipBox Fix + Style AI + Hunter Arts + Custom Rasta Studio)",
         _wm
     );
 }
