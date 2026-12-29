@@ -282,6 +282,7 @@ pub const BTN_SPECIAL: u32 = 0x4000; // Special Attack / Kick / Hagyoku special
 // sEnemy roster & uEnemy
 pub const ENEMY_ROSTER_ARR: u32 = 28; // [u32; 10]
 pub const ENEMY_ROSTER_ACTIVE: u32 = 9492; // u8 (& 1)
+pub const SENEMY_UNTARGETABLE_MASK: u32 = 0x25ac; // u32 bitmask (bit 0..3 = slot untargetable, written by 0x692ac)
 pub const MAX_ENEMY_SLOTS: usize = 10;
 
 pub const EM_AREA: u32 = 0x1054; // u8

@@ -125,18 +125,24 @@ impl RastaManager {
 
     fn sync_no_aggro_mask(&self) {
         let mut active_count = 0usize;
-        let mut mask = 0u8;
+        let mut no_aggro_mask = 0u8;
+        let mut targetable_mask = 0u8;
         for i in 0..MAX_RASTA_SLOTS {
             let a = self.brains[i].actor;
             ACTIVE_RASTA_ACTORS[i].store(a, Ordering::Relaxed);
             if a != 0 {
                 active_count += 1;
-                if !self.cfg.draw_aggro {
-                    mask |= 1u8 << (i + 1);
+                let bit = 1u8 << (i + 1);
+                let recovering = self.brains[i].state == ai::AiState::RecoverDown;
+                if !self.cfg.draw_aggro || recovering {
+                    no_aggro_mask |= bit;
+                } else {
+                    targetable_mask |= bit;
                 }
             }
         }
-        RASTA_NO_AGGRO_MASK.store(mask, Ordering::Relaxed);
+        RASTA_NO_AGGRO_MASK.store(no_aggro_mask, Ordering::Relaxed);
+        RASTA_TARGETABLE_MASK.store(targetable_mask, Ordering::Relaxed);
         let dmg_pct = self.cfg.effective_damage_dealt_pct(active_count) as u32;
         ACTIVE_RASTA_DMG_PCT.store(dmg_pct, Ordering::Relaxed);
     }
@@ -159,6 +165,7 @@ impl RastaManager {
         ACTIVE_RASTA_DMG_PCT.store(100, Ordering::Relaxed);
         DISPATCH_RASTA_DAMAGE_PCT.store(100, Ordering::Relaxed);
         RASTA_NO_AGGRO_MASK.store(0, Ordering::Relaxed);
+        RASTA_TARGETABLE_MASK.store(0, Ordering::Relaxed);
         RASTA_BLOCKED_TRANSITION_MASK.store(0, Ordering::Relaxed);
         LOCAL_QUEST_ACTOR.store(0, Ordering::Relaxed);
         unsafe { self.archives.release_all(base) };
@@ -253,6 +260,9 @@ impl RastaManager {
         unsafe {
             self.engagement.update(base, local_actor, dt);
             self.area_entry.update(local_actor, dt);
+        }
+        if HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) {
+            self.sync_no_aggro_mask();
         }
 
         match self.spawn_phase {
@@ -402,8 +412,19 @@ fn is_active_rasta_actor(actor: u32) -> bool {
         || ACTIVE_RASTA_ACTORS[1].load(Ordering::Relaxed) == actor
         || ACTIVE_RASTA_ACTORS[2].load(Ordering::Relaxed) == actor
 }
-/// Bitmask of AI Rasta slots (`bit 1..=3`) currently hidden from monster aggro/targeting (`draw_aggro = 0`).
+/// Bitmask of AI Rasta slots (`bit 1..=3`) currently hidden from monster aggro/targeting (`draw_aggro = 0` or `RecoverDown`).
 static RASTA_NO_AGGRO_MASK: AtomicU8 = AtomicU8::new(0);
+/// Bitmask of active standing AI Rasta slots (`bit 1..=3`) explicitly exposed to monster aggro/targeting (`draw_aggro = 1`).
+static RASTA_TARGETABLE_MASK: AtomicU8 = AtomicU8::new(0);
+
+/// Applies a live F10 ImGui toggle of `draw_aggro` immediately during an active quest.
+pub fn set_live_draw_aggro(draw_aggro: bool) {
+    let mgr = unsafe { MANAGER.get_mut() };
+    mgr.cfg.draw_aggro = draw_aggro;
+    if HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) {
+        mgr.sync_no_aggro_mask();
+    }
+}
 /// Bitmask of AI Rasta slots (`bit 1..=3`) that hit a blocked area/drop-off trigger (`0x50491c`).
 static RASTA_BLOCKED_TRANSITION_MASK: AtomicU8 = AtomicU8::new(0);
 static LOGGED_FIRST_POLL: AtomicBool = AtomicBool::new(false);
@@ -1323,14 +1344,49 @@ unsafe fn s_item_modify_item(sitem: u32, item_id: u32, delta: i32, flag: u32) ->
     original!(sitem, item_id, delta, flag)
 }
 
-/// 13. `sEnemy::isPlayerUntargetable` (`0x6946c`, also tail-called by `0x49240`):
-///     When `draw_aggro = 0`, marks active AI Legend Rasta slots (`1..=3`) as untargetable so
-///     monsters never detect, accumulate hate on, or target AI hunters (keeping 100% monster
-///     focus on the human player while Rasta attacks, heals, and HUD continue working normally).
+/// 13a. `sEnemy::updateUntargetableMask` (`0x692ac`):
+///      In solo quests (`0x49624() != 1`), MHGU's native routine (`0x69370..0x6938c`) hardcodes
+///      `*(u32*)(sEnemy + 0x25ac) = ~(1 << local_slot) = 0xFFFF_FFFE` every frame, marking slots
+///      1..3 permanently untargetable! That caused all monster detection (`0xc3780`), hate
+///      accumulation (`0xbb000`), and target scoring (`0x7f184`, `0xbb220`, `0xbc2e8`) to ignore
+///      AI Rastas even when `draw_aggro = 1`. Clear the active standing Rasta bits here so solo
+///      monsters target and switch aggro onto AI Rastas identically to multiplayer hunters.
+#[forge::hook(offset = 0x692ac)]
+unsafe fn s_enemy_update_untargetable_mask(mgr: u32) -> u32 {
+    let ret = original!(mgr);
+    if mgr != 0 && HAS_ACTIVE_RASTAS.load(Ordering::Relaxed) {
+        let targetable = RASTA_TARGETABLE_MASK.load(Ordering::Relaxed) as u32;
+        let no_aggro = RASTA_NO_AGGRO_MASK.load(Ordering::Relaxed) as u32;
+        let cur = unsafe { read_u32(mgr + SENEMY_UNTARGETABLE_MASK) };
+        let updated = (cur & !targetable) | no_aggro;
+        if updated != cur {
+            unsafe { write_u32(mgr + SENEMY_UNTARGETABLE_MASK, updated) };
+        }
+    }
+    ret
+}
+
+/// 13b. `sEnemy::isPlayerUntargetable` (`0x6946c`, also tail-called by `0x49240`):
+///      - When `draw_aggro = 0` or the Rasta is kneeling in `RecoverDown`, returns `1` (untargetable).
+///      - When `draw_aggro = 1` and the Rasta is active & standing (and `sPlayer::getPlayerActive`
+///        confirms the slot is populated), returns `0` (targetable) even before `0x692ac` ticks.
 #[forge::hook(offset = 0x6946c)]
 unsafe fn s_enemy_is_player_untargetable(mgr: u32, slot: u32) -> u32 {
     if slot >= 1 && slot < 4 {
-        if (RASTA_NO_AGGRO_MASK.load(Ordering::Relaxed) & (1u8 << slot)) != 0 {
+        let bit = 1u8 << slot;
+        if (RASTA_NO_AGGRO_MASK.load(Ordering::Relaxed) & bit) != 0 {
+            return 1;
+        }
+        if (RASTA_TARGETABLE_MASK.load(Ordering::Relaxed) & bit) != 0 {
+            let base = forge::mem::text_addr();
+            let splayer = unsafe { get_splayer(base) };
+            if splayer != 0 {
+                let get_active: unsafe extern "C" fn(u32, u32) -> u32 =
+                    unsafe { core::mem::transmute((base + OFF_GET_PLAYER_ACTIVE) as usize) };
+                if unsafe { get_active(splayer, slot) } != 0 {
+                    return 0;
+                }
+            }
             return 1;
         }
     }
@@ -1782,6 +1838,7 @@ fn start() {
     forge::install_hook!(base, u_player_quest_get_item_count);
     forge::install_hook!(base, u_player_quest_consume_pouch_item);
     forge::install_hook!(base, s_item_modify_item);
+    forge::install_hook!(base, s_enemy_update_untargetable_mask);
     forge::install_hook!(base, s_enemy_is_player_untargetable);
     forge::install_hook!(base, s_camera_set_target);
     forge::install_hook!(base, u_quest_camera_update);
@@ -1804,7 +1861,7 @@ fn start() {
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] v2.5 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (No Same-Area Teleport + Doorway Arrival + Wall-Slide Nav + PowerTier Balance)",
+        "[legend_rasta] v2.6 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (Solo Monster Aggro Fix + No Same-Area Teleport + Doorway Arrival + Wall-Slide Nav)",
         _wm
     );
 }

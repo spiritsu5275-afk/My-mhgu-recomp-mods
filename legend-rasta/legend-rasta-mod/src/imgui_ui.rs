@@ -95,9 +95,9 @@ fn is_duplicate(squad: &SquadSelection, slot_idx: usize, cand: SlotChoice) -> bo
 
 pub fn render() {
     let root_label = if crate::LANG_EN {
-        c"Legend Rasta v2.5"
+        c"Legend Rasta v2.6"
     } else {
-        c"传奇赖狩人 v2.5"
+        c"传奇赖狩人 v2.6"
     };
     if !imgui::tree_node_ex(root_label, ImGuiTreeNodeFlags::Framed) {
         return;
@@ -194,6 +194,7 @@ fn render_squad_section(
         c"允许赖狩人吸引怪物仇恨"
     };
     if imgui::checkbox(aggro_lbl, &mut squad.draw_aggro) {
+        crate::set_live_draw_aggro(squad.draw_aggro);
         *dirty = true;
     }
     imgui::same_line(0.0, 12.0);
