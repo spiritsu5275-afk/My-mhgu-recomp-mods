@@ -84,6 +84,7 @@ struct RastaManager {
     cfg_from_file: bool,
     archives: ArchiveCache,
     engagement: EngagementTracker,
+    area_entry: ai::AreaEntryPoint,
     brains: [RastaSlotBrain; MAX_RASTA_SLOTS],
 }
 
@@ -101,6 +102,7 @@ impl RastaManager {
             cfg_from_file: false,
             archives: ArchiveCache::new(),
             engagement: EngagementTracker::new(),
+            area_entry: ai::AreaEntryPoint::empty(),
             brains: [
                 RastaSlotBrain::empty(1),
                 RastaSlotBrain::empty(2),
@@ -152,6 +154,7 @@ impl RastaManager {
             ACTIVE_RASTA_ACTORS[i].store(0, Ordering::Relaxed);
         }
         self.engagement.reset();
+        self.area_entry.reset();
         HAS_ACTIVE_RASTAS.store(false, Ordering::Relaxed);
         ACTIVE_RASTA_DMG_PCT.store(100, Ordering::Relaxed);
         DISPATCH_RASTA_DAMAGE_PCT.store(100, Ordering::Relaxed);
@@ -247,7 +250,10 @@ impl RastaManager {
         if self.party_heal_lockout > 0.0 {
             self.party_heal_lockout = (self.party_heal_lockout - dt).max(0.0);
         }
-        unsafe { self.engagement.update(base, local_actor, dt) };
+        unsafe {
+            self.engagement.update(base, local_actor, dt);
+            self.area_entry.update(local_actor, dt);
+        }
 
         match self.spawn_phase {
             SpawnPhase::WaitingDelay => {
@@ -687,6 +693,7 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                         && mgr.brains[j].actor != 0
                         && mgr.brains[j].state == ai::AiState::Support
                 });
+                let area_entry = mgr.area_entry;
                 let heal = unsafe {
                     mgr.brains[idx].think(
                         base,
@@ -696,6 +703,7 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                         &mut lockout,
                         any_mate_supporting,
                         &mgr.engagement,
+                        &area_entry,
                     )
                 };
                 mgr.party_heal_lockout = lockout;
@@ -1796,7 +1804,7 @@ fn start() {
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] v2.4 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (PowerTier Balance + Stamina/SDK-Damage/EquipBox Fix + Style AI + Hunter Arts + Custom Rasta Studio)",
+        "[legend_rasta] v2.5 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (No Same-Area Teleport + Doorway Arrival + Wall-Slide Nav + PowerTier Balance)",
         _wm
     );
 }

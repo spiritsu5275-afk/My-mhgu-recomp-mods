@@ -804,6 +804,105 @@ pub unsafe fn reset_stuck_action_in_place(base: u32, actor: u32) {
     }
 }
 
+/// Resolves a prolonged mid-air action freeze **in place** without ever changing XZ coordinates:
+/// if MHGU cached a valid solid floor (`PL_FLOOR_Y`) directly underneath `(px, pz)`, settles
+/// ONLY the vertical Y coordinate onto that floor and resets the frozen airborne action.
+pub unsafe fn settle_airborne_in_place(base: u32, actor: u32) {
+    if actor == 0 {
+        return;
+    }
+    unsafe {
+        let px = read_f32(actor + PL_POS_X);
+        let py = read_f32(actor + PL_POS_Y);
+        let pz = read_f32(actor + PL_POS_Z);
+        let floor_y = read_f32(actor + PL_FLOOR_Y);
+        if px.is_finite()
+            && py.is_finite()
+            && pz.is_finite()
+            && floor_y.is_finite()
+            && (py - floor_y).abs() <= 700.0
+        {
+            let ny = floor_y + 2.0;
+            write_f32(actor + PL_POS_Y, ny);
+            write_f32(actor + PL_PREV_POS_Y, ny);
+        }
+        reset_stuck_action_in_place(base, actor);
+    }
+}
+
+/// Spawns a Legend Rasta at the zone doorway (`entry_pos`) when following the local player across
+/// an area boundary (e.g. Area 1 -> Area 2), with a small lateral stagger per slot and facing
+/// inward toward the player so teammates enter from the zone entrance and run in naturally
+/// instead of popping into existence beside the player in the middle of the map!
+pub unsafe fn place_at_area_entry(
+    base: u32,
+    actor: u32,
+    local_actor: u32,
+    slot: u32,
+    entry_area: u8,
+    entry_pos: [f32; 3],
+    entry_floor_y: f32,
+    entry_yaw: u16,
+) {
+    let ex = entry_pos[0];
+    let ey = entry_pos[1];
+    let ez = entry_pos[2];
+    if !ex.is_finite() || !ey.is_finite() || !ez.is_finite() {
+        unsafe { place_near_local(base, actor, local_actor, slot, true, false) };
+        return;
+    }
+    // Small lateral stagger across the doorway (never pushing backward into the exit trigger!).
+    let (lat_angle, lat_radius): (u16, f32) = match slot {
+        1 => (entry_yaw.wrapping_add(0x4000), 26.0), // +90 deg right
+        2 => (entry_yaw.wrapping_sub(0x4000), 26.0), // -90 deg left
+        _ => (entry_yaw, 18.0),                      // slightly forward into the area
+    };
+    let (ls, lc) = sin_cos_yaw(lat_angle);
+    let nx = ex + ls * lat_radius;
+    let nz = ez + lc * lat_radius;
+    let floor_y = if entry_floor_y.is_finite() && (entry_floor_y - ey).abs() < 120.0 {
+        entry_floor_y
+    } else {
+        ey
+    };
+    let ny = floor_y + 2.0;
+
+    // Face toward the player's current position if they have already moved inward from the doorway.
+    let lx = unsafe { read_f32(local_actor + PL_POS_X) };
+    let lz = unsafe { read_f32(local_actor + PL_POS_Z) };
+    let face_yaw = if lx.is_finite() && lz.is_finite() {
+        let dx = lx - nx;
+        let dz = lz - nz;
+        if dx * dx + dz * dz > 60.0 * 60.0 {
+            world_dir_to_yaw(dx, dz)
+        } else {
+            entry_yaw
+        }
+    } else {
+        entry_yaw
+    };
+
+    unsafe {
+        write_u8(actor + PL_AREA, entry_area);
+        write_f32(actor + PL_POS_X, nx);
+        write_f32(actor + PL_POS_Y, ny);
+        write_f32(actor + PL_POS_Z, nz);
+        write_f32(actor + PL_PREV_POS_X, nx);
+        write_f32(actor + PL_PREV_POS_Y, ny);
+        write_f32(actor + PL_PREV_POS_Z, nz);
+        write_f32(actor + PL_VEL_X, 0.0);
+        write_f32(actor + PL_VEL_Y, 0.0);
+        write_f32(actor + PL_VEL_Z, 0.0);
+        write_f32(actor + PL_ACCEL_X, 0.0);
+        write_f32(actor + PL_ACCEL_Y, 0.0);
+        write_f32(actor + PL_ACCEL_Z, 0.0);
+        write_f32(actor + PL_FLOOR_Y, floor_y);
+        write_u16(actor + PL_MODEL_YAW, face_yaw);
+        write_u16(actor + PL_TARGET_YAW, face_yaw);
+        reset_stuck_action_in_place(base, actor);
+    }
+}
+
 /// Warps a Legend Rasta actor into a clean staggered formation on solid ground next to the local
 /// player, resetting sweep history (`+0x1000`), velocity/acceleration (`+0x1010/+0x1020`), cached
 /// floor height (`+0x10f0`), and (when `reset_airborne` is true) any stuck airborne/falling action

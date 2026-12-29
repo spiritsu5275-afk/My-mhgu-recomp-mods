@@ -10,7 +10,9 @@
 //! - `RecoverDown`: MHF-Z no-cart recovery state after absorbing a lethal hit.
 
 use crate::config::GlobalConfig;
-use crate::equip::{place_near_local, reset_stuck_action_in_place};
+use crate::equip::{
+    place_at_area_entry, place_near_local, reset_stuck_action_in_place, settle_airborne_in_place,
+};
 use crate::offsets::*;
 use crate::presets::{RastaLoadout, RastaRole};
 use crate::styles::StyleChoice;
@@ -27,6 +29,79 @@ pub enum AiState {
     Support,
     AreaFollow,
     RecoverDown,
+}
+
+/// Records the exact doorway / landing spot where the human player entered the current area so
+/// AI teammates arriving across an area transition spawn at the zone entrance and run in naturally
+/// instead of teleporting beside the player in mid-room!
+#[derive(Copy, Clone)]
+pub struct AreaEntryPoint {
+    pub area: u8,
+    pub pos: [f32; 3],
+    pub floor_y: f32,
+    pub yaw: u16,
+    pub valid: bool,
+    pub grounded_locked: bool,
+    pub settle_frames: f32,
+}
+
+impl AreaEntryPoint {
+    pub const fn empty() -> Self {
+        Self {
+            area: 0xFF,
+            pos: [0.0; 3],
+            floor_y: 0.0,
+            yaw: 0,
+            valid: false,
+            grounded_locked: false,
+            settle_frames: 0.0,
+        }
+    }
+
+    pub fn reset(&mut self) {
+        *self = Self::empty();
+    }
+
+    /// Updates the doorway entry point whenever `local_actor` enters a new area.
+    /// For normal flat doorways, locks immediately on frame 1; for drop-in arenas (e.g. Ingle
+    /// Isle Area 1), waits up to 3s for the player's first grounded touchdown so arriving Rastas
+    /// never spawn mid-air.
+    pub unsafe fn update(&mut self, local_actor: u32, dt: f32) {
+        if local_actor == 0 {
+            return;
+        }
+        let area = unsafe { read_u8(local_actor + PL_AREA) };
+        let lx = unsafe { read_f32(local_actor + PL_POS_X) };
+        let ly = unsafe { read_f32(local_actor + PL_POS_Y) };
+        let lz = unsafe { read_f32(local_actor + PL_POS_Z) };
+        if !lx.is_finite() || !ly.is_finite() || !lz.is_finite() {
+            return;
+        }
+        let lfloor = unsafe { read_f32(local_actor + PL_FLOOR_Y) };
+        let lyaw = unsafe { read_u16(local_actor + PL_MODEL_YAW) };
+        let air_flag = (unsafe { read_u8(local_actor + PL_WEAPON_DRAWN) } & PL_AIRBORNE_BIT) != 0;
+        let grounded = (!lfloor.is_finite() || (ly - lfloor).abs() <= 85.0) && !air_flag;
+
+        if !self.valid || self.area != area {
+            self.area = area;
+            self.pos = [lx, ly, lz];
+            self.floor_y = if lfloor.is_finite() { lfloor } else { ly };
+            self.yaw = lyaw;
+            self.valid = true;
+            self.grounded_locked = grounded;
+            self.settle_frames = if grounded { 0.0 } else { 90.0 };
+        } else if !self.grounded_locked {
+            if self.settle_frames > 0.0 {
+                self.settle_frames = (self.settle_frames - dt).max(0.0);
+            }
+            if grounded || self.settle_frames <= 0.0 {
+                self.pos = [lx, ly, lz];
+                self.floor_y = if lfloor.is_finite() { lfloor } else { ly };
+                self.yaw = lyaw;
+                self.grounded_locked = true;
+            }
+        }
+    }
 }
 
 #[derive(Copy, Clone)]
@@ -279,15 +354,15 @@ pub struct RastaSlotBrain {
     pub support_local_hp_before: i16,
     pub placed_after_init: bool,
     pub following_active: bool,
-    pub far_idle_timer: f32,
-    pub far_leash_timer: f32,
     pub airborne_frames: f32,
-    pub vert_sep_frames: f32,
-    pub blocked_edge_hits: u8,
     pub rescue_cooldown: f32,
     pub cliff_action_frames: f32,
     pub stuck_timer: f32,
     pub stuck_anchor: [f32; 3],
+    pub detour_frames: f32,
+    pub detour_sign: i8,
+    pub detour_attempts: u8,
+    pub boundary_steer_frames: f32,
     pub no_cmd_frames: f32,
     pub action_stall_frames: f32,
     pub last_act_key: u32,
@@ -339,15 +414,15 @@ impl RastaSlotBrain {
             support_local_hp_before: 0,
             placed_after_init: false,
             following_active: false,
-            far_idle_timer: 0.0,
-            far_leash_timer: 0.0,
             airborne_frames: 0.0,
-            vert_sep_frames: 0.0,
-            blocked_edge_hits: 0,
             rescue_cooldown: 0.0,
             cliff_action_frames: 0.0,
             stuck_timer: 0.0,
             stuck_anchor: [0.0; 3],
+            detour_frames: 0.0,
+            detour_sign: if (slot & 1) == 0 { -1 } else { 1 },
+            detour_attempts: 0,
+            boundary_steer_frames: 0.0,
             no_cmd_frames: 0.0,
             action_stall_frames: 0.0,
             last_act_key: 0,
@@ -401,15 +476,15 @@ impl RastaSlotBrain {
         self.support_local_hp_before = 0;
         self.placed_after_init = false;
         self.following_active = false;
-        self.far_idle_timer = 0.0;
-        self.far_leash_timer = 0.0;
         self.airborne_frames = 0.0;
-        self.vert_sep_frames = 0.0;
-        self.blocked_edge_hits = 0;
         self.rescue_cooldown = 0.0;
         self.cliff_action_frames = 0.0;
         self.stuck_timer = 0.0;
         self.stuck_anchor = [0.0; 3];
+        self.detour_frames = 0.0;
+        self.detour_sign = if (self.slot & 1) == 0 { -1 } else { 1 };
+        self.detour_attempts = 0;
+        self.boundary_steer_frames = 0.0;
         self.no_cmd_frames = 0.0;
         self.action_stall_frames = 0.0;
         self.last_act_key = 0;
@@ -449,14 +524,14 @@ impl RastaSlotBrain {
         self.art_cooldown = 0.0;
         self.recover_timer = 0.0;
         self.area_diff_timer = 0.0;
-        self.far_leash_timer = 0.0;
         self.airborne_frames = 0.0;
-        self.vert_sep_frames = 0.0;
-        self.blocked_edge_hits = 0;
         self.rescue_cooldown = 0.0;
         self.cliff_action_frames = 0.0;
         self.stuck_timer = 0.0;
         self.stuck_anchor = [0.0; 3];
+        self.detour_frames = 0.0;
+        self.detour_attempts = 0;
+        self.boundary_steer_frames = 0.0;
         self.no_cmd_frames = 0.0;
         self.action_stall_frames = 0.0;
         self.last_act_key = 0;
@@ -488,6 +563,7 @@ impl RastaSlotBrain {
         party_heal_lockout: &mut f32,
         any_mate_supporting: bool,
         engagement: &EngagementTracker,
+        area_entry: &AreaEntryPoint,
     ) -> i32 {
         let actor = self.actor;
         if actor == 0 || local_actor == 0 {
@@ -513,6 +589,12 @@ impl RastaSlotBrain {
         }
         if self.rescue_cooldown > 0.0 {
             self.rescue_cooldown = (self.rescue_cooldown - dt).max(0.0);
+        }
+        if self.detour_frames > 0.0 {
+            self.detour_frames = (self.detour_frames - dt).max(0.0);
+        }
+        if self.boundary_steer_frames > 0.0 {
+            self.boundary_steer_frames = (self.boundary_steer_frames - dt).max(0.0);
         }
         if self.art_cooldown > 0.0 {
             self.art_cooldown = (self.art_cooldown - dt).max(0.0);
@@ -573,32 +655,60 @@ impl RastaSlotBrain {
             return 0;
         }
 
-        // 2. Area-change synchronization with local player.
+        // 2. Cross-area synchronization ONLY (`my_area != local_area`):
+        //    Stagger each slot's arrival (~1.8s / ~2.5s / ~3.2s) and spawn them at the zone
+        //    doorway (`area_entry`) where the player entered so they jog/sprint into the zone
+        //    naturally like real multiplayer teammates (never popping in right beside you!).
         let my_area = unsafe { read_u8(actor + PL_AREA) };
         let local_area = unsafe { read_u8(local_actor + PL_AREA) };
         if my_area != local_area {
             self.state = AiState::AreaFollow;
             self.area_diff_timer += dt;
-            self.far_leash_timer = 0.0;
             self.airborne_frames = 0.0;
-            self.vert_sep_frames = 0.0;
-            self.blocked_edge_hits = 0;
             self.cliff_action_frames = 0.0;
             self.stuck_timer = 0.0;
+            self.detour_frames = 0.0;
+            self.detour_attempts = 0;
+            self.boundary_steer_frames = 0.0;
             self.commit_pad(0, 0, 0);
-            if self.area_diff_timer >= cfg.area_follow_delay_frames {
-                unsafe {
-                    place_near_local(
-                        base,
-                        actor,
-                        local_actor,
-                        self.slot,
-                        true,
-                        self.sdk_ext_controller,
-                    )
-                };
+            let slot_delay = match self.slot {
+                1 => (cfg.area_follow_delay_frames * 0.72).max(36.0),
+                2 => cfg.area_follow_delay_frames.max(45.0),
+                _ => (cfg.area_follow_delay_frames * 1.28).max(54.0),
+            };
+            let entry_ready = area_entry.valid
+                && area_entry.area == local_area
+                && (area_entry.grounded_locked || self.area_diff_timer >= slot_delay + 45.0);
+            if self.area_diff_timer >= slot_delay && (entry_ready || !area_entry.valid) {
+                if area_entry.valid && area_entry.area == local_area {
+                    unsafe {
+                        place_at_area_entry(
+                            base,
+                            actor,
+                            local_actor,
+                            self.slot,
+                            local_area,
+                            area_entry.pos,
+                            area_entry.floor_y,
+                            area_entry.yaw,
+                        )
+                    };
+                } else {
+                    unsafe {
+                        place_near_local(
+                            base,
+                            actor,
+                            local_actor,
+                            self.slot,
+                            true,
+                            self.sdk_ext_controller,
+                        )
+                    };
+                }
                 self.area_diff_timer = 0.0;
                 self.rescue_cooldown = 60.0;
+                self.following_active = true;
+                self.wander_active = false;
                 self.state = AiState::IdleFollow;
                 self.state_timer = 0.0;
                 self.combo_step = 0;
@@ -609,8 +719,11 @@ impl RastaSlotBrain {
             self.area_diff_timer = 0.0;
         }
 
-        // 2b. Universal Out-of-Bounds, NaN, Blocked-Zone-Exit, Cliff-Freeze & Anti-Flicker
-        //     Watchdog (protects Volcanic Hollow / Ingle Isle cliff exits & prevents rapid pop-in/out).
+        // 2b. Same-area Zero-Teleport Watchdog & Obstacle-Detour Controller (v2.5):
+        //     HARD RULE: While in the SAME area (`my_area == local_area`), NEVER teleport the
+        //     Rasta to the player (only corrupted NaN/Inf floats may ever recover coordinates so
+        //     the engine cannot crash). Obstacles, ledges, zone-edge touches, and stuck actions
+        //     are resolved purely via natural steering detours and in-place action resets!
         let cur_x = unsafe { read_f32(actor + PL_POS_X) };
         let cur_y = unsafe { read_f32(actor + PL_POS_Y) };
         let cur_z = unsafe { read_f32(actor + PL_POS_Z) };
@@ -619,40 +732,65 @@ impl RastaSlotBrain {
         let lz = unsafe { read_f32(local_actor + PL_POS_Z) };
 
         let pos_invalid = !cur_x.is_finite() || !cur_y.is_finite() || !cur_z.is_finite();
+        if pos_invalid {
+            unsafe {
+                place_near_local(
+                    base,
+                    actor,
+                    local_actor,
+                    self.slot,
+                    true,
+                    self.sdk_ext_controller,
+                )
+            };
+            self.airborne_frames = 0.0;
+            self.stuck_timer = 0.0;
+            self.detour_frames = 0.0;
+            self.detour_attempts = 0;
+            self.rescue_cooldown = 60.0;
+            self.commit_pad(0, 0, 0);
+            return 0;
+        }
+
         let floor_y = unsafe { read_f32(actor + PL_FLOOR_Y) };
         let airborne_flag = (unsafe { read_u8(actor + PL_WEAPON_DRAWN) } & PL_AIRBORNE_BIT) != 0;
-        let above_floor = if !pos_invalid && floor_y.is_finite() {
+        let above_floor = if floor_y.is_finite() {
             cur_y - floor_y
         } else {
             0.0
         };
-        // Require real vertical displacement off the cached floor (`above_floor.abs() > 45.0`)
-        // for `airborne_flag` (`0x2749 & 0x40`), because grounded Hunting Horn swings/recitals
-        // set bit `0x40` while standing flat on the ground (`above_floor == 0`).
         let is_in_air = above_floor > 120.0
             || above_floor < -140.0
             || (airborne_flag && above_floor.abs() > 45.0);
         let hit_blocked_drop = crate::take_blocked_transition(self.slot);
         let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
         let act_slt = unsafe { read_u16(actor + PL_ACTION_SLOT) };
+        let active_cmd_tbl = unsafe { read_u32(actor + PL_ACTIVE_CMD_TBL) };
 
-        let player_dist = if !pos_invalid && lx.is_finite() && lz.is_finite() {
+        let player_dist = if lx.is_finite() && lz.is_finite() {
             let pdx = lx - cur_x;
             let pdz = lz - cur_z;
             sqrtf(pdx * pdx + pdz * pdz)
         } else {
             0.0
         };
-        let y_sep = if !pos_invalid && local_y.is_finite() {
-            (cur_y - local_y).abs()
-        } else {
-            0.0
-        };
 
+        // Zone boundary touched (`0x50491c` blocked): NEVER teleport! Clear exit lockouts in place
+        // and steer briskly back inward away from the zone exit for ~1.2s.
         if hit_blocked_drop {
-            self.blocked_edge_hits = self.blocked_edge_hits.saturating_add(1);
-        } else if (self.tick_counter % 30) == 0 && self.blocked_edge_hits > 0 {
-            self.blocked_edge_hits -= 1;
+            unsafe {
+                let env = read_u32(actor + PL_ENV_FLAGS);
+                write_u32(actor + PL_ENV_FLAGS, env & !0x0000_2020);
+                let act_hi = read_u32(actor + PL_ACT_FLAGS_HI);
+                write_u32(actor + PL_ACT_FLAGS_HI, act_hi & !0x0000_0400);
+                write_f32(actor + PL_RESTRICT_CMD_TIMER, 0.0);
+                if act_grp >= 4 || active_cmd_tbl == 0 {
+                    settle_airborne_in_place(base, actor);
+                }
+            }
+            self.boundary_steer_frames = 36.0;
+            self.detour_frames = 0.0;
+            self.wander_active = false;
         }
 
         if is_in_air {
@@ -661,64 +799,53 @@ impl RastaSlotBrain {
             self.airborne_frames = 0.0;
         }
 
-        // Detect significant cliff drop-off (`cur_y` dropped rapidly) so post-landing freeze
-        // recovery responds within ~1s even right next to the player or monster!
-        if !pos_invalid {
-            if self.last_y.is_finite() && (self.last_y - cur_y) > 40.0 {
-                self.post_drop_frames = 120.0; // watch closely for 4 seconds after any cliff drop
-            }
-            self.last_y = cur_y;
+        if self.last_y.is_finite() && (self.last_y - cur_y) > 40.0 {
+            self.post_drop_frames = 120.0;
         }
+        self.last_y = cur_y;
         if self.post_drop_frames > 0.0 {
             self.post_drop_frames = (self.post_drop_frames - dt).max(0.0);
         }
 
-        // Check whether the human player is safely on solid ground before allowing any rescue
-        // teleport toward them — warping onto a player mid-jump off a 2000-unit cliff drops all
-        // 3 Rastas into mid-air (`y_sep=2093`, `act=(4,0)`), causing repeat air-lock loops!
-        let local_floor = unsafe { read_f32(local_actor + PL_FLOOR_Y) };
-        let local_air_flag = (unsafe { read_u8(local_actor + PL_WEAPON_DRAWN) } & PL_AIRBORNE_BIT) != 0;
-        let local_grounded = local_y.is_finite()
-            && (!local_floor.is_finite() || (local_y - local_floor).abs() <= 85.0)
-            && !local_air_flag;
-
         let act_key = ((act_grp as u32) << 16) | (act_slt as u32);
-        let active_cmd_tbl = unsafe { read_u32(actor + PL_ACTIVE_CMD_TBL) };
-        // MHGU legitimately clears `PL_ACTIVE_CMD_TBL` (`0`) during weapon attacks (`group == 16`,
-        // e.g. GS Charge / combos / SDK attacks), airborne states (`group == 4`), and hit/roar
-        // reactions (`group == 64`) until cancel windows open. Only treat `cmd == 0` as a broken
-        // stuck state during ordinary ground locomotion/idle/cliff states (`group <= 2`)!
         if active_cmd_tbl == 0 && act_grp <= 2 {
             self.no_cmd_frames += dt;
         } else {
             self.no_cmd_frames = 0.0;
         }
 
-        // Universal action-stall & movement-stuck watchdog (works at ANY distance, including right
-        // next to the player or monster after jumping down a cliff!):
-        // IMPORTANT: `act=(1, 161)` & `(1, 162)` are normal weapon-drawn walk/jog (`0x2cdb38`, e.g.
-        // Charge Blade / Lance) — NEVER count `cliff_action_frames` unless the actor `barely_moved`!
-        let trying_to_act = self.pad.stick_strength > 0
+        // Obstacle-avoidance & action-stall monitor (no teleporting — steers around rocks/pillars!).
+        let trying_to_move = self.pad.stick_strength > 0;
+        let trying_to_act = trying_to_move
             || self.pad.held != 0
             || matches!(self.state, AiState::Combat | AiState::Approach);
         let mut barely_moved = false;
-        if !pos_invalid && trying_to_act && act_grp != 64 {
+        if trying_to_act && act_grp != 64 {
             let sdx = cur_x - self.stuck_anchor[0];
             let sdy = cur_y - self.stuck_anchor[1];
             let sdz = cur_z - self.stuck_anchor[2];
-            barely_moved = sdx * sdx + sdy * sdy + sdz * sdz < 20.0 * 20.0;
+            let moved_sq = sdx * sdx + sdy * sdy + sdz * sdz;
+            barely_moved = moved_sq < 22.0 * 22.0;
             if barely_moved && act_key == self.last_act_key {
                 self.action_stall_frames += dt;
             } else {
                 self.action_stall_frames = 0.0;
             }
-            if barely_moved && act_grp < 3 && player_dist > 220.0 {
+            if barely_moved && trying_to_move && act_grp <= 2 {
                 self.stuck_timer += dt;
-            } else if !barely_moved {
+                // Trigger smart Wall-Slide / Obstacle Detour after ~0.65s of pushing an obstacle!
+                if self.stuck_timer >= 20.0 && self.detour_frames <= 0.0 {
+                    self.detour_sign = -self.detour_sign;
+                    self.detour_attempts = (self.detour_attempts % 4) + 1;
+                    self.detour_frames = 38.0; // ~1.27s detour arc
+                    self.stuck_timer = 0.0;
+                }
+            } else if moved_sq >= 45.0 * 45.0 {
                 self.stuck_anchor = [cur_x, cur_y, cur_z];
                 self.stuck_timer = 0.0;
+                self.detour_attempts = 0;
             }
-        } else if !pos_invalid {
+        } else {
             self.stuck_anchor = [cur_x, cur_y, cur_z];
             self.stuck_timer = 0.0;
             self.action_stall_frames = 0.0;
@@ -731,47 +858,35 @@ impl RastaSlotBrain {
             self.cliff_action_frames = 0.0;
         }
 
-        // Fast in-place recovery if a cliff landing / ledge drop / area-exit lock left the command
-        // table null or froze the hunter in Standing Idle `(1, 0)` or a stuck non-combat frame.
+        // In-place action unlock ONLY (ZERO XZ teleportation!):
+        // Clears frozen zero-command-table states, post-cliff landing locks, or stuck mid-air
+        // falling loops right where the Rasta currently is.
         let stall_limit = if act_grp == 16 {
-            150.0 // Allow full charged attacks / Hunter Arts / Accel Axe bursts without false resets
+            150.0
         } else if self.post_drop_frames > 0.0 || (act_grp == 1 && act_slt == 0) {
             42.0
         } else {
-            85.0
+            90.0
+        };
+        let air_in_place_limit = if self.state == AiState::Combat && self.sdk_ext_controller {
+            180.0
+        } else {
+            135.0 // 4.5s allows full tall cliff drops before settling in place
         };
         let cliff_in_place_limit = if self.post_drop_frames > 0.0 { 42.0 } else { 75.0 };
-        let need_in_place_unstick = !pos_invalid
-            && act_grp != 64
+        let need_air_settle = self.airborne_frames >= air_in_place_limit;
+        let need_in_place_unstick = act_grp != 64
             && self.rescue_cooldown <= 0.0
-            && (self.no_cmd_frames >= 24.0
+            && (need_air_settle
+                || self.no_cmd_frames >= 24.0
                 || self.action_stall_frames >= stall_limit
-                || (self.cliff_action_frames >= cliff_in_place_limit && player_dist <= 320.0));
+                || self.cliff_action_frames >= cliff_in_place_limit);
         if need_in_place_unstick {
-            let f2514 = unsafe { read_u32(actor + PL_ACT_FLAGS_HI) };
-            let env1068 = unsafe { read_u32(actor + PL_ENV_FLAGS) };
-            let drawn_b = unsafe { read_u8(actor + PL_WEAPON_DRAWN) };
-            let lock24e0 = unsafe { read_f32(actor + PL_CMD_LOCK_TIMER) };
-            let rest28a0 = unsafe { read_f32(actor + PL_RESTRICT_CMD_TIMER) };
-            forge::log::prelude::error!(
-                "[legend_rasta] in-place post-cliff/stall reset slot {} '{}' (no_cmd={:.0} stall={:.0} cliff={:.0} drop={:.0} act=({},{}) dist={:.0} cmd={:#x} f2514={:#x} env={:#x} wflags={:#x} l24e0={:.1} r28a0={:.1})",
-                self.slot,
-                self.loadout.name_str(),
-                self.no_cmd_frames,
-                self.action_stall_frames,
-                self.cliff_action_frames,
-                self.post_drop_frames,
-                act_grp,
-                act_slt,
-                player_dist,
-                active_cmd_tbl,
-                f2514,
-                env1068,
-                drawn_b,
-                lock24e0,
-                rest28a0
-            );
-            unsafe { reset_stuck_action_in_place(base, actor) };
+            if need_air_settle {
+                unsafe { settle_airborne_in_place(base, actor) };
+            } else {
+                unsafe { reset_stuck_action_in_place(base, actor) };
+            }
             self.no_cmd_frames = 0.0;
             self.action_stall_frames = 0.0;
             self.cliff_action_frames = 0.0;
@@ -784,94 +899,7 @@ impl RastaSlotBrain {
             self.pending_arts = 0;
             self.art_hold_frames = 0;
             self.commit_pad(0, 0, 0);
-            return 0;
-        }
-
-        // Allow high-mobility SDK aerial attacks (Accel Axe Jet Jump / Tonfa Air Dance) up to 5s
-        // during active Combat, while rescuing cliff-drop air-locks outside Combat in 2.5s.
-        let air_limit = if self.state == AiState::Combat && self.sdk_ext_controller {
-            150.0
-        } else {
-            75.0
-        };
-
-        // Generous vertical separation thresholds (5s @ >450..520 units) prevent false pop-in/out
-        // teleports on hilly terrain like Ancestral Steppe & Volcanic Hollow.
-        let y_limit_dist = if self.state == AiState::Combat { 520.0 } else { 450.0 };
-        let y_limit_frames = 150.0;
-        if y_sep > y_limit_dist {
-            self.vert_sep_frames += dt;
-        } else {
-            self.vert_sep_frames = 0.0;
-        }
-
-        // Universal XZ distance leash (generous 3400-unit radius during active Combat so fighting
-        // mobile monsters across large arenas like Sanctuary/Arena doesn't yank Rastas mid-combo).
-        if (self.state == AiState::Combat && player_dist > 3400.0)
-            || (self.state != AiState::Combat && player_dist > 2400.0)
-        {
-            self.far_leash_timer += dt * 1.5;
-        } else if player_dist > 1700.0 && self.state != AiState::Combat {
-            self.far_leash_timer += dt;
-        } else {
-            self.far_leash_timer = 0.0;
-        }
-
-        // Blocking `sStage::triggerAreaTransition (0x50491c)` even ONCE during a jump-to-zone-exit
-        // freezes MHGU's transition action permanently -> always rescue immediately on `hit_blocked_drop`!
-        let need_immediate_rescue = pos_invalid || hit_blocked_drop;
-        let need_soft_rescue = self.rescue_cooldown <= 0.0
-            && local_grounded
-            && (self.airborne_frames >= air_limit
-                || self.vert_sep_frames >= y_limit_frames
-                || self.far_leash_timer >= 120.0
-                || self.cliff_action_frames >= 90.0
-                || self.stuck_timer >= 105.0);
-        if need_immediate_rescue || need_soft_rescue {
-            let f2514 = unsafe { read_u32(actor + PL_ACT_FLAGS_HI) };
-            let env1068 = unsafe { read_u32(actor + PL_ENV_FLAGS) };
-            forge::log::prelude::error!(
-                "[legend_rasta] rescued slot {} '{}' (nan={} edge={} air={:.0} cliff={:.0} stuck={:.0} dist={:.0} y_sep={:.0} act=({},{}) cmd={:#x} f2514={:#x} env={:#x} sdk_sim={})",
-                self.slot,
-                self.loadout.name_str(),
-                pos_invalid,
-                hit_blocked_drop,
-                self.airborne_frames,
-                self.cliff_action_frames,
-                self.stuck_timer,
-                player_dist,
-                y_sep,
-                act_grp,
-                act_slt,
-                active_cmd_tbl,
-                f2514,
-                env1068,
-                self.sdk_simulated
-            );
-            unsafe {
-                place_near_local(
-                    base,
-                    actor,
-                    local_actor,
-                    self.slot,
-                    true,
-                    self.sdk_ext_controller,
-                )
-            };
-            self.airborne_frames = 0.0;
-            self.vert_sep_frames = 0.0;
-            self.far_leash_timer = 0.0;
-            self.far_idle_timer = 0.0;
-            self.blocked_edge_hits = 0;
-            self.cliff_action_frames = 0.0;
-            self.stuck_timer = 0.0;
-            self.stuck_anchor = [lx, local_y, lz];
-            self.rescue_cooldown = 90.0; // 3s cooldown eliminates flickering / pop-in-out
-            self.following_active = false;
-            self.wander_active = false;
-            self.combo_step = 0;
-            self.combo_timer = 0.0;
-            self.commit_pad(0, 0, 0);
+            let _ = (local_y, player_dist);
             return 0;
         }
 
@@ -992,7 +1020,6 @@ impl RastaSlotBrain {
 
         self.following_active = false;
         self.wander_active = false;
-        self.far_idle_timer = 0.0;
 
         // 6. Combat vs Approach decision (tight melee reach vs gunner critical distance).
         let (engage_dist, leave_combat_dist) = match self.loadout.weapon_type {
@@ -1159,9 +1186,23 @@ impl RastaSlotBrain {
         heal_local
     }
 
+    #[inline]
+    fn apply_obstacle_detour(&self, desired_yaw: u16) -> u16 {
+        if self.detour_frames <= 0.0 {
+            return desired_yaw;
+        }
+        // Attempts 1-2: ~67.5 deg wall-slide; attempts 3-4: ~112.5 deg wide back-out around deep corners.
+        let offset: u16 = if self.detour_attempts >= 3 { 0x5000 } else { 0x3000 };
+        if self.detour_sign >= 0 {
+            desired_yaw.wrapping_add(offset)
+        } else {
+            desired_yaw.wrapping_sub(offset)
+        }
+    }
+
     fn tick_idle_follow(
         &mut self,
-        base: u32,
+        _base: u32,
         local_actor: u32,
         my_pos: [f32; 3],
         cam_yaw: u16,
@@ -1178,59 +1219,37 @@ impl RastaSlotBrain {
         let pdz = lz - my_pos[2];
         let player_dist = sqrtf(pdx * pdx + pdz * pdz);
 
-        // Anti-cliff-stuck catch-up: if separated very far away in the same area (e.g. stuck behind
-        // a Base Camp ledge), warp smoothly back behind the player once they are safely on solid ground.
-        let ly = unsafe { read_f32(local_actor + PL_POS_Y) };
-        let lfloor = unsafe { read_f32(local_actor + PL_FLOOR_Y) };
-        let l_air = (unsafe { read_u8(local_actor + PL_WEAPON_DRAWN) } & PL_AIRBORNE_BIT) != 0;
-        let l_grounded = ly.is_finite() && (!lfloor.is_finite() || (ly - lfloor).abs() <= 85.0) && !l_air;
-        if player_dist > 1500.0 && l_grounded {
-            self.far_idle_timer += dt;
-            if self.far_idle_timer >= 105.0 {
-                unsafe {
-                    place_near_local(
-                        base,
-                        self.actor,
-                        local_actor,
-                        self.slot,
-                        true,
-                        self.sdk_ext_controller,
-                    )
-                };
-                self.far_idle_timer = 0.0;
-                self.following_active = false;
-                self.wander_active = false;
-                self.wander_timer = 45.0;
-                self.commit_pad(0, 0, 0);
-                return;
-            }
-        } else {
-            self.far_idle_timer = 0.0;
-        }
-
-        // Always sheathe weapon out of combat so Rastas can roam & travel freely.
+        // Always sheathe weapon out of combat so Rastas can roam, sprint & auto-climb ledges freely.
         if drawn && (self.tick_counter % 12) < 3 {
             self.commit_pad(BTN_Y, 0, 0);
             return;
         }
 
-        // 1. Loose catch-up leash when the player travels across the zone:
-        //    Only start chasing once > 480 units away, stop once comfortably within 280 units.
+        // If we just brushed a zone boundary, briskly turn inward toward the player (never teleport!).
+        if self.boundary_steer_frames > 0.0 && player_dist > 60.0 {
+            let yaw = self.apply_obstacle_detour(world_dir_to_yaw(pdx, pdz));
+            let (sx, sz) = sin_cos_yaw(yaw);
+            let stick = stick_angle_for_dir(sx, sz, cam_yaw);
+            self.commit_pad(if !drawn { r_btn } else { 0 }, stick, STICK_FULL);
+            return;
+        }
+
+        // 1. Natural on-foot catch-up leash (ZERO same-area teleportation — sprints all the way!):
+        //    Start chasing once > 460 units away, stop once comfortably within 260 units.
         if self.following_active {
-            if player_dist < 280.0 {
+            if player_dist < 260.0 {
                 self.following_active = false;
                 self.wander_active = false;
                 self.wander_timer = 35.0 + (self.next_rand() % 55) as f32;
                 self.commit_pad(0, 0, 0);
                 return;
             }
-        } else if player_dist > 480.0 {
+        } else if player_dist > 460.0 {
             self.following_active = true;
             self.wander_active = false;
         }
 
         if self.following_active {
-            // Aim for a loose offset behind/flanking the player rather than crowding their exact heels.
             let (angle_offset, form_radius): (u16, f32) = match self.slot {
                 1 => (0x4C00, 210.0),
                 2 => (0xB400, 210.0),
@@ -1241,12 +1260,18 @@ impl RastaSlotBrain {
             let goal_z = lz + fc * form_radius;
             let dx = goal_x - my_pos[0];
             let dz = goal_z - my_pos[2];
-            let stick = stick_angle_for_dir(dx, dz, cam_yaw);
-            let held = if !drawn && player_dist > 560.0 {
+            let yaw = self.apply_obstacle_detour(world_dir_to_yaw(dx, dz));
+            let (sx, sz) = sin_cos_yaw(yaw);
+            let stick = stick_angle_for_dir(sx, sz, cam_yaw);
+            // Sprint (`r_btn`) when chasing or detouring (also auto-climbs ledges in MHGU!).
+            let mut held = if !drawn && (player_dist > 420.0 || self.detour_frames > 0.0) {
                 r_btn
             } else {
                 0
             };
+            if self.detour_frames > 16.0 && self.detour_frames < 20.0 && self.detour_attempts >= 2 {
+                held |= BTN_B;
+            }
             self.commit_pad(held, stick, STICK_FULL);
             return;
         }
@@ -1339,16 +1364,19 @@ impl RastaSlotBrain {
         let to_x = target.pos[0] - my_pos[0];
         let to_z = target.pos[2] - my_pos[2];
         let base_yaw = world_dir_to_yaw(to_x, to_z);
-        let flank_yaw: u16 = match self.slot {
+        let raw_yaw: u16 = match self.slot {
             1 => base_yaw.wrapping_add(0x0A00), // slight right flank
             2 => base_yaw.wrapping_sub(0x0A00), // slight left flank
             _ => base_yaw,                      // straight center
         };
+        let flank_yaw = self.apply_obstacle_detour(raw_yaw);
         let (sx, sz) = sin_cos_yaw(flank_yaw);
         let stick = stick_angle_for_dir(sx, sz, cam_yaw);
 
-        // If far away with weapon drawn, sheathe first so we can sprint!
-        let sheathe_dist = if matches!(self.loadout.weapon_type, 4 | 6 | 10) {
+        // If far away or stuck on terrain with weapon drawn, sheathe first so we can sprint & climb ledges!
+        let sheathe_dist = if self.detour_frames > 0.0 {
+            420.0
+        } else if matches!(self.loadout.weapon_type, 4 | 6 | 10) {
             1080.0
         } else {
             720.0
@@ -1359,9 +1387,16 @@ impl RastaSlotBrain {
             return;
         }
 
-        // Sprint when sheathed and chasing.
+        // Sprint when sheathed and chasing (or detouring around rocks/ledges).
         if !drawn {
-            let held = if target.dist > 390.0 { r_btn } else { 0 };
+            let mut held = if target.dist > 390.0 || self.detour_frames > 0.0 || self.boundary_steer_frames > 0.0 {
+                r_btn
+            } else {
+                0
+            };
+            if self.detour_frames > 16.0 && self.detour_frames < 20.0 && self.detour_attempts >= 2 {
+                held |= BTN_B;
+            }
             self.commit_pad(held, stick, STICK_FULL);
             return;
         }

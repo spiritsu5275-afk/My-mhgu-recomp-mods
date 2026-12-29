@@ -1,5 +1,5 @@
 ================================================================================
-   MHGU-Recomp MHF-Z Legend Rasta Mod v2.4 (English) - README
+   MHGU-Recomp MHF-Z Legend Rasta Mod v2.5 (English) - README
    Author: zeph
 ================================================================================
 
@@ -113,8 +113,8 @@ Insect Glaive):
   - Bench All Rastas       : Press [A] to set all 3 slots to Off immediately.
   - Back to Box            : Press [A] or [B] to return to the Item Box menu.
 
-[Forge ImGui Visual Studio (Updated in v2.4)]
-  - Open the MHGU-Recomp / Forge plugin menu and expand "Legend Rasta v2.4" for
+[Forge ImGui Visual Studio (Updated in v2.5)]
+  - Open the MHGU-Recomp / Forge plugin menu and expand "Legend Rasta v2.5" for
     full visual editing anywhere (Village, House, Hub, Prep Area, or Quest):
     1) Power Tier, Squad, Styles & Hunter Arts: Pick a balance tier (Follower /
        Standard / Classic), choose companions, switch styles (Native 6 +
@@ -184,12 +184,17 @@ Insect Glaive):
    - Engagement automatically resets when the monster changes zones (e.g.
      limping back to sleep), keeping sleep-bombing completely safe.
 
-2) Loose Follow & Natural Roaming:
-   - Outside combat, Rastas roam independently around you with natural
-     strolling and pauses rather than hugging your heels, and bias away from
-     unengaged large monsters.
-   - They sprint to catch up if you run far ahead and follow you across area
-     transitions after a ~2.5s delay.
+2) Loose Follow, Zero Same-Area Teleport & Natural Zone-Doorway Arrival (NEW in v2.5):
+   - Outside combat, Rastas roam independently around you with natural strolling
+     and pauses rather than hugging your heels, and bias away from unengaged
+     large monsters.
+   - ZERO same-area teleportation: while in the same area, Rastas NEVER warp
+     for distance, elevation, zone-edge touches, or terrain snags — they sprint
+     on foot with automatic wall-slide obstacle detouring, ledge auto-climbing,
+     and inward zone-edge recovery.
+   - Natural doorway arrival on area change: when you enter a new zone, your
+     Rastas arrive staggered (~1.8s / ~2.5s / ~3.2s) right at the zone entrance
+     where you entered and sprint in to join you like real multiplayer teammates.
 
 3) Power Tiers, Universal AI Damage Scaling & Zero-Cart Recovery (NEW in v2.1):
    - Weapon raw scales across 12 progression tiers, AND in the default
