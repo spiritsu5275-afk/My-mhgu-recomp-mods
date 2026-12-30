@@ -301,10 +301,16 @@ pub const EM_ST_ALIVE: u32 = 416; // u8 (!= 0)
 pub const EM_ST_HP: u32 = 880; // i32 (> 0)
 pub const EM_ST_MAX_HP: u32 = 884; // i32 (> 0)
 
-// sQuest objective table (`[base + 0x188ad90] + 0xec`, 3 slots x 12 bytes, verified at 0x3a871c & 0x3a8b28)
+// sQuest objective table (`[base + 0x188ad90] + 0xec`, 3 slots x 12 bytes, verified at 0x3a7948..0x3a79bc):
+//   bit 0 (0x01) = Monster Hunt objective
+//   bit 3 (0x08) = Active objective
+//   bit 5 (0x20) = Cleared
+//   bit 6 (0x40) = Failed
+//   bit 7 (0x80) = Capture-Only (slaying sets 0x40 and fails quest at 0x3a7980..0x3a7994!)
 pub const SQUEST_OBJ_BASE: u32 = 0xec;
 pub const SQUEST_OBJ_STRIDE: u32 = 12;
-pub const SQUEST_OBJ_CAPTURE_BIT: u32 = 0x40000;
+pub const SQUEST_OBJ_CAPTURE_BIT: u32 = 0x0080;
+pub const SQUEST_OBJ_CAPTURE_MASK: u32 = 0x0089; // 0x01 Monster | 0x08 Active | 0x80 Capture-Only
 pub const SQUEST_OBJ_DONE_MASK: u32 = 0x60; // 0x20 cleared | 0x40 failed
 
 // Control settings (`[base + 0x1897f78]`, verified at 0x27cf84)
@@ -507,7 +513,8 @@ pub unsafe fn get_bow_control_type(base: u32) -> u8 {
 }
 
 /// Returns true if `em_ptr` matches an active (uncompleted, unfailed) Capture Quest objective
-/// in `sQuest` (`base + 0x188ad90`, verified at `0x3a871c` and `0x3a8b28`).
+/// in `sQuest` (`base + 0x188ad90`, verified directly against `sQuest::onMonsterRemoved` at
+/// `0x3a7948..0x3a7998`: `(flags & 0x0089) == 0x0089 && (flags & 0x60) == 0`).
 #[inline]
 pub unsafe fn is_monster_capture_target(base: u32, em_ptr: u32) -> bool {
     let squest = unsafe { read_u32(base + OFF_QUEST_MGR_PTR) };
@@ -518,15 +525,53 @@ pub unsafe fn is_monster_capture_target(base: u32, em_ptr: u32) -> bool {
     for k in 0..3u32 {
         let obj = squest + SQUEST_OBJ_BASE + k * SQUEST_OBJ_STRIDE;
         let flags = unsafe { read_u32(obj) };
-        if (flags & SQUEST_OBJ_CAPTURE_BIT) != 0 && (flags & SQUEST_OBJ_DONE_MASK) == 0 {
+        if (flags & SQUEST_OBJ_CAPTURE_MASK) == SQUEST_OBJ_CAPTURE_MASK
+            && (flags & SQUEST_OBJ_DONE_MASK) == 0
+        {
             let target_id = unsafe { read_u16(obj + 4) };
-            let remaining = unsafe { read_u16(obj + 6) };
-            if remaining > 0 && (target_id == 0 || target_id == em_species) {
+            if target_id == 0 || target_id == em_species {
                 return true;
             }
         }
     }
     false
+}
+
+/// Returns true if `actor` is currently in Valor (Brave) State (`vtable[0x54c](actor, 4) != 0`,
+/// verified at `0x29e924` and `0x2a2e5c`).
+#[inline]
+pub unsafe fn is_valor_state_active(actor: u32) -> bool {
+    if actor == 0 {
+        return false;
+    }
+    let vtbl = unsafe { read_u32(actor) };
+    if vtbl == 0 {
+        return false;
+    }
+    let fn_addr = unsafe { read_u32(vtbl + 0x54c) };
+    if fn_addr == 0 {
+        return false;
+    }
+    let f: unsafe extern "C" fn(u32, u32) -> u32 = unsafe { core::mem::transmute(fn_addr as usize) };
+    unsafe { f(actor, 4) != 0 }
+}
+
+/// Reads the actor's live hunting style via `vtable[0x168](actor)` (`0x268818`).
+#[inline]
+pub unsafe fn get_actor_hunting_style(actor: u32) -> u32 {
+    if actor == 0 {
+        return 0;
+    }
+    let vtbl = unsafe { read_u32(actor) };
+    if vtbl == 0 {
+        return 0;
+    }
+    let fn_addr = unsafe { read_u32(vtbl + 0x168) };
+    if fn_addr == 0 {
+        return 0;
+    }
+    let f: unsafe extern "C" fn(u32) -> u32 = unsafe { core::mem::transmute(fn_addr as usize) };
+    unsafe { f(actor) }
 }
 
 #[inline(always)]

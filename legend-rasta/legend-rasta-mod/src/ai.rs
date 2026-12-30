@@ -21,6 +21,22 @@ use crate::styles::StyleChoice;
 /// which `Idle -> Run (0x2b95d8)` requires (`cmp r0, #1; bgt`).
 const STICK_FULL: u32 = 127;
 
+/// Returns true when `(act_grp, act_slt)` is an MHGU Group 64 status-lock action that supports
+/// native button/stick mashing (`0x27f590`):
+/// - `26`: Stun / Dizzy (`0x2bcfd0`, 4 stages x 750f = 100s without mashing!)
+/// - `29`: Sleep (`0x2bd6c8`)
+/// - `30..=32 | 113 | 114`: Snowman / Mud / Web / Bones (`0x2bd938`)
+/// - `66 | 68 | 73`: Bind / Bubble / Trapped (`0x2bb990`)
+/// - `42 | 56 | 105 | 124`: Monster Pin (`0x2bf6dc` / `0x2c0420`)
+#[inline]
+pub const fn is_mash_status_action(act_grp: u16, act_slt: u16) -> bool {
+    act_grp == 64
+        && matches!(
+            act_slt,
+            26 | 29 | 30 | 31 | 32 | 42 | 56 | 66 | 68 | 73 | 105 | 113 | 114 | 124
+        )
+}
+
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub enum AiState {
     IdleFollow,
@@ -368,6 +384,8 @@ pub struct RastaSlotBrain {
     pub last_act_key: u32,
     pub last_y: f32,
     pub post_drop_frames: f32,
+    pub draw_grace_frames: f32,
+    pub was_drawn: bool,
     pub tick_counter: u32,
 
     // Natural out-of-combat random roaming state
@@ -428,6 +446,8 @@ impl RastaSlotBrain {
             last_act_key: 0,
             last_y: 0.0,
             post_drop_frames: 0.0,
+            draw_grace_frames: 0.0,
+            was_drawn: false,
             tick_counter: 0,
             rng_state: 0x1357_9BDFu32.wrapping_add(slot.wrapping_mul(0x9E37_79B9)),
             wander_anchor: [0.0, 0.0],
@@ -490,6 +510,8 @@ impl RastaSlotBrain {
         self.last_act_key = 0;
         self.last_y = 0.0;
         self.post_drop_frames = 0.0;
+        self.draw_grace_frames = 0.0;
+        self.was_drawn = false;
         self.tick_counter = 0;
         self.rng_state = (0x9E37_79B9u32.wrapping_mul(self.slot + 1) ^ actor) | 1;
         self.wander_anchor = [0.0, 0.0];
@@ -537,6 +559,8 @@ impl RastaSlotBrain {
         self.last_act_key = 0;
         self.last_y = 0.0;
         self.post_drop_frames = 0.0;
+        self.draw_grace_frames = 0.0;
+        self.was_drawn = false;
         self.support_item_id = 0;
         self.support_anim_started = false;
         self.support_anim_timer = 0.0;
@@ -595,6 +619,9 @@ impl RastaSlotBrain {
         }
         if self.boundary_steer_frames > 0.0 {
             self.boundary_steer_frames = (self.boundary_steer_frames - dt).max(0.0);
+        }
+        if self.draw_grace_frames > 0.0 {
+            self.draw_grace_frames = (self.draw_grace_frames - dt).max(0.0);
         }
         if self.art_cooldown > 0.0 {
             self.art_cooldown = (self.art_cooldown - dt).max(0.0);
@@ -903,6 +930,23 @@ impl RastaSlotBrain {
             return 0;
         }
 
+        // 2c. Active Stun / Sleep / Snowman / Mud / Web / Pin mash-out (`0x27f590`):
+        //     MHGU Stun (`act_grp=64, act_slt=26`, `0x2bcfd0`) defaults to 4 stages x 750f = 100s
+        //     if no button/stick mash occurs! Alternate face buttons every other frame and rotate
+        //     the stick rapidly so `0x27f590` triggers naturally and breaks stun in ~3.5-4.5s.
+        if is_mash_status_action(act_grp, act_slt) {
+            let mash_held = if (self.tick_counter & 1) == 0 {
+                BTN_B | BTN_A | BTN_X
+            } else {
+                0
+            };
+            let wiggle_angle = (self.tick_counter.wrapping_mul(0x4000) & 0xffff) as u16;
+            self.pending_arts = 0;
+            self.art_hold_frames = 0;
+            self.commit_pad(mash_held, wiggle_angle, STICK_FULL);
+            return 0;
+        }
+
         // 3. Self-heal (MHF-Z Rasta potion) when own HP drops below 40%.
         let my_hp = unsafe { read_i16(actor + PL_HEALTH) } as i32;
         let my_max = core::cmp::max(unsafe { read_i16(actor + PL_MAX_HEALTH) } as i32, 100);
@@ -978,11 +1022,12 @@ impl RastaSlotBrain {
             return 0;
         };
 
-        // Capture Quest protection: when this monster is an active Capture objective (`sQuest`
-        // bit `0x40000`) and its HP drops to <= 26% (capturable threshold), immediately hold fire,
-        // sheathe weapons, and back off so Legend Rastas NEVER accidentally slay a capture target!
+        // Capture Quest protection: when this monster is an active Capture-Only objective
+        // (`sQuest` flag `0x0089` verified at `0x3a7948..0x3a7994`) and its HP drops to <= 34%
+        // (covers all MHGU monster limp/nest-sleep thresholds of 20%-33%), immediately hold fire,
+        // sheathe weapons, and stand down so AI teammates NEVER attack or wake a capture target!
         let hold_for_capture =
-            target.capture_target && target.max_hp > 0 && target.hp * 100 <= target.max_hp * 26;
+            target.capture_target && target.max_hp > 0 && target.hp * 100 <= target.max_hp * 34;
         if hold_for_capture {
             self.has_target_aim = false;
             self.state = AiState::IdleFollow;
@@ -1023,7 +1068,7 @@ impl RastaSlotBrain {
 
         // 6. Combat vs Approach decision (tight melee reach vs gunner critical distance).
         let (engage_dist, leave_combat_dist) = match self.loadout.weapon_type {
-            4 | 6 => (650.0, 960.0),           // HBG / LBG critical distance
+            4 | 6 => (680.0, 1040.0),          // HBG / LBG critical distance (wide hysteresis prevents draw/sheathe ping-pong)
             10 => (560.0, 860.0),              // Bow critical distance
             0 | 3 | 7 | 8 | 9 | 12 | 13 => (290.0, 420.0), // GS, Lance, LS, SA, GL, HH, IG reach
             _ => (230.0, 360.0),               // SnS, DB, Hammer, Aerial Tonfa, Magnet Spike
@@ -1375,8 +1420,10 @@ impl RastaSlotBrain {
 
         // If far away or stuck on terrain with weapon drawn, sheathe first so we can sprint & climb ledges!
         let sheathe_dist = if self.detour_frames > 0.0 {
-            420.0
-        } else if matches!(self.loadout.weapon_type, 4 | 6 | 10) {
+            480.0
+        } else if matches!(self.loadout.weapon_type, 4 | 6) {
+            1320.0
+        } else if self.loadout.weapon_type == 10 {
             1080.0
         } else {
             720.0
@@ -1421,16 +1468,32 @@ impl RastaSlotBrain {
         target: TargetInfo,
     ) {
         let drawn = unsafe { (read_u8(actor + PL_WEAPON_DRAWN) & 1) != 0 };
+        let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
+        let act_slt = unsafe { read_u16(actor + PL_ACTION_SLOT) };
         let dx = target.pos[0] - my_pos[0];
         let dz = target.pos[2] - my_pos[2];
         let stick_to_monster = stick_angle_for_dir(dx, dz, cam_yaw);
+        let is_bowgun = matches!(self.loadout.weapon_type, 4 | 6);
 
-        // If weapon is sheathed, perform a draw attack straight toward the monster.
+        // If weapon is sheathed, perform a clean draw attack toward the monster.
+        // CRITICAL for HBG/LBG: never spam `BTN_X` mid-draw animation (HBG draw takes ~36f!)
+        // and draw from a clean stop (`strength = 0`) with a cooldown so HBG never loops drawing.
         if !drawn {
+            self.was_drawn = false;
             self.demon_toggled = false;
             self.charge_hold_frames = 0.0;
             self.pending_arts = 0;
             self.art_hold_frames = 0;
+            if is_bowgun {
+                let in_neutral_loco = (act_grp == 1 && act_slt == 0) || act_grp == 2;
+                if in_neutral_loco && self.draw_grace_frames <= 0.0 {
+                    self.draw_grace_frames = if self.loadout.weapon_type == 4 { 34.0 } else { 20.0 };
+                    self.commit_pad(BTN_X, stick_to_monster, 0);
+                } else {
+                    self.commit_pad(0, stick_to_monster, 0);
+                }
+                return;
+            }
             let press = if (self.tick_counter % 10) < 3 {
                 if self.sdk_ext_controller
                     && self.loadout.role == RastaRole::AccelAxe
@@ -1444,6 +1507,22 @@ impl RastaSlotBrain {
                 0
             };
             self.commit_pad(press, stick_to_monster, STICK_FULL);
+            return;
+        }
+
+        // Freshly finished drawing weapon: reset combo phase and give HBG/LBG a brief settle
+        // grace so style scripts (especially Valor Sheathe `BTN_Y`) never interrupt the end of
+        // the draw animation and cause an infinite Draw -> Sheathe -> Draw loop!
+        if !self.was_drawn {
+            self.was_drawn = true;
+            self.combo_timer = 0.0;
+            self.combo_step = 0;
+            if is_bowgun {
+                self.draw_grace_frames = if self.loadout.weapon_type == 4 { 18.0 } else { 10.0 };
+            }
+        }
+        if is_bowgun && self.draw_grace_frames > 0.0 {
+            self.commit_pad(0, stick_to_monster, 0);
             return;
         }
 
@@ -2388,10 +2467,9 @@ impl RastaSlotBrain {
         self.commit_pad(held, stick, STICK_FULL);
     }
 
-    /// Valor (Brave) Style AI: weaves authentic Valor Sheathe (`Y` hold -> `X`/`A`/`R` Valor
-    /// Sheathe Cancel) to charge Valor State rapidly, then unleashes fast Valor bursts (Valor LS
-    /// R Guard-Point Counter, Valor GS strong charge, Valor DB guard-dash, Valor Bowgun Siege,
-    /// Valor Bow double Power Shot, Valor CB ED chains).
+    /// Valor (Brave) Style AI: weaves authentic Valor Sheathe (`Y` hold >= 11f -> `Y+X`/`Y+A`
+    /// Valor Sheathe Cancel — NEVER releasing `Y` prematurely to avoid accidental sheathing!) to
+    /// charge Valor State rapidly, then switches into relentless Valor State offense once active.
     fn combat_valor_style(
         &mut self,
         actor: u32,
@@ -2404,48 +2482,116 @@ impl RastaSlotBrain {
     ) {
         let stick = stick_angle_for_dir(dx, dz, cam_yaw);
         let wt = self.loadout.weapon_type;
+        let in_valor = unsafe { is_valor_state_active(actor) };
 
-        // Valor Bowgun: Valor Sheathe Reload (Y -> X) + rapid crouch/siege fire bursts (A)!
+        // Valor Bowgun (HBG w04 / LBG w06):
+        // - NEVER press `BTN_Y` right after drawing or with a short 4-frame pulse (releasing `Y`
+        //   before HBG Valor Sheathe cancel opens triggers `0x2e2808` -> sheaths HBG in a loop!).
+        // - Hold `BTN_Y` cleanly for 12-13f before tapping `Y+X` (Valor Reload) / `Y+A` (Valor Shot)
+        //   while building Valor Gauge; once in Valor State, focus on Siege (`X+A` -> `A` bursts)
+        //   and Valor Sprint/Slide (`B`) without ever sheathing!
         if matches!(wt, 4 | 6) {
-            let loaded = unsafe { read_u8(actor + PL_BOWGUN_LOADED) };
-            if loaded == 0 {
-                // Valor Reload: hold Y briefly + press X!
-                let beat = (self.combo_timer as u32) % 16;
-                let held = if beat < 4 {
-                    BTN_Y
-                } else if beat < 8 {
-                    BTN_Y | BTN_X
+            if dist < 210.0 && self.evade_cooldown <= 0.0 {
+                let away_yaw = world_dir_to_yaw(-dx, -dz).wrapping_add(if (self.slot & 1) == 0 {
+                    0x1800
                 } else {
-                    0
-                };
-                self.commit_pad(held, stick, 0);
+                    0xE800
+                });
+                let (ax, az) = sin_cos_yaw(away_yaw);
+                let away_stick = stick_angle_for_dir(ax, az, cam_yaw);
+                self.evade_cooldown = 44.0;
+                self.combo_timer = 0.0;
+                self.commit_pad(BTN_B, away_stick, STICK_FULL);
                 return;
             }
-            let beat = (self.combo_timer as u32) % 12;
-            if beat == 0 {
-                self.combo_step = self.combo_step.wrapping_add(1);
+            let loaded = unsafe { read_u8(actor + PL_BOWGUN_LOADED) };
+            if loaded == 0 {
+                if !in_valor {
+                    // Authentic Valor Reload: hold Y cleanly (12f) into Valor Sheathe, then Y+X!
+                    let beat = (self.combo_timer as u32) % 28;
+                    let held = if beat < 12 {
+                        BTN_Y
+                    } else if beat < 20 {
+                        BTN_Y | BTN_X
+                    } else {
+                        0
+                    };
+                    self.commit_pad(held, stick, 0);
+                } else {
+                    // Already in Valor State: fast standard reload (`BTN_X`) with zero sheathe risk!
+                    let beat = (self.combo_timer as u32) % 18;
+                    let held = if beat < 4 { BTN_X } else { 0 };
+                    self.commit_pad(held, stick, 0);
+                }
+                return;
             }
-            let held = match self.combo_step % 8 {
-                0 => if beat < 4 { BTN_Y } else if beat < 7 { BTN_Y | BTN_A } else { 0 }, // Valor Sheathe Shot!
-                1 => if wt == 4 && beat < 4 { BTN_X | BTN_A } else if beat < 4 { BTN_A } else { 0 }, // Siege / Rapid!
-                2 | 3 | 4 | 5 => if beat < 4 { BTN_A } else { 0 },
-                6 => if beat < 4 { BTN_B } else { 0 }, // Valor Run/Slide reposition!
-                _ => 0,
-            };
-            self.commit_pad(held, stick, if (self.combo_step % 8) == 6 { STICK_FULL } else { 0 });
+            if in_valor {
+                // Valor State Active: HBG Valor Siege (`X+A` -> rapid `A` stream) / LBG Valor Step-Shot!
+                let beat = (self.combo_timer as u32) % 12;
+                if beat == 0 {
+                    self.combo_step = self.combo_step.wrapping_add(1);
+                }
+                let step = self.combo_step % 8;
+                let (held, strength) = match step {
+                    0 if wt == 4 => if beat < 4 { (BTN_X | BTN_A, 0) } else { (0, 0) }, // Enter Valor Siege!
+                    0..=5 => if beat < 4 { (BTN_A, 0) } else { (0, 0) },                // Rapid Valor Fire!
+                    6 => if beat < 4 { (BTN_B, STICK_FULL) } else { (0, STICK_FULL) },  // Valor Slide/Step!
+                    _ => (0, STICK_FULL),                                               // Re-aim toward monster
+                };
+                self.commit_pad(held, stick, strength);
+            } else {
+                // Building Valor Gauge: fire 4 normal shots first, then one clean Valor Sheathe Shot!
+                let beat = (self.combo_timer as u32) % 26;
+                if beat == 0 {
+                    self.combo_step = self.combo_step.wrapping_add(1);
+                }
+                let step = self.combo_step % 6;
+                let (held, strength) = match step {
+                    0..=3 => {
+                        if beat < 5 {
+                            (0, STICK_FULL) // Lock aim toward monster
+                        } else if beat < 9 || (beat >= 15 && beat < 19) {
+                            (BTN_A, 0) // Fire two shots per beat
+                        } else {
+                            (0, 0)
+                        }
+                    }
+                    4 => {
+                        // Clean Valor Sheathe Shot: hold Y 13f -> Y+A 8f (never early-release sheathe!)
+                        if beat < 13 {
+                            (BTN_Y, 0)
+                        } else if beat < 21 {
+                            (BTN_Y | BTN_A, 0)
+                        } else {
+                            (0, 0)
+                        }
+                    }
+                    _ => if beat < 4 { (BTN_B, STICK_FULL) } else { (0, STICK_FULL) },
+                };
+                self.commit_pad(held, stick, strength);
+            }
             return;
         }
 
         // Valor Bow: fast charge + double Power Shot (never neutral A melee!).
         if wt == 10 {
             let charge_btn = if bow_ctrl == 1 { r_btn } else { BTN_X };
-            let phase = (self.combo_timer as u32) % 44;
+            let phase = (self.combo_timer as u32) % 46;
             if phase == 0 {
                 self.combo_step = self.combo_step.wrapping_add(1);
             }
             let act_grp = unsafe { read_u16(actor + PL_ACTION_GROUP) };
-            let held = if phase < 4 {
-                BTN_Y // Valor Sheathe charge stance!
+            let held = if !in_valor && (self.combo_step % 3) == 2 {
+                // Every 3rd cycle while charging Valor Gauge: hold Y into Valor Sheathe -> Y+Charge!
+                if phase < 12 {
+                    BTN_Y
+                } else if phase < 26 {
+                    BTN_Y | charge_btn
+                } else {
+                    0
+                }
+            } else if phase < 4 {
+                0
             } else if phase < 22 {
                 charge_btn // Fast Valor Charge!
             } else if phase < 26 {
@@ -2461,33 +2607,54 @@ impl RastaSlotBrain {
             return;
         }
 
-        // Valor Melee: Valor Sheathe Cancel (`Y` -> `X`/`A`/`R`) every cycle + Valor State combos!
-        let beat = (self.combo_timer as u32) % 14;
+        // Valor Melee:
+        // - While building Valor Gauge (`!in_valor`): weave proper 11f `Y` -> `Y+X`/`Y+A` Valor
+        //   Sheathe Cancels (period 22f) to fill Valor Gauge cleanly without accidental sheathing!
+        // - Once Valor State is active (`in_valor`): unleash nonstop Valor State aggression!
+        if !in_valor {
+            let beat = (self.combo_timer as u32) % 22;
+            if beat == 0 {
+                self.combo_step = self.combo_step.wrapping_add(1);
+            }
+            let held = match self.combo_step % 6 {
+                0 => if beat < 11 { BTN_Y } else if beat < 18 { BTN_Y | BTN_X } else { 0 }, // Valor Sheathe Cancel X!
+                1 => if beat < 4 { BTN_X } else if beat >= 11 && beat < 15 { BTN_A } else { 0 },
+                2 => if beat < 11 { BTN_Y } else if beat < 18 { BTN_Y | BTN_A } else { 0 }, // Valor Sheathe Cancel A!
+                3 => match wt {
+                    7 => if beat < 4 || (beat >= 11 && beat < 15) { r_btn } else { 0 },
+                    0 => if beat < 14 { BTN_X } else { 0 },
+                    2 => if beat < 14 { r_btn } else { 0 },
+                    _ => if beat < 4 || (beat >= 11 && beat < 15) { BTN_X } else { 0 },
+                },
+                4 => if beat < 11 { BTN_Y } else if beat < 18 { BTN_Y | r_btn } else { 0 }, // Valor Sheathe Cancel R!
+                _ => if beat < 4 { BTN_B } else { 0 },
+            };
+            self.commit_pad(held, stick, STICK_FULL);
+            return;
+        }
+
+        let beat = (self.combo_timer as u32) % 13;
         if beat == 0 {
             self.combo_step = self.combo_step.wrapping_add(1);
         }
-        let held = match self.combo_step % 9 {
-            // Valor Sheathe Cancel startup: hold Y briefly, then tap X/R to build huge Valor gauge!
-            0 => if beat < 5 { BTN_Y } else if beat < 9 { BTN_Y | BTN_X } else { 0 },
-            1 => if beat < 4 { BTN_X } else { 0 },
-            2 => match wt {
-                7 => if beat < 4 { r_btn } else { 0 },         // Valor LS Guard-Point Spirit Counter!
-                11 => if beat < 5 { r_btn } else { 0 },        // Valor DB Guard-Point Dash!
-                0 => if beat < 12 { BTN_X } else { 0 },        // Valor GS Fast Strong Charge!
-                2 => if beat < 10 { r_btn } else { 0 },        // Valor Hammer Charge Chain!
-                8 => if beat < 4 { r_btn } else { 0 },         // Valor SA Double Morph!
-                14 => if beat < 4 { r_btn | BTN_A } else { 0 }, // Valor CB Phial Load!
-                _ => if beat < 4 { BTN_A } else { 0 },
-            },
-            3 | 4 => match wt {
-                7 => if beat < 3 { r_btn } else { 0 }, // Valor Spirit Combo II/III!
-                14 => if beat < 3 { BTN_A } else { 0 }, // Valor CB ED II/III loop!
+        let held = match self.combo_step % 8 {
+            0 | 1 => match wt {
+                0 => if beat < 11 { BTN_X } else { 0 },          // Valor GS Fast Strong Charge!
+                2 => if beat < 10 { r_btn } else { 0 },          // Valor Hammer Charge Chain!
+                7 => if beat < 4 { r_btn } else { 0 },           // Valor LS Guard-Point Counter / Spirit I!
+                11 => if beat < 5 { r_btn } else { 0 },          // Valor DB Guard-Point Dash!
+                8 => if beat < 4 { r_btn } else { 0 },           // Valor SA Double Morph!
+                14 => if beat < 4 { r_btn | BTN_A } else { 0 },  // Valor CB Phial Load!
                 _ => if beat < 3 { BTN_X } else { 0 },
             },
-            5 => if beat < 4 { BTN_A } else { 0 },
-            6 => if beat < 5 { BTN_Y } else if beat < 9 { BTN_Y | BTN_A } else { 0 }, // Second Valor Sheathe Cancel!
-            7 => if dist < 210.0 && beat < 4 { BTN_X | BTN_A } else if beat < 3 { BTN_X } else { 0 },
-            _ => if beat < 3 { BTN_B } else { 0 }, // Valor Step!
+            2 | 3 => match wt {
+                7 => if beat < 3 { r_btn } else { 0 },           // Valor LS Spirit II/III!
+                14 => if beat < 3 { BTN_A } else { 0 },          // Valor CB ED II/III loop!
+                _ => if beat < 3 { BTN_X } else { 0 },
+            },
+            4 | 5 => if beat < 4 { BTN_A } else { 0 },
+            6 => if dist < 210.0 && beat < 4 { BTN_X | BTN_A } else if beat < 3 { BTN_X } else { 0 },
+            _ => if beat < 3 { BTN_B } else { 0 },               // Valor Step!
         };
         self.commit_pad(held, stick, STICK_FULL);
     }

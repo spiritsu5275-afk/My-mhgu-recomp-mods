@@ -658,12 +658,15 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
     }
 
     // Check if `actor` is one of our active Legend Rastas and run its AI brain.
-    // IMPORTANT: Keep `isLocal = 0` ONLY while `PL_INIT_STATE == 0` so `0x29b7d4` does NOT
-    // call `0x2ae510(actor, 1)` (quest intro fade-in lock). Once `PL_INIT_STATE >= 1`:
-    //   - During `PL_LOAD_STATE < 3`, run with Scoped `isLocal = 1` so `0x27bb44` natively calls
-    //     `loadQuestResources (0x29a498)` and `loadCommandTables (0x29b514)` with `isLocal == 1`,
-    //     loading all weapon hitbox tables (`+0x26f4/+0x2708/+0x2710`) and command tables!
-    //   - Once `PL_LOAD_STATE == 3`, run the AI brain + Scoped `isLocal = 1` + VirtualPad.
+    // Verified from `uPlayerQuest::move` (`0x29b65c..0x29b6b4`):
+    //   1. `uPlayerBase::move (0x27b9c8)` advances `PL_LOAD_STATE` (`0 -> 1 -> 3`) FIRST!
+    //      - State 0 calls `loadQuestResources (0x29a330)`, which checks `isLocal == 1` at `0x29a394`
+    //        before mounting `com_m`, `wXX_m`, `com_m{style}` (slot 5), and `wXX_m{style}` (slot 6)!
+    //      - State 1->3 calls `loadQuestResourcesFinish (0x29a498)`, which checks `isLocal == 1` at
+    //        `0x29a61c`/`0x29a6d8` (hitboxes) and `0x29a7bc -> 0x2878a0` (Hunter Arts gauges & cmds)!
+    //   2. ONLY AFTER `PL_LOAD_STATE == 3` does `0x29b6a8` call `0x29b7d4` and set `PL_INIT_STATE = 1`!
+    // Therefore `LoadingWithLocal` MUST run while `PL_LOAD_STATE < 3` (BEFORE `PL_INIT_STATE` flips to 1!),
+    // and immediately clear the harmless `PL_ACTION_LOCK` set by `0x29b7d4 -> 0x2ae510(actor, 1)`.
     #[derive(Copy, Clone, Eq, PartialEq)]
     enum RastaTickMode {
         NotRasta,
@@ -680,18 +683,18 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
             let init_done = unsafe { read_u8(actor + PL_INIT_STATE) } >= 1;
             let load_done = unsafe { read_u32(actor + PL_LOAD_STATE) } == 3;
             let is_sdk_ext = mgr.brains[idx].sdk_ext_controller;
-            if splayer == 0 || local_actor == 0 || local_actor != mgr.quest_local_actor || !init_done
-            {
+            if splayer == 0 || local_actor == 0 || local_actor != mgr.quest_local_actor {
                 (RastaTickMode::NotRasta, 0, 0)
             } else if !load_done {
-                if is_sdk_ext {
-                    // SDK extended weapon controllers stay on SDK's own loading path without acquiring `isLocal`.
-                    (RastaTickMode::NotRasta, 0, 0)
-                } else {
-                    (RastaTickMode::LoadingWithLocal, 0, 0)
-                }
+                // Run the entire `PL_LOAD_STATE: 0 -> 1 -> 3` loading phase with Scoped `isLocal = 1`
+                // so ALL Rastas (native & SDK extended) load `com_m{style}`, `wXX_m{style}`, hitboxes,
+                // and Hunter Arts (`0x2878a0`) cleanly!
+                (RastaTickMode::LoadingWithLocal, 0, 0)
+            } else if !init_done {
+                (RastaTickMode::NotRasta, 0, 0)
             } else {
-                // Re-place near local player once right after `0x29b7d4` finishes initializing.
+                // Re-place near local player & refresh style command tables once right after
+                // `0x29a330`/`0x29a498`/`0x29b7d4` finish initializing.
                 if !mgr.brains[idx].placed_after_init {
                     mgr.brains[idx].placed_after_init = true;
                     unsafe {
@@ -705,6 +708,33 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                         );
                         write_u32(actor + PL_ACTION_LOCK, 0);
                         write_f32(actor + PL_INPUT_LOCK_TIMER, 0.0);
+                        if !is_sdk_ext {
+                            let prev = read_u32(actor + PL_FLAGS);
+                            write_u32(actor + PL_FLAGS, prev | 1);
+                            let load_cmds: unsafe extern "C" fn(u32) =
+                                core::mem::transmute((base + OFF_LOAD_CMD_TABLES) as usize);
+                            load_cmds(actor);
+                            let now = read_u32(actor + PL_FLAGS);
+                            write_u32(actor + PL_FLAGS, now & !1);
+                        }
+                        let live_style = get_actor_hunting_style(actor);
+                        let com_cmd = read_u32(actor + PL_COMMON_CMD_TBL);
+                        let wpn_cmd = read_u32(actor + PL_WEAPON_CMD_TBL);
+                        let a0 = read_i16(actor + PL_ART_GAUGE_MAX);
+                        let a1 = read_i16(actor + PL_ART_GAUGE_MAX + 2);
+                        let a2 = read_i16(actor + PL_ART_GAUGE_MAX + 4);
+                        forge::log::prelude::error!(
+                            "[legend_rasta] slot {} '{}' ready: style={} (cfg={}) com_cmd={:#x} wpn_cmd={:#x} art_max=[{},{},{}]",
+                            mgr.brains[idx].slot,
+                            mgr.brains[idx].loadout.name_str(),
+                            live_style,
+                            mgr.brains[idx].loadout.style,
+                            com_cmd,
+                            wpn_cmd,
+                            a0,
+                            a1,
+                            a2
+                        );
                     }
                 }
                 let cfg_copy = mgr.cfg;
@@ -761,7 +791,15 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
         unsafe { write_u32(actor + PL_FLAGS, orig_flags | 1) };
         let ret = original!(actor);
         let cur_flags = unsafe { read_u32(actor + PL_FLAGS) };
-        unsafe { write_u32(actor + PL_FLAGS, cur_flags & !1) };
+        unsafe {
+            write_u32(actor + PL_FLAGS, cur_flags & !1);
+            // If `0x29a498 -> 0x29b7d4 -> 0x2ae510(actor, 1)` completed on this frame, clear
+            // the intro action lock immediately so the Rasta can move on the very next frame.
+            if read_u32(actor + PL_LOAD_STATE) == 3 {
+                write_u32(actor + PL_ACTION_LOCK, 0);
+                write_f32(actor + PL_INPUT_LOCK_TIMER, 0.0);
+            }
+        }
         return ret;
     }
 
@@ -779,7 +817,7 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
         // Keep simulated Rastas free of intro/action/area-exit/command-ban locks and ensure Standing
         // Idle command table (#1000) is bound if still null (`mhgu-sdk`'s `0x27bcd0` hook grants
         // command loading/dispatch to `Role::Simulated` without ever setting `PL_FLAGS |= 1`).
-        unsafe {
+        let mash_status_local = unsafe {
             write_u32(actor + PL_ACTION_LOCK, 0);
             write_f32(actor + PL_INPUT_LOCK_TIMER, 0.0);
             let env = read_u32(actor + PL_ENV_FLAGS);
@@ -802,22 +840,33 @@ unsafe fn u_player_quest_move(actor: u32) -> u32 {
                     core::mem::transmute((base + OFF_LOAD_CMD_TABLES) as usize);
                 load_cmds(actor);
             }
-            if read_u32(actor + PL_ACTIVE_CMD_TBL) == 0
-                && read_u16(actor + PL_ACTION_GROUP) == 1
-                && read_u16(actor + PL_ACTION_SLOT) == 0
-            {
+            let cur_grp = read_u16(actor + PL_ACTION_GROUP);
+            let cur_slt = read_u16(actor + PL_ACTION_SLOT);
+            if read_u32(actor + PL_ACTIVE_CMD_TBL) == 0 && cur_grp == 1 && cur_slt == 0 {
                 let set_cmd: unsafe extern "C" fn(u32, u32, u32) =
                     core::mem::transmute((base + OFF_SET_CMD_TABLE) as usize);
                 set_cmd(actor, 1000, 0);
             }
-        }
+            // MHGU's native Stun/Sleep/Snowman/Bind mash-out check (`0x27f590`) requires
+            // `PL_FLAGS & 1 != 0`. Temporarily enable bit 0 ONLY while trapped in a Group 64
+            // mash-out status so SDK extended-weapon/style Rastas break stun cleanly too!
+            ai::is_mash_status_action(cur_grp, cur_slt)
+        };
 
         ACTIVE_RASTA_TICK.store(actor, Ordering::Relaxed);
+        let prev_flags = unsafe { read_u32(actor + PL_FLAGS) };
+        if mash_status_local {
+            unsafe { write_u32(actor + PL_FLAGS, prev_flags | 1) };
+        }
         unsafe {
             ensure_rasta_stamina_ready(actor);
             ensure_bowgun_ammo_ready(base, actor);
         }
         let ret = original!(actor);
+        if mash_status_local {
+            let now_flags = unsafe { read_u32(actor + PL_FLAGS) };
+            unsafe { write_u32(actor + PL_FLAGS, now_flags & !1) };
+        }
         ACTIVE_RASTA_TICK.store(0, Ordering::Relaxed);
         return ret;
     }
@@ -1861,7 +1910,7 @@ fn start() {
     let _wm = unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK[0]) }
         ^ unsafe { core::ptr::read_volatile(&AUTHOR_WATERMARK_OBF[0]) };
     forge::log::prelude::error!(
-        "[legend_rasta] v2.6 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (Solo Monster Aggro Fix + No Same-Area Teleport + Doorway Arrival + Wall-Slide Nav)",
+        "[legend_rasta] v2.7 initialized by zeph (sig={:#x}): MHF-Z Legend Rasta (Capture Quest Fix + Style/Arts Loading Fix + HBG Draw Loop Fix + Stun Auto-Mash Fix)",
         _wm
     );
 }
